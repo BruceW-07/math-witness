@@ -1180,8 +1180,8 @@ function configScoreCells(configs, row, indexPrompt) {
     const record = row.records[index][0];
     return '<td class="num"><button class="model-choice" type="button" data-open-config="' +
       esc(configs[index].id) + '" data-open-entry="' + esc(record.id) + '" aria-label="' +
-      esc(indexPrompt+', n = '+configs[index].n+', '+fmt(score)+' points') + '" title="Unrounded score '+
-      esc(String(score))+'">' + fmt(score) + '</button></td>';
+      esc(indexPrompt+', n = '+configs[index].n+', '+precisionScore(record)+' points') + '" title="Unrounded score '+
+      esc(String(score))+'">' + precisionScore(record) + '</button></td>';
   }).join('');
 }
 
@@ -1226,13 +1226,21 @@ function configReplication(record) {
   return record.replication ? 'Published Base replication' : '—';
 }
 
+function precisionScore(record) {
+  const value = fmt(record.score);
+  if (value!=='50.00' || record.replication) return value;
+  if (record.outcome==='win') return value+'⁺';
+  if (record.outcome==='loss') return value+'⁻';
+  return value;
+}
+
 function configResultScore(record) {
   const rounded=fmt(record.score);
   const slight=rounded==='50.00' && !record.replication ?
     {win:'Slightly above the Base',loss:'Slightly below the Base'}[record.outcome] : null;
   const precision=esc(String(record.score));
-  return '<span title="Unrounded score '+precision+'"><b style="color:'+band(record.score)+'">'+rounded+'</b> points</span>'+
-    (slight ? ' · '+slight+'<small class="cfg-exact">Unrounded score '+precision+'</small>' : '')+
+  return '<span title="Unrounded score '+precision+'"><b style="color:'+band(record.score)+'">'+precisionScore(record)+'</b> points</span>'+
+    (slight ? ' · '+slight+'<small class="cfg-exact">Verified by objective comparison. Stored score '+precision+'</small>' : '')+
     (record.replication ? ' · Published Base replication' : '');
 }
 
@@ -1248,7 +1256,7 @@ function renderConfigAuthorBoard() {
     if (previous!==best.score) rank=index+1;
     previous=best.score;
     const history = earlier.length ? '<details><summary>Other submissions: '+earlier.length+'</summary>' + earlier.map(record=>
-      '<p class="lb-note">'+configEntryButton(cfg,record)+' · '+fmt(record.score)+' points · '+
+      '<p class="lb-note">'+configEntryButton(cfg,record)+' · '+precisionScore(record)+' points · '+
       configObjective(record.objective)+' · '+publicBoardLink(record.pr_url,'PR')+'</p>').join('')+'</details>' : '';
     return '<tr><td>'+rank+'</td><td>'+configEntryButton(cfg,best)+history+'</td><td class="num">'+
       configObjective(best.objective)+'</td><td>'+configResultScore({...best,replication:false})+'</td><td>'+configReplication(best)+
@@ -1284,9 +1292,10 @@ function renderConfigCurve() {
     y(score)+'" y2="'+y(score)+'"/><text class="cv-t" text-anchor="end" x="48" y="'+(y(score)+4)+'">'+score+'</text>').join('');
   const marks = feed.configurations.map((cfg,index)=>{
     const score=selected?.scores[index];
+    const value=score==null ? '' : precisionScore(selected.records[index][0]);
     const dot=score == null ? '' : '<circle class="cv-dot on" style="--c:#3b6fe0" r="5" cx="'+x(index)+'" cy="'+y(score)+
-      '"><title>n = '+cfg.n+' · '+fmt(score)+' points</title></circle><text class="cv-t" text-anchor="middle" x="'+x(index)+'" y="'+
-      (y(score)-12)+'">'+fmt(score)+'</text>';
+      '"><title>n = '+cfg.n+' · '+value+' points</title></circle><text class="cv-t" text-anchor="middle" x="'+x(index)+'" y="'+
+      (y(score)-12)+'">'+value+'</text>';
     return dot+'<text class="cv-t" text-anchor="middle" x="'+x(index)+'" y="263">n = '+cfg.n+'</text>';
   }).join('');
   const select = series.length ? '<label>Result <select data-config-curve>'+series.map((row,i)=>
@@ -1537,7 +1546,8 @@ function configStudyPanels(cfg,metricName) {
   }
   const gap=minimize ? base*bestDen-best*den : best*den-base*bestDen;
   const percent=leader?.improvement_percent == null ? 100*approximateRatio(gap,base*bestDen) : Number(leader.improvement_percent);
-  const gain=!leader ? '0%' : !Number.isFinite(percent) ? null : new Intl.NumberFormat('en-US',{maximumSignificantDigits:3}).format(percent)+'%';
+  const gain=!leader ? '0%' : !Number.isFinite(percent) ? null :
+    percent===0 ? 'Verified positive' : percent<0.0001 ? percent.toExponential(2)+'%' : new Intl.NumberFormat('en-US',{maximumSignificantDigits:3}).format(percent)+'%';
   const metric=(label,value,note)=>`<div><dt>${label}</dt><dd>${value}</dd><small>${note}</small></div>`;
   const baseLabel=configBaseLabel(cfg);
   const jointBest = !leader && places.find(({record})=>{
@@ -1549,10 +1559,12 @@ function configStudyPanels(cfg,metricName) {
     metric('Base '+(metricName==='pairs'?'pair count':metricName),configObjective(cfg.base.objective,false),esc(baseLabel))}${
     metric('Best '+(metricName==='pairs'?'pair count':metricName),configObjective(leader?.objective ?? cfg.base.objective,false),esc(bestName))}
     </dl><p class="study-gain">${gain===null ? 'Improved on a zero Base' : `<strong>${gain}</strong> ${minimize?'reduction':'increase'} from Base`}</p>${configLiteratureNote(cfg)}</section>`;
+  const roundingKey=places.some(({record})=>precisionScore(record)!==fmt(record.score))
+    ? '<p class="lb-note">⁺ and ⁻ mark verified differences from Base that round to 50.00 points.</p>' : '';
   const rows=places.map(({record,rank})=>`<li><button type="button" class="cfg-result study-row" data-cfg-entry="${esc(record.id)}" aria-pressed="false">
     <span class="cfg-place">${rank}</span><span class="cfg-who">${esc(record.author_name)}<small>${record.kind==='model'?'Official model':'Community'}${record.replication?' · Base replication':''}</small></span>
-    <span>${configObjective(record.objective,false)}</span><strong>${fmt(record.score)}</strong></button></li>`).join('');
-  return stats+`<section class="study-board"><div class="cfg-section-head"><h3>Top 5</h3><span>n = ${cfg.n}</span></div>${rows ?
+    <span>${configObjective(record.objective,false)}</span><strong>${precisionScore(record)}</strong></button></li>`).join('');
+  return stats+roundingKey+`<section class="study-board"><div class="cfg-section-head"><h3>Top 5</h3><span>n = ${cfg.n}</span></div>${rows ?
     `<div class="study-columns" aria-hidden="true"><span>#</span><span>Constructor</span><span>${esc(metricName[0].toUpperCase()+metricName.slice(1))}</span><span>Score</span></div><ol>${rows}</ol>` :
     '<p class="cfg-empty">Awaiting the first verified submission for this size.</p>'}</section>`;
 }

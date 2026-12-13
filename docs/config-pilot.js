@@ -84,7 +84,10 @@ function adaptConfigPilot(raw, indexed = false) {
       const baseline = cfg.baseline;
       const version = baseline.version || cfg.baseline_version || family.version;
       const source = normalizeSource(baseline.source);
-      if (baseline.kind === 'internal' && !source.url) source.url = manifestUrl;
+      if (baseline.kind === 'historical_same_size' && /^https:\/\/github\.com\/ZJUVAI\/math-witness\/blob\/[a-f0-9]{40}\//.test(baseline.evidence?.url)) {
+        source.url = baseline.evidence.url;
+      }
+      if (['internal','historical_same_size'].includes(baseline.kind) && !source.url) source.url = manifestUrl;
       return {
         geometry:indexed ? cfg.geometry_sha256 : undefined,
         id:cfg.config_id, n:cfg.n, direction:cfg.direction || family.direction,
