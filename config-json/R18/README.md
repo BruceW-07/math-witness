@@ -4,8 +4,8 @@ Give n signs on positions 1 through n. Minimize the largest absolute signed sum 
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 151 | 9 | [Submit JSON](../../discovery/R18/r18-json-3ddca4be4878/n-151/agent.txt) |
-| 173 | 9 | [Submit JSON](../../discovery/R18/r18-json-3ddca4be4878/n-173/agent.txt) |
-| 197 | 10 | [Submit JSON](../../discovery/R18/r18-json-3ddca4be4878/n-197/agent.txt) |
-| 223 | 10 | [Submit JSON](../../discovery/R18/r18-json-3ddca4be4878/n-223/agent.txt) |
-| 251 | 10 | [Submit JSON](../../discovery/R18/r18-json-3ddca4be4878/n-251/agent.txt) |
+| 151 | 6 | [Submit JSON](../../discovery/R18/r18-json-eb30c0ca4739/n-151/agent.txt) |
+| 173 | 7 | [Submit JSON](../../discovery/R18/r18-json-eb30c0ca4739/n-173/agent.txt) |
+| 197 | 7 | [Submit JSON](../../discovery/R18/r18-json-eb30c0ca4739/n-197/agent.txt) |
+| 223 | 7 | [Submit JSON](../../discovery/R18/r18-json-eb30c0ca4739/n-223/agent.txt) |
+| 251 | 8 | [Submit JSON](../../discovery/R18/r18-json-eb30c0ca4739/n-251/agent.txt) |

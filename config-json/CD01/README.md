@@ -4,8 +4,8 @@ Return {codewords:[...]}, distinct nonzero n-bit masks encoded as integers. All 
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 15 | 50 | [Submit JSON](../../discovery/CD01/cd01-json-3ea4e71bf755/n-15/agent.txt) |
-| 17 | 76 | [Submit JSON](../../discovery/CD01/cd01-json-3ea4e71bf755/n-17/agent.txt) |
-| 19 | 104 | [Submit JSON](../../discovery/CD01/cd01-json-3ea4e71bf755/n-19/agent.txt) |
-| 21 | 150 | [Submit JSON](../../discovery/CD01/cd01-json-3ea4e71bf755/n-21/agent.txt) |
-| 23 | 217 | [Submit JSON](../../discovery/CD01/cd01-json-3ea4e71bf755/n-23/agent.txt) |
+| 15 | 81 | [Submit JSON](../../discovery/CD01/cd01-json-6c354f4fd50f/n-15/agent.txt) |
+| 17 | 114 | [Submit JSON](../../discovery/CD01/cd01-json-6c354f4fd50f/n-17/agent.txt) |
+| 19 | 190 | [Submit JSON](../../discovery/CD01/cd01-json-6c354f4fd50f/n-19/agent.txt) |
+| 21 | 278 | [Submit JSON](../../discovery/CD01/cd01-json-6c354f4fd50f/n-21/agent.txt) |
+| 23 | 424 | [Submit JSON](../../discovery/CD01/cd01-json-6c354f4fd50f/n-23/agent.txt) |

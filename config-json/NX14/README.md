@@ -4,8 +4,8 @@ Choose n planar points in general position. Minimize the number of triples whose
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 23 | 621 | [Submit JSON](../../discovery/NX14/nx14-json-3c16d2e03694/n-23/agent.txt) |
-| 27 | 890 | [Submit JSON](../../discovery/NX14/nx14-json-3c16d2e03694/n-27/agent.txt) |
-| 31 | 1223 | [Submit JSON](../../discovery/NX14/nx14-json-3c16d2e03694/n-31/agent.txt) |
-| 35 | 1638 | [Submit JSON](../../discovery/NX14/nx14-json-3c16d2e03694/n-35/agent.txt) |
-| 39 | 2086 | [Submit JSON](../../discovery/NX14/nx14-json-3c16d2e03694/n-39/agent.txt) |
+| 23 | 477 | [Submit JSON](../../discovery/NX14/nx14-json-912fd5ddb6dc/n-23/agent.txt) |
+| 27 | 693 | [Submit JSON](../../discovery/NX14/nx14-json-912fd5ddb6dc/n-27/agent.txt) |
+| 31 | 973 | [Submit JSON](../../discovery/NX14/nx14-json-912fd5ddb6dc/n-31/agent.txt) |
+| 35 | 1275 | [Submit JSON](../../discovery/NX14/nx14-json-912fd5ddb6dc/n-35/agent.txt) |
+| 39 | 1665 | [Submit JSON](../../discovery/NX14/nx14-json-912fd5ddb6dc/n-39/agent.txt) |

@@ -4,8 +4,8 @@ Return {codewords:[...]}, distinct n-bit strings. No two different words may hav
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 31 | 22536 | [Submit JSON](../../discovery/CD04/cd04-json-ea04e98ac728/n-31/agent.txt) |
-| 32 | 24420 | [Submit JSON](../../discovery/CD04/cd04-json-ea04e98ac728/n-32/agent.txt) |
-| 33 | 25738 | [Submit JSON](../../discovery/CD04/cd04-json-ea04e98ac728/n-33/agent.txt) |
-| 34 | 26668 | [Submit JSON](../../discovery/CD04/cd04-json-ea04e98ac728/n-34/agent.txt) |
-| 35 | 27214 | [Submit JSON](../../discovery/CD04/cd04-json-ea04e98ac728/n-35/agent.txt) |
+| 16 | 220 | [Submit JSON](../../discovery/CD04/cd04-json-f7727203033e/n-16/agent.txt) |
+| 17 | 316 | [Submit JSON](../../discovery/CD04/cd04-json-f7727203033e/n-17/agent.txt) |
+| 18 | 525 | [Submit JSON](../../discovery/CD04/cd04-json-f7727203033e/n-18/agent.txt) |
+| 19 | 821 | [Submit JSON](../../discovery/CD04/cd04-json-f7727203033e/n-19/agent.txt) |
+| 20 | 1372 | [Submit JSON](../../discovery/CD04/cd04-json-f7727203033e/n-20/agent.txt) |

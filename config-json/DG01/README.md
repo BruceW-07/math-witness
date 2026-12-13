@@ -4,8 +4,8 @@ Choose n distinct rational points in the closed unit square. Maximize the smalle
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 101 | 332326011/2000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-eb0c6f119358/n-101/agent.txt) |
-| 103 | 332326011/2000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-eb0c6f119358/n-103/agent.txt) |
-| 105 | 620979723/4000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-eb0c6f119358/n-105/agent.txt) |
-| 107 | 5567140077/40000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-eb0c6f119358/n-107/agent.txt) |
-| 109 | 5567140077/40000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-eb0c6f119358/n-109/agent.txt) |
+| 101 | 45369348977492576523228843897/81129638414606681695789005144064 | [Submit JSON](../../discovery/DG01/dg01-json-10d22dbbe13f/n-101/agent.txt) |
+| 103 | 233736555721850129/500000000000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-10d22dbbe13f/n-103/agent.txt) |
+| 105 | 46648177474075591431713/100000000000000000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-10d22dbbe13f/n-105/agent.txt) |
+| 107 | 18659270989291800346743/40000000000000000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-10d22dbbe13f/n-107/agent.txt) |
+| 109 | 625747536427861925964091/2000000000000000000000000000 | [Submit JSON](../../discovery/DG01/dg01-json-10d22dbbe13f/n-109/agent.txt) |

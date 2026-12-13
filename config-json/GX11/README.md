@@ -4,8 +4,8 @@ Give a finite sequence of symbols from 0,…,n−1 in which every unordered pair
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 31 | 261 | [Submit JSON](../../discovery/GX11/gx11-json-a6922f0ab27b/n-31/agent.txt) |
-| 33 | 296 | [Submit JSON](../../discovery/GX11/gx11-json-a6922f0ab27b/n-33/agent.txt) |
-| 35 | 332 | [Submit JSON](../../discovery/GX11/gx11-json-a6922f0ab27b/n-35/agent.txt) |
-| 37 | 343 | [Submit JSON](../../discovery/GX11/gx11-json-a6922f0ab27b/n-37/agent.txt) |
-| 39 | 409 | [Submit JSON](../../discovery/GX11/gx11-json-a6922f0ab27b/n-39/agent.txt) |
+| 31 | 248 | [Submit JSON](../../discovery/GX11/gx11-json-5ab2d557ac34/n-31/agent.txt) |
+| 33 | 266 | [Submit JSON](../../discovery/GX11/gx11-json-5ab2d557ac34/n-33/agent.txt) |
+| 35 | 315 | [Submit JSON](../../discovery/GX11/gx11-json-5ab2d557ac34/n-35/agent.txt) |
+| 37 | 335 | [Submit JSON](../../discovery/GX11/gx11-json-5ab2d557ac34/n-37/agent.txt) |
+| 39 | 390 | [Submit JSON](../../discovery/GX11/gx11-json-5ab2d557ac34/n-39/agent.txt) |
