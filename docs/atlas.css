@@ -638,3 +638,25 @@ details.spec pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 var(
 @media (max-width:760px) {
   #author-family { width:100%; display:block; margin-top:6px; text-overflow:ellipsis }
 }
+
+.review-key {max-width:80ch;margin:10px 0 0;color:#cedbf8;font-size:14px;line-height:1.55}
+.review-key summary {cursor:pointer;color:var(--gold);width:fit-content}
+.review-key p {margin:6px 0}
+.review-tag {color:#c1d5ff;display:block;font-size:12px;font-weight:600;line-height:1.45}
+.review-tag[data-review="Solved"] {color:#8de2d0}
+.review-tag[data-review="Near-optimal"] {color:#f3ce85}
+.study-options .tabs button .size-review {display:block;font:500 11.5px/1.4 var(--sans);margin-top:3px}
+.study-options .tabs button {min-width:105px}
+.optimality-note {margin:12px var(--cfg-inset,16px) 0;padding-left:12px;border-left:2px solid var(--strong);color:var(--ink2);font:14px/1.5 var(--sans);overflow-wrap:anywhere}
+.optimality-note strong {color:var(--ink);margin-right:5px}
+#catalogue .tabs.dark {max-width:100%;flex-wrap:wrap}
+@media(max-width:850px){
+  .study-options .tabs button {min-width:0}
+  .study-options .tabs button .size-review {font-size:11px;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:490px){
+  .study-options .tabs button .size-review {font-size:10px}
+  .study-options .tabs button .cfg-n-label {display:none}
+  .study-options .tabs button {padding:5px 0}
+  .optimality-note {font-size:13px}
+}
