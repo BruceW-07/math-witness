@@ -4,8 +4,8 @@ Choose a simple undirected 4-regular graph on n qubits. Maximize the number of u
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 16 | 2596 | [Submit JSON](../../discovery/QI01/qi01-json-390cba37aa97/n-16/agent.txt) |
-| 18 | 6816 | [Submit JSON](../../discovery/QI01/qi01-json-390cba37aa97/n-18/agent.txt) |
-| 20 | 22128 | [Submit JSON](../../discovery/QI01/qi01-json-390cba37aa97/n-20/agent.txt) |
-| 22 | 64152 | [Submit JSON](../../discovery/QI01/qi01-json-390cba37aa97/n-22/agent.txt) |
-| 24 | 222428 | [Submit JSON](../../discovery/QI01/qi01-json-390cba37aa97/n-24/agent.txt) |
+| 16 | 2596 | [Submit JSON](../../discovery/QI01/qi01-json-aad8f2e5d3d7/n-16/agent.txt) |
+| 18 | 7022 | [Submit JSON](../../discovery/QI01/qi01-json-aad8f2e5d3d7/n-18/agent.txt) |
+| 20 | 22128 | [Submit JSON](../../discovery/QI01/qi01-json-aad8f2e5d3d7/n-20/agent.txt) |
+| 22 | 71768 | [Submit JSON](../../discovery/QI01/qi01-json-aad8f2e5d3d7/n-22/agent.txt) |
+| 24 | 222428 | [Submit JSON](../../discovery/QI01/qi01-json-aad8f2e5d3d7/n-24/agent.txt) |
