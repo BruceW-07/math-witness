@@ -4,8 +4,8 @@ Return {word:'...'}, a nonempty binary string interpreted cyclically. For large 
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 18 | 128650 | [Submit JSON](../../discovery/SQ06/sq06-json-94275395dc60/n-18/agent.txt) |
-| 19 | 257310 | [Submit JSON](../../discovery/SQ06/sq06-json-94275395dc60/n-19/agent.txt) |
-| 20 | 519056 | [Submit JSON](../../discovery/SQ06/sq06-json-94275395dc60/n-20/agent.txt) |
-| 21 | 1038312 | [Submit JSON](../../discovery/SQ06/sq06-json-94275395dc60/n-21/agent.txt) |
-| 22 | 2085546 | [Submit JSON](../../discovery/SQ06/sq06-json-94275395dc60/n-22/agent.txt) |
+| 18 | 128650 | [Submit JSON](../../discovery/SQ06/sq06-json-7545b561cded/n-18/agent.txt) |
+| 19 | 257310 | [Submit JSON](../../discovery/SQ06/sq06-json-7545b561cded/n-19/agent.txt) |
+| 20 | 519284 | [Submit JSON](../../discovery/SQ06/sq06-json-7545b561cded/n-20/agent.txt) |
+| 21 | 1038312 | [Submit JSON](../../discovery/SQ06/sq06-json-7545b561cded/n-21/agent.txt) |
+| 22 | 2085546 | [Submit JSON](../../discovery/SQ06/sq06-json-7545b561cded/n-22/agent.txt) |

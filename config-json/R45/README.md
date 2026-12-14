@@ -6,8 +6,8 @@ Select a largest subset of 1,…,n with all unordered pair products distinct, in
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 60 | 30 | [Submit JSON](../../discovery/R45/r45-json-09f32d811846/n-60/agent.txt) |
-| 62 | 30 | [Submit JSON](../../discovery/R45/r45-json-09f32d811846/n-62/agent.txt) |
-| 74 | 34 | [Submit JSON](../../discovery/R45/r45-json-09f32d811846/n-74/agent.txt) |
-| 82 | 36 | [Submit JSON](../../discovery/R45/r45-json-09f32d811846/n-82/agent.txt) |
-| 87 | 38 | [Submit JSON](../../discovery/R45/r45-json-09f32d811846/n-87/agent.txt) |
+| 60 | 30 | [Submit JSON](../../discovery/R45/r45-json-055f8308742c/n-60/agent.txt) |
+| 62 | 31 | [Submit JSON](../../discovery/R45/r45-json-055f8308742c/n-62/agent.txt) |
+| 74 | 35 | [Submit JSON](../../discovery/R45/r45-json-055f8308742c/n-74/agent.txt) |
+| 82 | 37 | [Submit JSON](../../discovery/R45/r45-json-055f8308742c/n-82/agent.txt) |
+| 87 | 39 | [Submit JSON](../../discovery/R45/r45-json-055f8308742c/n-87/agent.txt) |

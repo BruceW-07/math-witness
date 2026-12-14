@@ -4,8 +4,8 @@ Give the three distinct column indices occupied by ones in each row of an n-by-n
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 15 | 288 | [Submit JSON](../../discovery/GX09/gx09-json-fc06e3620313/n-15/agent.txt) |
-| 16 | 393 | [Submit JSON](../../discovery/GX09/gx09-json-fc06e3620313/n-16/agent.txt) |
-| 17 | 536 | [Submit JSON](../../discovery/GX09/gx09-json-fc06e3620313/n-17/agent.txt) |
-| 18 | 724 | [Submit JSON](../../discovery/GX09/gx09-json-fc06e3620313/n-18/agent.txt) |
-| 19 | 988 | [Submit JSON](../../discovery/GX09/gx09-json-fc06e3620313/n-19/agent.txt) |
+| 15 | 288 | [Submit JSON](../../discovery/GX09/gx09-json-2f45991eb8b7/n-15/agent.txt) |
+| 16 | 393 | [Submit JSON](../../discovery/GX09/gx09-json-2f45991eb8b7/n-16/agent.txt) |
+| 17 | 522 | [Submit JSON](../../discovery/GX09/gx09-json-2f45991eb8b7/n-17/agent.txt) |
+| 18 | 724 | [Submit JSON](../../discovery/GX09/gx09-json-2f45991eb8b7/n-18/agent.txt) |
+| 19 | 988 | [Submit JSON](../../discovery/GX09/gx09-json-2f45991eb8b7/n-19/agent.txt) |

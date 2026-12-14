@@ -6,8 +6,8 @@ Maximize a subset of 1,…,n avoiding both x·y=z, including x=y, and positive s
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 108 | 25 | [Submit JSON](../../discovery/R01/r01-json-a189bd589085/n-108/agent.txt) |
-| 121 | 28 | [Submit JSON](../../discovery/R01/r01-json-a189bd589085/n-121/agent.txt) |
-| 134 | 31 | [Submit JSON](../../discovery/R01/r01-json-a189bd589085/n-134/agent.txt) |
-| 147 | 34 | [Submit JSON](../../discovery/R01/r01-json-a189bd589085/n-147/agent.txt) |
-| 152 | 35 | [Submit JSON](../../discovery/R01/r01-json-a189bd589085/n-152/agent.txt) |
+| 108 | 25 | [Submit JSON](../../discovery/R01/r01-json-262729792551/n-108/agent.txt) |
+| 121 | 28 | [Submit JSON](../../discovery/R01/r01-json-262729792551/n-121/agent.txt) |
+| 134 | 31 | [Submit JSON](../../discovery/R01/r01-json-262729792551/n-134/agent.txt) |
+| 147 | 34 | [Submit JSON](../../discovery/R01/r01-json-262729792551/n-147/agent.txt) |
+| 152 | 36 | [Submit JSON](../../discovery/R01/r01-json-262729792551/n-152/agent.txt) |

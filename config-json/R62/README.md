@@ -6,8 +6,8 @@ Scan a permutation, skipping a point whenever two distinct unordered pairs would
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 86 | 9 | [Submit JSON](../../discovery/R62/r62-json-8d0dac58d8fa/n-86/agent.txt) |
-| 104 | 10 | [Submit JSON](../../discovery/R62/r62-json-8d0dac58d8fa/n-104/agent.txt) |
-| 120 | 10 | [Submit JSON](../../discovery/R62/r62-json-8d0dac58d8fa/n-120/agent.txt) |
-| 130 | 11 | [Submit JSON](../../discovery/R62/r62-json-8d0dac58d8fa/n-130/agent.txt) |
-| 153 | 11 | [Submit JSON](../../discovery/R62/r62-json-8d0dac58d8fa/n-153/agent.txt) |
+| 86 | 9 | [Submit JSON](../../discovery/R62/r62-json-eac966d25c97/n-86/agent.txt) |
+| 104 | 10 | [Submit JSON](../../discovery/R62/r62-json-eac966d25c97/n-104/agent.txt) |
+| 120 | 10 | [Submit JSON](../../discovery/R62/r62-json-eac966d25c97/n-120/agent.txt) |
+| 130 | 11 | [Submit JSON](../../discovery/R62/r62-json-eac966d25c97/n-130/agent.txt) |
+| 153 | 12 | [Submit JSON](../../discovery/R62/r62-json-eac966d25c97/n-153/agent.txt) |

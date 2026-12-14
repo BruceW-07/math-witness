@@ -4,8 +4,8 @@ Return {codewords:[...]}, distinct n-bit words encoded as nonnegative integers. 
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 18 | 2529 | [Submit JSON](../../discovery/CD08/cd08-json-445351a23ba4/n-18/agent.txt) |
-| 20 | 8790 | [Submit JSON](../../discovery/CD08/cd08-json-445351a23ba4/n-20/agent.txt) |
-| 22 | 30275 | [Submit JSON](../../discovery/CD08/cd08-json-445351a23ba4/n-22/agent.txt) |
-| 24 | 107786 | [Submit JSON](../../discovery/CD08/cd08-json-445351a23ba4/n-24/agent.txt) |
-| 26 | 380162 | [Submit JSON](../../discovery/CD08/cd08-json-445351a23ba4/n-26/agent.txt) |
+| 18 | 2553 | [Submit JSON](../../discovery/CD08/cd08-json-eb5a9f48c5b3/n-18/agent.txt) |
+| 20 | 8790 | [Submit JSON](../../discovery/CD08/cd08-json-eb5a9f48c5b3/n-20/agent.txt) |
+| 22 | 30563 | [Submit JSON](../../discovery/CD08/cd08-json-eb5a9f48c5b3/n-22/agent.txt) |
+| 24 | 107786 | [Submit JSON](../../discovery/CD08/cd08-json-eb5a9f48c5b3/n-24/agent.txt) |
+| 26 | 383565 | [Submit JSON](../../discovery/CD08/cd08-json-eb5a9f48c5b3/n-26/agent.txt) |

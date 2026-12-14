@@ -6,8 +6,8 @@ Choose floor(n/2) frequencies in 1,…,n. Minimize the negative of the minimum c
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 28 | 2261361 | [Submit JSON](../../discovery/R17/r17-json-c94a2d30cda6/n-28/agent.txt) |
-| 35 | 2904742 | [Submit JSON](../../discovery/R17/r17-json-c94a2d30cda6/n-35/agent.txt) |
-| 44 | 2736068 | [Submit JSON](../../discovery/R17/r17-json-c94a2d30cda6/n-44/agent.txt) |
-| 60 | 4335974 | [Submit JSON](../../discovery/R17/r17-json-c94a2d30cda6/n-60/agent.txt) |
-| 61 | 4312563 | [Submit JSON](../../discovery/R17/r17-json-c94a2d30cda6/n-61/agent.txt) |
+| 28 | 2246933 | [Submit JSON](../../discovery/R17/r17-json-13af04ccb3a3/n-28/agent.txt) |
+| 35 | 2488020 | [Submit JSON](../../discovery/R17/r17-json-13af04ccb3a3/n-35/agent.txt) |
+| 44 | 2734434 | [Submit JSON](../../discovery/R17/r17-json-13af04ccb3a3/n-44/agent.txt) |
+| 60 | 4335974 | [Submit JSON](../../discovery/R17/r17-json-13af04ccb3a3/n-60/agent.txt) |
+| 61 | 4312563 | [Submit JSON](../../discovery/R17/r17-json-13af04ccb3a3/n-61/agent.txt) |

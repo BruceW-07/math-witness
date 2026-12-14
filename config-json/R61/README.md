@@ -4,8 +4,8 @@ Number the first n board cells starting at 0 in row-major order with width ceili
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 1190 | 19 | [Submit JSON](../../discovery/R61/r61-json-ec08d021ab13/n-1190/agent.txt) |
-| 2162 | 26 | [Submit JSON](../../discovery/R61/r61-json-ec08d021ab13/n-2162/agent.txt) |
-| 2550 | 27 | [Submit JSON](../../discovery/R61/r61-json-ec08d021ab13/n-2550/agent.txt) |
-| 3422 | 31 | [Submit JSON](../../discovery/R61/r61-json-ec08d021ab13/n-3422/agent.txt) |
-| 3906 | 34 | [Submit JSON](../../discovery/R61/r61-json-ec08d021ab13/n-3906/agent.txt) |
+| 1190 | 19 | [Submit JSON](../../discovery/R61/r61-json-328171517dbc/n-1190/agent.txt) |
+| 2162 | 26 | [Submit JSON](../../discovery/R61/r61-json-328171517dbc/n-2162/agent.txt) |
+| 2550 | 26 | [Submit JSON](../../discovery/R61/r61-json-328171517dbc/n-2550/agent.txt) |
+| 3422 | 31 | [Submit JSON](../../discovery/R61/r61-json-328171517dbc/n-3422/agent.txt) |
+| 3906 | 34 | [Submit JSON](../../discovery/R61/r61-json-328171517dbc/n-3906/agent.txt) |

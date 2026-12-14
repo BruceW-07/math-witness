@@ -6,8 +6,8 @@ Choose n sign coefficients minimizing peak squared polynomial magnitude on the 4
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 28 | 52000000000000 | [Submit JSON](../../discovery/R16/r16-json-be654c6c9973/n-28/agent.txt) |
-| 40 | 65689457717700 | [Submit JSON](../../discovery/R16/r16-json-be654c6c9973/n-40/agent.txt) |
-| 41 | 84472854550592 | [Submit JSON](../../discovery/R16/r16-json-be654c6c9973/n-41/agent.txt) |
-| 43 | 74818856294500 | [Submit JSON](../../discovery/R16/r16-json-be654c6c9973/n-43/agent.txt) |
-| 45 | 74018355466600 | [Submit JSON](../../discovery/R16/r16-json-be654c6c9973/n-45/agent.txt) |
+| 28 | 44498206479506 | [Submit JSON](../../discovery/R16/r16-json-562d3973a8a0/n-28/agent.txt) |
+| 40 | 63850469065352 | [Submit JSON](../../discovery/R16/r16-json-562d3973a8a0/n-40/agent.txt) |
+| 41 | 66596367600008 | [Submit JSON](../../discovery/R16/r16-json-562d3973a8a0/n-41/agent.txt) |
+| 43 | 69131216544260 | [Submit JSON](../../discovery/R16/r16-json-562d3973a8a0/n-43/agent.txt) |
+| 45 | 73354169107220 | [Submit JSON](../../discovery/R16/r16-json-562d3973a8a0/n-45/agent.txt) |

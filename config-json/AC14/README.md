@@ -6,8 +6,8 @@ Avoid distinct x,y,z satisfying x+2y=3z in the largest possible subset of 1,…,
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 222 | 37 | [Submit JSON](../../discovery/AC14/ac14-json-e145d1e7539b/n-222/agent.txt) |
-| 255 | 40 | [Submit JSON](../../discovery/AC14/ac14-json-e145d1e7539b/n-255/agent.txt) |
-| 400 | 52 | [Submit JSON](../../discovery/AC14/ac14-json-e145d1e7539b/n-400/agent.txt) |
-| 418 | 53 | [Submit JSON](../../discovery/AC14/ac14-json-e145d1e7539b/n-418/agent.txt) |
-| 444 | 54 | [Submit JSON](../../discovery/AC14/ac14-json-e145d1e7539b/n-444/agent.txt) |
+| 222 | 41 | [Submit JSON](../../discovery/AC14/ac14-json-df5128ad500f/n-222/agent.txt) |
+| 255 | 40 | [Submit JSON](../../discovery/AC14/ac14-json-df5128ad500f/n-255/agent.txt) |
+| 400 | 52 | [Submit JSON](../../discovery/AC14/ac14-json-df5128ad500f/n-400/agent.txt) |
+| 418 | 53 | [Submit JSON](../../discovery/AC14/ac14-json-df5128ad500f/n-418/agent.txt) |
+| 444 | 54 | [Submit JSON](../../discovery/AC14/ac14-json-df5128ad500f/n-444/agent.txt) |

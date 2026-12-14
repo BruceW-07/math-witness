@@ -6,8 +6,8 @@ Minimize the largest Fourier power over all nonzero positive lags and all n Four
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 25 | 48157262724770 | [Submit JSON](../../discovery/R53/r53-json-4e711895212f/n-25/agent.txt) |
-| 29 | 60402189460873 | [Submit JSON](../../discovery/R53/r53-json-4e711895212f/n-29/agent.txt) |
-| 34 | 74048507978338 | [Submit JSON](../../discovery/R53/r53-json-4e711895212f/n-34/agent.txt) |
-| 37 | 77602096629994 | [Submit JSON](../../discovery/R53/r53-json-4e711895212f/n-37/agent.txt) |
-| 41 | 96776927839225 | [Submit JSON](../../discovery/R53/r53-json-4e711895212f/n-41/agent.txt) |
+| 25 | 48157262724770 | [Submit JSON](../../discovery/R53/r53-json-cc110c346ff3/n-25/agent.txt) |
+| 29 | 57469913376545 | [Submit JSON](../../discovery/R53/r53-json-cc110c346ff3/n-29/agent.txt) |
+| 34 | 70927866849380 | [Submit JSON](../../discovery/R53/r53-json-cc110c346ff3/n-34/agent.txt) |
+| 37 | 75290869918225 | [Submit JSON](../../discovery/R53/r53-json-cc110c346ff3/n-37/agent.txt) |
+| 41 | 96776927839225 | [Submit JSON](../../discovery/R53/r53-json-cc110c346ff3/n-41/agent.txt) |

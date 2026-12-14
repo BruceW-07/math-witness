@@ -6,8 +6,8 @@ Partition 2n consecutive integers into equal sets A and B. Minimize the largest 
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 72 | 29 | [Submit JSON](../../discovery/AN02/an02-json-c8874c9973db/n-72/agent.txt) |
-| 76 | 31 | [Submit JSON](../../discovery/AN02/an02-json-c8874c9973db/n-76/agent.txt) |
-| 77 | 31 | [Submit JSON](../../discovery/AN02/an02-json-c8874c9973db/n-77/agent.txt) |
-| 89 | 36 | [Submit JSON](../../discovery/AN02/an02-json-c8874c9973db/n-89/agent.txt) |
-| 91 | 37 | [Submit JSON](../../discovery/AN02/an02-json-c8874c9973db/n-91/agent.txt) |
+| 72 | 29 | [Submit JSON](../../discovery/AN02/an02-json-75f65e01cfd8/n-72/agent.txt) |
+| 76 | 31 | [Submit JSON](../../discovery/AN02/an02-json-75f65e01cfd8/n-76/agent.txt) |
+| 77 | 30 | [Submit JSON](../../discovery/AN02/an02-json-75f65e01cfd8/n-77/agent.txt) |
+| 89 | 36 | [Submit JSON](../../discovery/AN02/an02-json-75f65e01cfd8/n-89/agent.txt) |
+| 91 | 37 | [Submit JSON](../../discovery/AN02/an02-json-75f65e01cfd8/n-91/agent.txt) |

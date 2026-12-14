@@ -6,8 +6,8 @@ Express 2ⁿ−1 using the fewest copies of 1 with only addition and multiplicat
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 71 | 159 | [Submit JSON](../../discovery/NT04/nt04-json-4afaec6a5996/n-71/agent.txt) |
-| 93 | 207 | [Submit JSON](../../discovery/NT04/nt04-json-4afaec6a5996/n-93/agent.txt) |
-| 96 | 210 | [Submit JSON](../../discovery/NT04/nt04-json-4afaec6a5996/n-96/agent.txt) |
-| 125 | 277 | [Submit JSON](../../discovery/NT04/nt04-json-4afaec6a5996/n-125/agent.txt) |
-| 142 | 317 | [Submit JSON](../../discovery/NT04/nt04-json-4afaec6a5996/n-142/agent.txt) |
+| 71 | 159 | [Submit JSON](../../discovery/NT04/nt04-json-b8fe9be39357/n-71/agent.txt) |
+| 93 | 207 | [Submit JSON](../../discovery/NT04/nt04-json-b8fe9be39357/n-93/agent.txt) |
+| 96 | 195 | [Submit JSON](../../discovery/NT04/nt04-json-b8fe9be39357/n-96/agent.txt) |
+| 125 | 277 | [Submit JSON](../../discovery/NT04/nt04-json-b8fe9be39357/n-125/agent.txt) |
+| 142 | 317 | [Submit JSON](../../discovery/NT04/nt04-json-b8fe9be39357/n-142/agent.txt) |

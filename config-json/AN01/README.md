@@ -6,8 +6,8 @@ Minimize n times the peak of the noncyclic self-convolution divided by squared t
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 48 | 268675184/318015889 | [Submit JSON](../../discovery/AN01/an01-json-15de0f4c4f9e/n-48/agent.txt) |
-| 56 | 14000000096496380848/17745954401349720225 | [Submit JSON](../../discovery/AN01/an01-json-15de0f4c4f9e/n-56/agent.txt) |
-| 69 | 21198720824795713438724959/26007641019364037638098675 | [Submit JSON](../../discovery/AN01/an01-json-15de0f4c4f9e/n-69/agent.txt) |
-| 80 | 510104704993274664301121280/593116417506123830948650849 | [Submit JSON](../../discovery/AN01/an01-json-15de0f4c4f9e/n-80/agent.txt) |
-| 124 | 31000000213670557592/39390927986203493049 | [Submit JSON](../../discovery/AN01/an01-json-15de0f4c4f9e/n-124/agent.txt) |
+| 48 | 268675184/318015889 | [Submit JSON](../../discovery/AN01/an01-json-6b919caea768/n-48/agent.txt) |
+| 56 | 14000000096496380848/17745954401349720225 | [Submit JSON](../../discovery/AN01/an01-json-6b919caea768/n-56/agent.txt) |
+| 69 | 21198720824795713438724959/26007641019364037638098675 | [Submit JSON](../../discovery/AN01/an01-json-6b919caea768/n-69/agent.txt) |
+| 80 | 510104704993274664301121280/593116417506123830948650849 | [Submit JSON](../../discovery/AN01/an01-json-6b919caea768/n-80/agent.txt) |
+| 124 | 378271056776962812853979156/501538753273375999366975729 | [Submit JSON](../../discovery/AN01/an01-json-6b919caea768/n-124/agent.txt) |

@@ -6,8 +6,8 @@ Schedule rounds partitioning 5n players into n groups of five. Maximize rounds w
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 22 | 11 | [Submit JSON](../../discovery/DS09/ds09-json-3b4bf4e82eb1/n-22/agent.txt) |
-| 23 | 23 | [Submit JSON](../../discovery/DS09/ds09-json-3b4bf4e82eb1/n-23/agent.txt) |
-| 28 | 14 | [Submit JSON](../../discovery/DS09/ds09-json-3b4bf4e82eb1/n-28/agent.txt) |
-| 30 | 14 | [Submit JSON](../../discovery/DS09/ds09-json-3b4bf4e82eb1/n-30/agent.txt) |
-| 32 | 15 | [Submit JSON](../../discovery/DS09/ds09-json-3b4bf4e82eb1/n-32/agent.txt) |
+| 22 | 11 | [Submit JSON](../../discovery/DS09/ds09-json-633dd50a9492/n-22/agent.txt) |
+| 23 | 28 | [Submit JSON](../../discovery/DS09/ds09-json-633dd50a9492/n-23/agent.txt) |
+| 28 | 34 | [Submit JSON](../../discovery/DS09/ds09-json-633dd50a9492/n-28/agent.txt) |
+| 30 | 14 | [Submit JSON](../../discovery/DS09/ds09-json-633dd50a9492/n-30/agent.txt) |
+| 32 | 15 | [Submit JSON](../../discovery/DS09/ds09-json-633dd50a9492/n-32/agent.txt) |

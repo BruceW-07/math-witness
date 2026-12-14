@@ -4,8 +4,8 @@ Color every edge of K_n and require that the six edges on every four vertices ha
 
 | Size | Base objective | Participant guide |
 |---:|---:|---|
-| 27 | 27 | [Submit JSON](../../discovery/GX12/gx12-json-d38ecf590d2d/n-27/agent.txt) |
-| 30 | 29 | [Submit JSON](../../discovery/GX12/gx12-json-d38ecf590d2d/n-30/agent.txt) |
-| 33 | 33 | [Submit JSON](../../discovery/GX12/gx12-json-d38ecf590d2d/n-33/agent.txt) |
-| 36 | 35 | [Submit JSON](../../discovery/GX12/gx12-json-d38ecf590d2d/n-36/agent.txt) |
-| 39 | 39 | [Submit JSON](../../discovery/GX12/gx12-json-d38ecf590d2d/n-39/agent.txt) |
+| 27 | 27 | [Submit JSON](../../discovery/GX12/gx12-json-f4883de98792/n-27/agent.txt) |
+| 30 | 29 | [Submit JSON](../../discovery/GX12/gx12-json-f4883de98792/n-30/agent.txt) |
+| 33 | 28 | [Submit JSON](../../discovery/GX12/gx12-json-f4883de98792/n-33/agent.txt) |
+| 36 | 35 | [Submit JSON](../../discovery/GX12/gx12-json-f4883de98792/n-36/agent.txt) |
+| 39 | 39 | [Submit JSON](../../discovery/GX12/gx12-json-f4883de98792/n-39/agent.txt) |
