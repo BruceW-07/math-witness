@@ -11,6 +11,30 @@ function extensionScene(id,n,w,{dot,seg,cell,pos,fitPoints},view,source) {
     }
     return result('codeword_matrix','First '+h+' of '+rows.length+' submitted words, showing '+cols+' coordinates. '+(alphabet===2?'Dark cells are 0 and blue cells are 1.':'The three cell colors represent 0, 1 and 2.'),1.6);
   };
+  if (id==='NA01' && w.generator?.length===16) {
+    const [u,v]=w.generator;
+    const count=Math.min(240,n);
+    for (let i=0;i<count;i++) {
+      const k=Math.floor(i*n/count);
+      dot(pos((k*u)%n,n),1-pos((k*v)%n,n),i%7?'on':'hot',.007,'lattice-'+k);
+    }
+    return result('lattice','First two coordinates of '+count+' evenly sampled lattice points out of '+n+'. The objective uses all 16 coordinates.');
+  }
+  if (id==='QI01' && Array.isArray(w.edges)) {
+    const vertices=Array.from({length:n},(_,i)=>[.5+.42*Math.sin(i*2*Math.PI/n),.5-.42*Math.cos(i*2*Math.PI/n)]);
+    for(const [u,v] of w.edges) seg(vertices[u],vertices[v],'line','edge-'+u+'-'+v);
+    vertices.forEach(([x,y],i)=>dot(x,y,i===0?'hot':'on',.016,'qubit-'+i));
+    return result('graph','All '+n+' qubits and '+w.edges.length+' edges. Vertex 0 fixes the orientation of each balanced cut.');
+  }
+  if (id==='ST01' && w.columns?.length===4) {
+    for(let j=0;j<4;j++) seg([pos(j,4),.07],[pos(j,4),.93],'line','axis-'+j);
+    for(let i=0;i<n;i++) {
+      const row=w.columns.map((column,j)=>[pos(j,4),1-pos(column[i],n)]);
+      for(let j=1;j<4;j++) seg(row[j-1],row[j],i%9?'line':'hot','run-'+i+'-'+j);
+      row.forEach(([x,y],j)=>dot(x,y,'on',.005,'point-'+i+'-'+j));
+    }
+    return result('latin','Each polyline joins the four factor levels for one run. Each level appears exactly once on each axis.',1.5);
+  }
   if(id==='AX11'){
     const signs=w.signs||[...w.hex.slice(0,64)].flatMap(v=>[8,4,2,1].map(mask=>(parseInt(v,16)&mask)?1:-1));
     const size=Math.min(n,signs.length,256);

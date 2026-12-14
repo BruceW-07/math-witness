@@ -1,6 +1,6 @@
 # Math Witness
 
-Math Witness evaluates concrete mathematical constructions. Open the [problem atlas](https://zjuvai.cn/math-witness/) to browse 100 families, inspect constructions and see verified results. All 100 families accept JSON submissions at five sizes each, for 500 open configurations.
+Math Witness evaluates concrete mathematical constructions. Open the [problem atlas](https://zjuvai.cn/math-witness/) to browse 103 families, inspect constructions and see verified results. All 103 families accept JSON submissions at five sizes each, for 515 open configurations.
 
 ## Submit a construction
 
