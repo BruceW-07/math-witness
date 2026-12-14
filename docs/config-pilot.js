@@ -113,6 +113,7 @@ function adaptConfigPilot(raw, indexed = false) {
           author_id:record.author_id || (typeof record.author === 'string' ? record.author : record.author?.id || record.author?.login),
           author_name:typeof record.author === 'string' ? record.author : record.author?.display_name || record.author?.name || record.author?.login,
           time_limit_seconds:record.time_limit_seconds,run_status:record.run_status,
+          adopted:record.base_adopted,replay_of:record.replay_of,original_score:record.original_score,
           model_version:record.model_version || [record.model,record.effort].filter(Boolean).join(' · '),
           score:record.score,objective:String(record.objective),objective_rank:record.objective_rank,
           improvement_percent:record.improvement_percent,witness:record.construction,
