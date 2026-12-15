@@ -1,0 +1,11 @@
+Math Witness · DT11 · Mean avalanche size at fixed sand density · n = 12 · dt11-json-c4edf664c400
+Work on this configuration only. Set integer heights from 0 through 3 on an n by n square grid, with total exactly 2n^2. Run one independent experiment per starting cell. Reset to the chosen configuration, add one grain to that cell and stabilize. Each toppling of a cell with height at least four removes four grains and sends one grain in each of the four horizontal and vertical directions, losing grains that leave the grid. Continue until every height is below four. The number of topplings is independent of the legal toppling order. Maximize the sum of toppling counts over all n^2 experiments, counting repeated topplings separately. The objective is n^2 times the mean avalanche size.
+Submit one UTF-8 construction.json (at most 1 MiB). A JSON object with only "heights", an array of n rows, each an array of n integers between 0 and 3 inclusive. The sum of all entries is 2n^2.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/DT11/dt11-json-c4edf664c400/n-12/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py DT11 n-12 construction.json --version dt11-json-c4edf664c400 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

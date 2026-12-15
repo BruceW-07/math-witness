@@ -1,0 +1,11 @@
+Math Witness · FA02 · Equal-weight Legendre moment quadrature · n = 59 · fa02-json-df4effc542e8
+Work on this configuration only. Construct an equal-weight rule on [-1,1] with 2n nodes grouped as opposite pairs ±k/(6n). Choose n distinct integers k from 1 through 6n. Put P_0(x)=1 and P_1(x)=x, and j P_j(x)=(2j-1)x P_(j-1)(x)-(j-1)P_(j-2)(x) for j>=2. Minimize the sum over r=1,...,2 floor(sqrt(n)) of (4r+1) times (sum over chosen k of P_(2r)(k/(6n)))^2. This is n^2 times the squared worst integration error over unit-norm polynomials of degree at most 4 floor(sqrt(n)), with the uniform probability L2 norm.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly one key "nodes" containing n distinct positive integers. Each integer specifies one opposite pair.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/FA02/fa02-json-df4effc542e8/n-59/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py FA02 n-59 construction.json --version fa02-json-df4effc542e8 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

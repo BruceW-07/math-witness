@@ -1,5 +1,189 @@
+// Offline family-specific projections. Scoring always uses the full witness.
+function newWitnessView(id,n,w,{dot,seg,cell,pos,fitPoints}) {
+  const view=(note,aspect=1.6)=>({note,aspect,kind:'math_'+id});
+  const ring=(i,m)=>[.5+.423*Math.sin(2*Math.PI*i/m),.5-.423*Math.cos(2*Math.PI*i/m)];
+  const tint=i=>['off','on','hot','a','b'][Math.abs(i)%5];
+  const coords=(a,label)=>{
+    const p=fitPoints(a);
+    p.forEach(([x,y],i)=>dot(x,y,i===0?'hot':'on',.012));
+    return view(label,1);
+  };
+  const strips=(a,b,note)=>{
+    const v=[...a,...b], lo=Math.min(0,...v), hi=Math.max(1,...v);
+    [a,b].forEach((row,h)=>{
+      const pts=row.map((y,i)=>[pos(i,row.length),.91-.82*(y-lo)/(hi-lo)]);
+      for(let j=1;j<row.length;j++)seg(pts[j-1],pts[j],h?'hot':'line');
+      pts.forEach(([x,y])=>dot(x,y,h?'hot':'on',Math.min(.014,.48/row.length)));
+    });
+    return view(note,2.15);
+  };
+  const palette=(a,note)=>{
+    const h=a.length,wid=a[0].length;
+    a.forEach((r,i)=>r.forEach((x,j)=>cell(.05+.9*j/wid,.05+.9*i/h,.87/wid,.87/h,x)));
+    return view(note,Math.min(2.3,Math.max(1,wid/h)));
+  };
+  const seq=(a,note)=>{
+    const cols=Math.min(a.length,Math.ceil(Math.sqrt(a.length*2.65))),rows=Math.ceil(a.length/cols);
+    a.forEach((v,i)=>cell(.05+.9*(i%cols)/cols,.05+.9*Math.floor(i/cols)/rows,.82/cols,.8/rows,tint(v)));
+    return view(note,2.25);
+  };
+  if(id==='AL01'){
+    const p=w.parameters.map(t=>ring(t,n+1));
+    p.forEach((u,i)=>p.slice(i+1).forEach(v=>seg(u,v)));
+    p.forEach(u=>dot(...u,'on',.015));
+    return view('Parameter order on the conic, including infinity. Chords mark secants. The drawing does not encode intersections over the finite field.',1);
+  }
+  if(id==='AL03')return seq(w.polynomial,'Coefficients of the defining binary polynomial from constant term to leading term. Light cells are ones.');
+  if(id==='AL05'){
+    const y=new Int16Array(n);
+    for(let j=0;j<n;j++)y[j*j%n]++;
+    const p=Array.from({length:Math.min(240,n)},(_,i)=>Math.floor(i*n/Math.min(240,n)));
+    p.forEach((x,i)=>dot(pos(i,p.length),pos(2-y[(x*x%n*x+w.a%n*x+w.b)%n],3),'on',.008));
+    return view('Number of solutions in y at up to 240 equally spaced abscissae for the first prime. The rows from bottom to top indicate zero, one or two solutions.',2.1);
+  }
+  if(id==='AL06'){
+    const count=Math.min(480,n);
+    return seq(Array.from({length:count},(_,i)=>{
+      let x=w.d+i, v=x*x+x+w.c;
+      for(let j=2;j*j<=v;j++)if(v%j===0)return 0;
+      return 1;
+    }),'The first '+count+' values in the selected window. Each light cell marks a prime.');
+  }
+  if(id==='AL07'){
+    const a=Array.from({length:Math.min(320,(n-1)/2)},(_,i)=>i+1);
+    for(const i of a)dot(pos(i*w.a%n,n),pos(i*w.b%n,n),i===1?'hot':'on',.009);
+    return view('Residue pairs for the first '+a.length+' multiples, before folding distances at the midpoint.',1);
+  }
+  if(id==='AL08'){
+    const cols=Math.min(n,36);
+    return palette([...w.left,...w.right].map(row=>row.slice(0,cols).map(tint)),
+      'First '+cols+' coordinates. Left vectors occupy the upper half and right vectors the lower half. Colors distinguish the three residues.');
+  }
+  if(id==='AL11'){
+    const size=Math.min(80,w.gates.length);
+    const point=i=>i<n?[.06,pos(i,n)]:[.13+.8*(i-n)/size,.1+.8*((i-n)*13%17)/16];
+    w.gates.slice(0,size).forEach(([a,b],i)=>{seg(point(a),point(i+n));seg(point(b),point(i+n));});
+    for(let i=0;i<size+n;i++)dot(...point(i),i<n?'a':'hot',.009);
+    return view('Inputs at left feed the first '+size+' XOR gates. Every displayed gate has two incoming edges.',2);
+  }
+  if(id==='AL12'){
+    const h=Array(n).fill(Infinity);h[0]=0;
+    const live=new Set([0]);
+    for(const u of live){live.delete(u);for(const x of w.generators){
+      const v=(u+x)%n;if(h[v]>h[u]+x){h[v]=h[u]+x;live.add(v);}
+    }}
+    const count=Math.min(300,n),m=Math.max(...h);
+    for(let i=0;i<count;i++)dot(pos(i,count),.93-.86*h[i]/m,'on',.008);
+    return view('Smallest representable member of each of the first '+count+' residue classes modulo n. Heights use the full Apéry set.',2);
+  }
+  if(id==='DT01'||id==='DT02'){
+    let m=n;
+    if(id==='DT01'){
+      for(const tri of w.triangles.slice(0,36))for(let i=0;i<3;i++)seg(ring(tri[i],m),ring(tri[(i+1)%3],m));
+    }else{
+      m=w.order.length;
+      const p=Array(m),v=[];
+      w.order.forEach((a,i)=>p[a]=i);
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++)v.push([i,j,k]);
+      let e=0;
+      for(let i=0;i<m&&e<160;i++)for(let j=i+1;j<m&&e<160;j++)if(v[i].filter(a=>v[j].includes(a)).length===2){seg(ring(p[i],m),ring(p[j],m));e++;}
+    }
+    for(let i=0;i<m;i++)dot(...ring(i,m),'on',Math.min(.015,.65/m));
+    return view(id==='DT01'?'Boundary edges of the first 36 selected faces on a circular vertex layout.':'Vertices in the submitted order, with the first 160 edges by lexicographic endpoint IDs.',1);
+  }
+  if(id==='DT03'||id==='FA12')return strips(w.permutation||w.order,[],'Each height is the submitted index at that position.');
+  if(id==='DT04')return seq([...w.word].map(Number),'Read across rows from left to right. Light cells are ones and dark cells are zeros.');
+  if(id==='DT06'){
+    for(const [x,y]of w.cells)cell(.06+.88*y/n,.06+.88*x/n,.8/n,.8/n,'on');
+    return view('Each light square is a selected site. Opposite edges are identified.',1);
+  }
+  if(id==='DT07'){
+    const [a,b]=w.orders,t=Array(b.length),m=Math.min(a.length,480);
+    b.forEach((j,i)=>t[j]=i);
+    for(let i=0;i<m;i++){const x=Math.floor(i*a.length/m);dot(pos(x,a.length),1-pos(t[a[x]],a.length),'on',.008);}
+    return view('Position in the two submitted linear extensions, sampled at '+m+' ranks of the first extension.',1);
+  }
+  if(id==='DT09'||id==='VQ01'){
+    const a=w.cubes||w.centers;
+    const points=fitPoints(a.map(([x,y,z])=>[.866*(x-y),z-.5*(x+y)]));
+    points.forEach(([x,y],i)=>dot(x,y,a[i][2]%2?'hot':'on',id==='DT09'?.008:.017));
+    return view('Isometric projection of all '+a.length+(id==='DT09'?' occupied cubes.':' grid centers.')+' Coral marks odd heights. Projections can overlap.',1);
+  }
+  if(id==='DT10'){
+    w.branches.forEach((r,i)=>r.forEach(([x,y])=>cell(.05+.9*y/n,.05+.9*x/n,.84/n,.84/n,tint(i))));
+    return view('Each branch has one color. The palette repeats every five branches. Empty cells are unused.',1);
+  }
+  if(id==='DT11')return palette(w.heights.map(row=>row.map(x=>['off','a','on','hot'][x])),'Initial heights. Coral cells contain three grains and topple when a grain is added.');
+  if(id==='DT12'){
+    const p=[[0,0]],delta={a:[1,0],A:[-1,0],b:[0,1],B:[0,-1]};
+    for(const c of w.word)p.push(p.at(-1).map((x,i)=>x+delta[c][i]));
+    const a=fitPoints(p);
+    for(let i=1;i<a.length;i++)seg(a[i-1],a[i],w.word[i-1].toLowerCase()==='a'?'on':'hot');
+    dot(...a[0],'a',.023);
+    return view('Projection to the integer lattice. Horizontal and vertical steps represent the two generators. Order and cancellation are checked on the full word.',1);
+  }
+  if(id==='FA01'||id==='FA05')return coords(w.points||w.offsets,id==='FA01'?'Interpolation nodes in the triangular lattice.':'One representative of each selected symmetry orbit.');
+  if(id==='FA04'||id==='FA06'||id==='FA10'||id==='FA11')return strips(w.coefficients||w.signal||w.masses||w.values,[],'Submitted values in index order on a common vertical scale.');
+  if(id==='FA07'){
+    const width=2**Math.ceil(n/2),h=2**n/width;
+    for(const j of w.support)cell(.05+.9*(j%width)/width,.05+.9*Math.floor(j/width)/h,.87/width,.87/h,'on');
+    return view('Binary support mask. Low bits index columns and high bits index rows.',width/h);
+  }
+  if(id==='FA09')return seq(w.half,'Submitted first half of the product, with three colors for the three operators. The remaining half is its reversal.');
+  if(id==='FA13'){
+    const p=w.path.map(([x,y])=>[pos(x,n),pos(y,n)]);
+    for(let j=1;j<p.length;j++)seg(p[j-1],p[j],j<p.length/2?'on':'hot');
+    dot(...p[0],'a',.019);
+    return view('Continuous grid scan from the highlighted endpoint. Coral shows the second half of the path.',1);
+  }
+  if(id==='KT01'||id==='SC01'){
+    const knots=id==='KT01',steps=knots?w.word.map(x=>x-1):w.swaps;
+    const m=knots?7:n,track=Array.from({length:m},(_,i)=>i),last=Array(m).fill(0);
+    const draw=(j,to,next)=>{const v=track[j];seg([pos(last[v],steps.length+1),pos(j,m)],[pos(to,steps.length+1),pos(next,m)],v===0?'hot':v%4===0?'on':'line');last[v]=to;};
+    steps.forEach((x,i)=>{
+      for(let j=x;j<=x+1;j++)draw(j,i,j);
+      draw(x,i+1,x+1);draw(x+1,i+1,x);[track[x],track[x+1]]=[track[x+1],track[x]];
+    });
+    for(let j=0;j<m;j++)draw(j,steps.length,j);
+    return view((knots?'Braid projection. Crossing signs follow index parity. ':'Wiring diagram of the complete reversal. ')+'Coral follows the first strand.',2.25);
+  }
+  if(id==='MK01'||id==='CN01'){
+    for(let i=0;i<n;i++)seg([.04,pos(i,n)],[.96,pos(i,n)]);
+    w.pairs.forEach(([i,j],t)=>{const x=pos(t,w.pairs.length),a=[x,pos(i,n)],b=[x,pos(j,n)];seg(a,b,'on');dot(...a,'a',.011);dot(...b,'hot',.011);});
+    return view('Read left to right. Each vertical connector marks one '+(id==='MK01'?'fair lazy transposition.':'compare-exchange gate.'),2);
+  }
+  if(id==='OR01'){
+    const rows=w.rounds, a=Array.from({length:n},()=>Array(n).fill(0));
+    rows.forEach((r,i)=>r.forEach((x,j)=>a[x][rows[(i+1)%rows.length][j]]++));
+    return palette(a.map(r=>r.map(v=>v>1?'hot':v?'on':'off')),'One-round carryover counts. Coral marks repeated opponent transitions. The score also includes two-round transitions.');
+  }
+  if(id==='OT01'||id==='QG01')return strips(w.p||w.a,w.q||w.b,id==='OT01'?'The two destination permutations by source index.':'The independent strategies of the two players by input.');
+  if(id==='PR01'){
+    const a=Array.from({length:7},()=>Array(7).fill(0)),hist=Array(7).fill(0);
+    w.labels.forEach(i=>{hist.forEach((v,j)=>a[i][j]+=v);hist[i]++});
+    const v=a.map((r,i)=>[1,2,4].map(d=>r[(i+d)%7]));
+    const low=Math.min(...v.flat());
+    v.forEach((r,i)=>r.forEach((x,j)=>{const u=.06+.3*j,y=.07+.125*i;cell(u,y,.28,.092,'off');cell(u,y,.28*x/n/n,.092,x===low?'hot':'on');}));
+    return view('One row per die. Bar length is the win probability against offsets 1, 2 and 4. Coral marks the weakest matchups.',1.25);
+  }
+  if(id==='ST02')return palette(w.columns.map(r=>r.map(x=>x===1?'on':'off')),'Each row displays one factor. Light and dark encode positive and negative entries.');
+  if(id==='YT01'){
+    const width=w.outer[0];
+    w.outer.forEach((u,i)=>{for(let j=0;j<u;j++)cell(.05+.9*j/width,.05+.9*i/w.outer.length,.86/width,.86/w.outer.length,j<w.inner[i]?'off':'on')});
+    return view('Light cells form the skew shape. The dark inner diagram is excluded from the fillings.',width/w.outer.length);
+  }
+  const ranges={AL02:[w.exponents,1,3*n],AL04:[w.offsets,0,8*n],AL09:[w.denominators,3,n],AL10:[w.elements,1,32*n],DT08:[w.moves,1,n],FA02:[w.nodes,1,6*n],FA03:[w.shifts,n,16*n],FA08:[w.samples,1,6*n]};
+  if(Object.hasOwn(ranges,id)){
+    const [a,lo,hi]=ranges[id],row=Array.from(a).sort((x,y)=>x-y);
+    row.forEach((v,i)=>{const x=pos(v-lo,hi-lo+1);seg([x,.86],[x,pos(a.length-i,a.length+2)]);dot(x,pos(a.length-i,a.length+2),'on',.008);});
+    return view('Horizontal position shows the chosen integer in its allowed interval. Vertical position shows its sorted rank.',2.2);
+  }
+}
+
 /* Mathematical projections of the verified extension witnesses. Each displayed subset has a caption. */
 function extensionScene(id,n,w,{dot,seg,cell,pos,fitPoints},view,source) {
+  const projected=newWitnessView(id,n,w,{dot,seg,cell,pos,fitPoints});
+  if(projected)return projected;
   const result=(kind,note,aspect=1)=>({kind,note,aspect});
   const frame=(x,y,width,height,color,key)=>cell(.06+.88*x,.06+.88*y,.88*width,.88*height,color,key);
   const tone=v=>['off','on','hot','a'][v%4];

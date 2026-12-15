@@ -1,0 +1,11 @@
+Math Witness · QG01 · Classical strategies for prime-field CHSH · n = 113 · qg01-json-e05da3063809
+Work on this configuration only. For prime n, two players receive independent uniform inputs x and y in {0,...,n−1}. They agree on deterministic functions a and b before receiving their inputs. The first outputs a[x] and the second b[y], each in {0,...,n−1}, with no communication. Maximize the number of ordered pairs (x,y) for which a[x]+b[y] is congruent to xy modulo n. Count wins, without dividing by n².
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"a":[...],"b":[...]}, two arrays of n integers indexed from zero. Repetitions are allowed.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/QG01/qg01-json-e05da3063809/n-113/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py QG01 n-113 construction.json --version qg01-json-e05da3063809 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

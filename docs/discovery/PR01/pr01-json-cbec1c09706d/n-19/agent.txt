@@ -1,0 +1,11 @@
+Math Witness · PR01 · Strong dice for the Paley tournament · n = 19 · pr01-json-cbec1c09706d
+Work on this configuration only. Partition the face values 1 through 7n between seven fair n-sided dice numbered 0 through 6. Use each value exactly once. For each die i and d in {1,2,4}, count ordered pairs of faces (x,y) with x on die i, y on die (i+d) modulo 7 and x>y. Maximize the smallest of these 21 counts. Use the integer counts, without dividing by n².
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"labels":[...]}, an array of 7n integers from 0 to 6, each occurring n times. The first entry is the owner of face 1, the last the owner of face 7n.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/PR01/pr01-json-cbec1c09706d/n-19/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py PR01 n-19 construction.json --version pr01-json-cbec1c09706d --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

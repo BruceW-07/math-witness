@@ -1,0 +1,11 @@
+Math Witness · DT02 · Circular crossings of the Johnson graph · n = 14 · dt02-json-3bdee39da837
+Work on this configuration only. Take all 3-subsets of {0,...,n-1}, numbered from 0 in lexicographic order of their increasing triples. Join two vertices when their triples share exactly two elements. Choose a cyclic order of the vertices and draw every edge as a chord of a circle. Minimize the number of unordered pairs of edges whose four distinct endpoints alternate in this order. Count each pair separately even if multiple chords meet at one point.
+Submit one UTF-8 construction.json (at most 1 MiB). A JSON object with only "order", a permutation of the integer vertex IDs 0,...,binom(n,3)-1, listed around the circle.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/DT02/dt02-json-3bdee39da837/n-14/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py DT02 n-14 construction.json --version dt02-json-3bdee39da837 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

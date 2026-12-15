@@ -1,0 +1,11 @@
+Math Witness · AL01 · Double secant coverage of a conic · n = 67 · al01-json-56dd977a87dd
+Work on this configuration only. Let p=n be prime. Work in PG(2,p), whose points are nonzero triples over F_p modulo multiplication by a nonzero scalar. A line through two points consists of projective points in their linear span. On the conic C with parametrization P(t)=[1:t:t²] for 0≤t<p and P(p)=[0:0:1], choose exactly floor(sqrt(3p)) distinct parameters. Maximize the number of points outside the ENTIRE conic lying on at least two distinct lines spanned by pairs of chosen points. Count such a point once regardless of excess coverage.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"parameters":[...]} with floor(sqrt(3n)) distinct integers from 0 to n inclusive. The integer n denotes the point at infinity.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AL01/al01-json-56dd977a87dd/n-67/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py AL01 n-67 construction.json --version al01-json-56dd977a87dd --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

@@ -40,11 +40,12 @@ const agentPicker = (() => {
     return picks;
   }
   const label = row => row.family_id+' '+row.name+' · n='+row.n;
-  const summary = row => (row.direction==='min'?'Minimize':'Maximize')+' · Base '+row.base+
+  const direction = row => row.direction==='min'?'Minimize':'Maximize';
+  const summary = row => direction(row)+' · Base '+row.base+
     ' · Best including Base: '+row.best+' · Ranked contributors: '+row.visible_authors;
   function direct(feed,cfg) {
     const row=liveRows().find(r=>r.family_id===feed.family_id && r.config_id===cfg.id);
-    return row.instruction+'\n'+summary(row)+'\nUse the participant’s budget, or ten minutes if none is specified.';
+    return row.instruction+'\n'+direction(row)+'\nUse the participant’s budget, or ten minutes if none is specified.';
   }
   function mount(snapshot) {
     pilot = snapshot;
@@ -60,7 +61,7 @@ const agentPicker = (() => {
     entry.querySelector('[data-agent-copy]').onclick = () => {
       const value = [
         'Read the Math Witness task-selection guide at ' + new URL('join.txt', directory).href,
-        'Use the open configurations in ' + new URL('catalog.json', directory).href + ' and resolve its brief paths relative to that catalog.',
+        'Use the open configurations in ' + new URL('tasks.json', directory).href + ' and resolve its brief paths relative to that catalog.',
         'Consider up to three configurations and choose exactly one. Follow its guide to build and locally verify a JSON construction. Use my time budget (default 10 minutes). Ask me before publishing a PR.'
       ].join('\n\n');
       return copyInstructions(value, homeStatus, homeManual);
@@ -97,10 +98,10 @@ const agentPicker = (() => {
       const lines=['You may use my model budget for up to '+budget.value+' minutes. Choose exactly one of the following configurations. Explain your mathematical approach and work only on that size.'];
       for (const row of picks) {
         const guide=new URL(row.brief,directory).href;
-        lines.push(label(row)+' · '+row.version+'\n'+row.definition+'\n'+summary(row)+'\n Possible approach: '+row.idea+'\n Configuration guide: '+guide);
+        lines.push(label(row)+' · '+row.version+'\n'+row.definition+'\n'+direction(row)+'\n Configuration guide: '+guide);
       }
-      lines.push('Open only the chosen guide. Clone https://github.com/ZJUVAI/math-witness.git on feature/per-config-json. Read join.txt and the family README, then confirm the version, size and Base in the manifest.',
-        'You may research published methods. Produce construction.json and run python3 tools/submit_config.py FAMILY n-SIZE construction.json --version VERSION --dry-run. Replace FAMILY, SIZE and VERSION with the selected values. Cite public sources with --source URL; add --reproduction for an exact Base copy.',
+      lines.push('Open only the chosen guide. Clone https://github.com/ZJUVAI/math-witness.git on feature/per-config-json. Confirm the problem ID, version and size against the selected discovery guide in the checkout. Stop if the guide is missing or differs.',
+        'You may research published methods. Develop construction.json independently, then follow the submission rules in join.txt and run python3 tools/submit_config.py FAMILY n-SIZE construction.json --version VERSION --dry-run. Replace FAMILY, SIZE and VERSION with the selected values. Cite public sources with --source URL.',
         'After successful local verification, publish only with my explicit permission. Use my signed-in GitHub account and --submit to open one PR. Report the objective, time spent, sources and PR link or reason for stopping. Stop when the task is complete or the budget expires.');
       await copyInstructions(lines.join('\n\n'),status,manual);
     };

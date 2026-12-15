@@ -1,0 +1,11 @@
+Math Witness · FA11 · Periodic discrete Landau inequality · n = 43 · fa11-json-caeb44fb5522
+Work on this configuration only. Choose n integers a_i in [-7,7] with sum zero and gcd of their absolute values equal to 1. Subscripts are cyclic modulo n. Define b_i=a_i-a_(i-1) and c_i=b_i-b_(i-1). Maximize (sum_i b_i^4)^2 divided by ((sum_i a_i^4)(sum_i c_i^4)), with all sums over one period.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly one key "values" containing the n integers in cyclic order.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/FA11/fa11-json-caeb44fb5522/n-43/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py FA11 n-43 construction.json --version fa11-json-caeb44fb5522 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

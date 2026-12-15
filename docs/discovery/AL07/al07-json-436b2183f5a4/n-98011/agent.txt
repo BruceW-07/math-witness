@@ -1,0 +1,11 @@
+Math Witness · AL07 · Finite Littlewood avoidance · n = 98011 · al07-json-436b2183f5a4
+Work on this configuration only. Let n be the specified odd prime. For an integer x write |x|_n for the distance to the nearest multiple of n. Choose integers 1≤a<b≤(n−1)/2. Maximize the minimum of k |ka|_n |kb|_n over integers 1≤k≤(n−1)/2.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"a":integer,"b":integer} with 1≤a<b≤(n−1)/2.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AL07/al07-json-436b2183f5a4/n-98011/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py AL07 n-98011 construction.json --version al07-json-436b2183f5a4 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.
