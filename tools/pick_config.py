@@ -35,8 +35,8 @@ def main():
     rows = shortlist(data["configurations"], args.interest, random.SystemRandom())
     for row in rows:
         print(f"{row['family_id']} · {row['name']} · {row['config_id']} · {row['version']}")
-        print(f"  {row['definition']} Base {row['base']}, Best including Base: {row['best']}, Ranked contributors: {row['visible_authors']}.")
-        print(f"  {row['idea']} Annotations: discovery/{row['brief']}")
+        print(f"  {row['definition']}")
+        print(f"  Guide: discovery/{row['brief']}")
     if not rows:
         print("No matching configuration. Try another interest or clear the filter.")
 

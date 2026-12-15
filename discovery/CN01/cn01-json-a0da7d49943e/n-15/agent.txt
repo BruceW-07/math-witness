@@ -1,0 +1,11 @@
+Math Witness · CN01 · Sorting with a comparator deficit · n = 15 · cn01-json-a0da7d49943e
+Work on this configuration only. Construct a fixed sequence of compare-exchange gates on n wires numbered 0 through n−1. Gate (i,j), i<j, puts the smaller value on i and the larger on j. The allowed lengths for n=9,11,13,15,17 are exactly 22,30,38,47,56 respectively. Maximize the number of the 2^n binary input vectors whose final values are in nondecreasing order from wire 0 to wire n−1. Each input counts once.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"pairs":[[i,j],...]}, one ordered list of the required length. Indices are integers with 0<=i<j<n. Repetitions are allowed.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/CN01/cn01-json-a0da7d49943e/n-15/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py CN01 n-15 construction.json --version cn01-json-a0da7d49943e --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

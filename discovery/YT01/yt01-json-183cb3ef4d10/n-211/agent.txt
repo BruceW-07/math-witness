@@ -1,0 +1,11 @@
+Math Witness · YT01 · Maximal skew tableau counts · n = 211 · yt01-json-183cb3ef4d10
+Work on this configuration only. Let d=floor(sqrt(n)). Choose two nonincreasing lists of d nonnegative integers L and M with M_i<=L_i for every i, sum M_i=d(d−1)/2 and sum L_i=n+sum M_i. Row i from the top of the skew diagram occupies columns M_i+1 through L_i inclusive. Maximize the number of bijective fillings by 1 through n strictly increasing to the right in each row and down each column. Equivalently maximize n! det(1/(L_i−M_j−i+j)!), interpreting reciprocal factorials of negative arguments as zero.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"outer":[...],"inner":[...]}, the lists L and M in row order, including trailing zeros.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/YT01/yt01-json-183cb3ef4d10/n-211/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py YT01 n-211 construction.json --version yt01-json-183cb3ef4d10 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

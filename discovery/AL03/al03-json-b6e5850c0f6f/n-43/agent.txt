@@ -1,0 +1,11 @@
+Math Witness · AL03 · Sparse normal basis multiplication · n = 43 · al03-json-b6e5850c0f6f
+Work on this configuration only. Over F₂ choose a monic irreducible polynomial f of degree n. In F₂[X]/(f) write α=X mod f. The n elements B_i=α^(2^i) for 0≤i<n must be an F₂-basis. For each i express αB_i uniquely in that basis. Minimize the total number of 1s in the n resulting binary coordinate lists.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"polynomial":[c_0,...,c_n]} with n+1 integer entries in {0,1}, constant coefficient first and c_n=1.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AL03/al03-json-b6e5850c0f6f/n-43/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py AL03 n-43 construction.json --version al03-json-b6e5850c0f6f --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

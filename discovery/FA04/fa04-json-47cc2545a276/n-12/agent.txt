@@ -1,0 +1,11 @@
+Math Witness · FA04 · Quantized half-band minimax filter · n = 12 · fa04-json-47cc2545a276
+Work on this configuration only. Choose integers c_0,...,c_(n-1) in [-2048,2048] with sum 1024. Define T_0(x)=1, T_1(x)=x and T_j(x)=2x T_(j-1)(x)-T_(j-2)(x) for j>=2. Form the odd response H(x)=sum over i=0,...,n-1 of c_i T_(2i+1)(x). Minimize the maximum of |H(j/(8n))-1024| over integers n<=j<=8n.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly one key "coefficients" containing the n integers in increasing order of the term index i.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/FA04/fa04-json-47cc2545a276/n-12/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py FA04 n-12 construction.json --version fa04-json-47cc2545a276 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

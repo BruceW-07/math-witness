@@ -1,0 +1,11 @@
+Math Witness · FA05 · Annular finite-difference isotropy · n = 23 · fa05-json-a6705b796403
+Work on this configuration only. Choose n distinct integer pairs (a,b) with n>=a>=b>=0, a+b odd, and n^2<4r<=4n^2 where r=a^2+b^2. Each pair represents the uniform average over its orbit of sign changes and coordinate swaps. Give each orbit equal weight. For that pair set H=a^4-6a^2 b^2+b^4 and E=2H^2-r^4. Minimize the largest absolute value among six sums over all selected pairs: n^(6-2j) sum H r^j for j=0,1,2,3 and n^(2-2j) sum E r^j for j=0,1. These are unnormalized angular moment defects through degree ten.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly one key "offsets" containing n distinct two-integer arrays [a,b] in the specified sector.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/FA05/fa05-json-a6705b796403/n-23/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py FA05 n-23 construction.json --version fa05-json-a6705b796403 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

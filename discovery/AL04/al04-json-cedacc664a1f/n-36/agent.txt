@@ -1,0 +1,11 @@
+Math Witness · AL04 · Admissible tuples with large singular series · n = 36 · al04-json-cedacc664a1f
+Work on this configuration only. Choose a set H of n distinct integers in [0,8n] containing 0. For each prime p≤4n let ν_p be the number of different residues of H modulo p. Require ν_p<p at each such prime. Maximize the exact integer product of (p−ν_p) over these primes.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"offsets":[...]} with n distinct integers between 0 and 8n inclusive, including 0. Order is irrelevant.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AL04/al04-json-cedacc664a1f/n-36/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py AL04 n-36 construction.json --version al04-json-cedacc664a1f --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

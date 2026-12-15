@@ -1,0 +1,11 @@
+Math Witness · AL05 · Simultaneous Hasse deficits · n = 8017 · al05-json-cff4838b4320
+Work on this configuration only. Choose integers 1≤a,b<n². For each of the seven smallest primes p≥n, require that p does not divide a b (4a³+27b²). Let N_p be one plus the number of ordered pairs (x,y) in F_p² with y²=x³+ax+b. Minimize the sum of p+1+floor(2 sqrt(p))−N_p over the seven primes.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly {"a":integer,"b":integer} in the stated ranges. Both coefficients must be the same at all seven primes.
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AL05/al05-json-cff4838b4320/n-8017/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py AL05 n-8017 construction.json --version al05-json-cff4838b4320 --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

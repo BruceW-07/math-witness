@@ -2,11 +2,10 @@ Math Witness · AN01 · Autoconvolution peak · n = 48 · an01-json-6b919caea768
 Work on this configuration only. Minimize n times the peak of the noncyclic self-convolution divided by squared total mass. Use n nonnegative integer heights up to 10¹² with positive total.
 Submit one UTF-8 construction.json (at most 1 MiB). Minimize n times the peak of the noncyclic self-convolution divided by squared total mass. Use n nonnegative integer heights up to 10¹² with positive total. One JSON object with exactly one field "construction" containing the array. The underlying mathematical data must encode bare list of n nonnegative integers. Rational scalars can be integers or strings like "3/5". JSON lists for all arrays.
 Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
-Problem: https://github.com/ZJUVAI/math-witness/tree/feature/per-config-json/config-json/AN01
-Clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git or use an existing checkout.
-Read join.txt and config-json/AN01/README.md. Check the version, size and Base in the manifest. If the version has changed, stop and tell the participant.
-From the repository root run:
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/AN01/an01-json-6b919caea768/n-48/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
 python3 tools/submit_config.py AN01 n-48 construction.json --version an01-json-6b919caea768 --dry-run
-Cite public sources with --source URL. For an exact copy of the published Base, add --reproduction.
-After the local preflight and explicit permission to publish, replace --dry-run with --submit. The helper uses the participant's signed-in GitHub account and opens one PR from their fork.
-Report the verified objective, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.

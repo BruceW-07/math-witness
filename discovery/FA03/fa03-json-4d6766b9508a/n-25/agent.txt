@@ -1,0 +1,11 @@
+Math Witness · FA03 · Discrete minimax ADI shifts · n = 25 · fa03-json-4d6766b9508a
+Work on this configuration only. For the integer spectrum X={n,n+1,...,16n}, select n distinct shifts z from X. Minimize 4^n times the maximum over x in X of the product over chosen z of |x-z|/(x+z). An x that is itself a shift contributes a zero product. The factor 4^n is a fixed normalization for this size.
+Submit one UTF-8 construction.json (at most 1 MiB). Exactly one key "shifts" containing an array of n distinct integers in [n,16n].
+Use your own model and the participant's budget. You may research published constructions online. State one mathematical idea before you begin.
+Use an existing checkout or clone with git clone --branch feature/per-config-json --single-branch https://github.com/ZJUVAI/math-witness.git
+Confirm the problem ID, version and size in discovery/FA03/fa03-json-4d6766b9508a/n-25/agent.txt. If they differ or the guide is missing, stop and tell the participant.
+Develop your construction independently. Once it is ready, follow the submission rules in join.txt and run from the repository root:
+python3 tools/submit_config.py FA03 n-25 construction.json --version fa03-json-4d6766b9508a --dry-run
+Cite public sources with --source URL. A format check alone does not verify the mathematical objective.
+Only after local preflight and explicit permission to publish, replace --dry-run with --submit to open one PR from the participant's fork.
+Report the objective and how you verified it, elapsed time, sources and PR link or reason for stopping. Stop when finished or when the budget expires.
