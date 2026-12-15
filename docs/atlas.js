@@ -84,7 +84,7 @@ function playbackTiming(now, start = atlasPlaybackStart) {
   };
 }
 const fmt = v => v == null ? '—' : v.toFixed(2);
-let configBoardIndex = 0, configCurveKey = null, configModal = null;
+let configBoardIndex = 0, configModal = null;
 function band(v) { if (v == null) return 'var(--untested)'; if (v < 40) return 'var(--loss)'; if (v < 50) return 'var(--under)'; if (v === 50) return 'var(--tie)'; if (v <= 65) return 'var(--over)'; return 'var(--strong)'; }
 
 /* ---------------- construction renderer ---------------- */
@@ -537,9 +537,6 @@ function configureModelGroups() {
   if (!modelGroups.get(modelGroup)?.[selectedModel]) selectedModel = 0;
 }
 configureModelGroups();
-let selectedProgram = null;
-let curvePrograms = [];
-let currentAuthorFamily = null;
 
 function conditionText(row) {
   const c = row.conditions || {};
@@ -754,8 +751,6 @@ function renderAuthors(id) {
   const item = items.find(it => it.id === id) || items[0];
   if (!item) {
     $('author-board').textContent='No published title at this time.';
-    $('lb-curve').replaceChildren();
-    $('curve-finding').textContent='There is no fifth grade.';
     return;
   }
   $('author-family').value = item.id;
@@ -771,54 +766,6 @@ function renderAuthors(id) {
   const accepted = authors ? `<div class="lb-table-wrap"><table class="lbt"><thead><tr><th>Name</th><th>Author and All Inputs</th><th>Best personal procedure</th><th>Five-size mean</th></tr></thead><tbody>${authors}</tbody></table></div>` : `<p class="lb-note">${emptyAuthorText}</p>`;
   const pending = results.filter(r=>r.review_state==='evaluated');
   $('author-board').innerHTML = accepted + (pending.length ? '<h3>Assessment pending receipt</h3>'+pending.map(r=>`<div><strong>${esc(authorName(r)+officialMark(r))}</strong>${programDetails(r)}</div>`).join('') : '');
-  if (currentAuthorFamily !== item.id) selectedProgram = null;
-  currentAuthorFamily = item.id;
-  curvePrograms = results.filter(r=>r.tiers.length===5).map((r,i)=>({
-    key:r.result_id, name:esc(programName(r)), color:chartColors[i%chartColors.length],
-    tiers:r.tiers.map(t=>t.score), state:r.review_state==='accepted'?'Received':'Assessment pending receipt'
-  }));
-  const model = item.official?.model;
-  if (model?.tiers.length === 5) curvePrograms.unshift({
-    key:'official-snapshot', name:'Official Sol', state:'Official evaluation',
-    color:chartColors[curvePrograms.length % chartColors.length], tiers:model.tiers.map(t=>t.score)
-  });
-  if (!curvePrograms.some(r=>r.key===selectedProgram)) selectedProgram = curvePrograms[0]?.key;
-  drawProgramCurve();
-}
-
-function drawProgramCurve() {
-  const r = curvePrograms.find(row=>row.key===selectedProgram);
-  if (!r) {
-    $('lb-curve').replaceChildren();
-    $('curve-finding').textContent = currentAuthorFamily + ' There is no procedure for five to measure results.';
-    return;
-  }
-  renderCurve(curvePrograms);
-  $('lb-curve').insertAdjacentHTML('afterbegin',`<div class="tabs">${curvePrograms.map((entry,i)=>`<button type="button" data-program="${i}" aria-pressed="${entry===r}">${entry.name}</button>`).join('')}</div>`);
-  $('curve-finding').innerHTML = `${esc(currentAuthorFamily)} · ${r.name} (${r.state})Size 1 File with <b>${fmt(r.tiers[0])}</b> min, no 5 File with <b>${fmt(r.tiers[4])}</b> points.`;
-}
-function renderCurve(ranked) {
-  const W = 900, H = 420, L = 48, R = W - 160, T = 24, B = H - 56;
-  const X = i => L + i * (R - L) / 4, Y = v => B - Math.max(0, Math.min(100, v)) / 100 * (B - T);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="All the players are here 5 Average score on size of the tranche">`;
-  for (const v of [0, 25, 75, 100]) s += `<line class="cv-axis" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="cv-t" x="${L - 12}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-  s += `<line class="cv-ref" x1="${L}" x2="${R}" y1="${Y(50)}" y2="${Y(50)}"/><text class="cv-t" x="${L - 12}" y="${Y(50) + 4}" text-anchor="end">50</text><text class="cv-reft" x="${L + 6}" y="${Y(50) - 8}">Reference Line</text>`;
-  for (let i = 0; i < 5; i++) s += `<text class="cv-t" x="${X(i)}" y="${B + 26}" text-anchor="middle">Size ${i + 1}</text>`;
-  s += `<text class="cv-t" x="${R}" y="${B + 48}" text-anchor="end">n It’s getting bigger →</text>`;
-  const labY = [];
-  const order2 = ranked.slice().sort((a, b) => b.tiers[4] - a.tiers[4]);
-  for (const r of order2) {
-    const on = r.key === selectedProgram ? ' on' : '';
-    const d = r.tiers.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    s += `<path class="cv-line cv-path${on}" data-k="${esc(r.key)}" style="--c:${r.color};--len:1100" d="${d}"/>`;
-    r.tiers.forEach((v, i) => {
-      s += `<circle class="cv-dot${on}" data-k="${esc(r.key)}" style="--c:${r.color}" cx="${X(i)}" cy="${Y(v)}" r="5"><title>${r.name} Size ${i + 1} ${fmt(v)}</title></circle>`;
-      s += `<text class="cv-val${on}" data-k="${esc(r.key)}" style="--c:${r.color}" x="${X(i)}" y="${Y(v) - 13}" text-anchor="middle">${fmt(v)}</text>`;
-    });
-    let ly = Y(r.tiers[4]) + 5; while (labY.some(y => Math.abs(y - ly) < 18)) ly += 18; labY.push(ly);
-    s += `<text class="cv-lab${on}" data-k="${esc(r.key)}" style="--c:${r.color}" x="${R + 14}" y="${ly}">${r.name}</text>`;
-  }
-  $('lb-curve').innerHTML = s + '</svg>';
 }
 function renderHeat(ranked, set) {
   const keys = D.areas.map(a => a.key).filter(k => set.some(x => x.area === k));
@@ -857,13 +804,6 @@ $('lbt').addEventListener('click',e=>{
   selectedModel = Number(tr.dataset.model);
   renderBoard();
   $('lbt').querySelector('.sel button')?.focus({preventScroll:true});
-});
-$('lb-curve').addEventListener('click',e=>{
-  const button=e.target.closest('[data-program]');
-  if (!button) return;
-  selectedProgram=curvePrograms[Number(button.dataset.program)].key;
-  drawProgramCurve();
-  $('lb-curve').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 });
 $('author-family').innerHTML = items.filter(it=>!pilot.config_feed || it.config).map(it=>`<option value="${esc(it.id)}">${esc(it.id+' · '+it.zh)}</option>`).join('');
 $('author-family').addEventListener('change',e=>selectFamily(e.target.value));
@@ -920,10 +860,10 @@ function selectFamily(id) {
   if (it.config && pilot.config_feed!==it.config) {
     pilot.config_feed=it.config;
     configBoardIndex=0;
-    configCurveKey=null;
+
     $('author-family').value=id;
     renderConfigModelBoard();
-    renderConfigCurve();
+
   }
   state.selected = id;
   if (!matches(it)) {
@@ -1439,7 +1379,7 @@ function renderConfigAuthorBoard() {
     const history = earlier.length ? '<details><summary>Other submissions: '+earlier.length+'</summary>' + earlier.map(record=>
       '<p class="lb-note">'+configEntryButton(cfg,record)+' · '+precisionScore(record)+' points · '+
       configObjective(record.objective)+' · '+publicBoardLink(record.pr_url,'PR')+'</p>').join('')+'</details>' : '';
-    return '<tr><td>'+rank+'</td><td>'+configEntryButton(cfg,best)+history+'</td><td class="num">'+
+    return '<tr><td>'+rank+'</td><td>'+configEntryButton(cfg,best)+' <a class="author-profile" href="./profile.html#'+esc(String(best.author_id).split('/').pop())+'">Profile ↗</a>'+history+'</td><td class="num">'+
       configObjective(best.objective)+'</td><td>'+configResultScore({...best,replication:false})+'</td><td>'+configReplication(best)+
       '</td><td>'+publicBoardLink(best.pr_url,'PR')+'</td></tr>';
   });
@@ -1456,34 +1396,10 @@ function renderConfigAuthorBoard() {
   });
   $('author-board').innerHTML = '<label>Public size <select data-config-board>'+
     configs.map((item,i)=>'<option value="'+i+'"'+(item===cfg?' selected':'')+'>n = '+item.n+'</option>').join('')+
-    '</select></label><h3>Configuration leaderboard</h3>'+(boardRows.length ? configTable(['Name','Author','Objective','Score','Replication','Submit'],boardRows) :
+    '</select></label><h3>Configuration leaderboard</h3>'+(boardRows.length ? configTable(['Rank','Author','Objective','Score','Replication','Submit'],boardRows) :
     '<p class="lb-note">The Base is verified. This size has no community submissions yet.</p>')+'<h3>Family standings</h3>'+
-    (totals.length ? configTable(['Name','Author','Coverage','Five-size mean'],totals) : '<p class="lb-note">No verified community results yet.</p>');
-  renderConfigCurve();
-}
+    (totals.length ? configTable(['Rank','Author','Coverage','Five-size mean'],totals) : '<p class="lb-note">No verified community results yet.</p>');
 
-function renderConfigCurve() {
-  const feed = pilot.config_feed;
-  const series = [...configPilotStanding(feed,'model'),...configPilotStanding(feed,'community')];
-  const selected = series.find(row=>row.key===configCurveKey) || series[0];
-  configCurveKey = selected?.key ?? null;
-  const y = score=>235-2*score;
-  const x = i=>68+i*126;
-  const axes = [0,25,50,75,100].map(score=>'<line class="'+(score===50?'cv-ref':'cv-axis')+'" x1="55" x2="598" y1="'+
-    y(score)+'" y2="'+y(score)+'"/><text class="cv-t" text-anchor="end" x="48" y="'+(y(score)+4)+'">'+score+'</text>').join('');
-  const marks = feed.configurations.map((cfg,index)=>{
-    const score=selected?.scores[index];
-    const value=score==null ? '' : precisionScore(selected.records[index][0]);
-    const dot=score == null ? '' : '<circle class="cv-dot on" style="--c:#3b6fe0" r="5" cx="'+x(index)+'" cy="'+y(score)+
-      '"><title>n = '+cfg.n+' · '+value+' points</title></circle><text class="cv-t" text-anchor="middle" x="'+x(index)+'" y="'+
-      (y(score)-12)+'">'+value+'</text>';
-    return dot+'<text class="cv-t" text-anchor="middle" x="'+x(index)+'" y="263">n = '+cfg.n+'</text>';
-  }).join('');
-  const select = series.length ? '<label>Result <select data-config-curve>'+series.map((row,i)=>
-    '<option value="'+i+'"'+(row===selected?' selected':'')+'>'+esc(row.name+(row.version?' · '+row.version:''))+'</option>').join('')+'</select></label>' : '';
-  $('lb-curve').innerHTML=select+'<svg viewBox="0 0 620 280" role="img" aria-label="Scores by size, with the Base at 50 points">'+axes+marks+'</svg>';
-  $('curve-finding').textContent=selected ? selected.name+' · '+selected.coverage+' / '+feed.configurations.length+' sizes completed'
-    : 'No scores yet. The reference line marks 50 points.';
 }
 
 function configPilotCopy() {
@@ -1499,11 +1415,7 @@ function configPilotCopy() {
     ['Verify the objective','The evaluator independently checks feasibility. An exact, cited replication of the Base earns 50 points.'],
     ['Compare results','Each size has its own leaderboard. The five-size mean is available when an author has a verified result at every size.']
   ].map(([title,body])=>'<li><h3>'+title+'</h3><p>'+body+'</p></li>').join('');
-  document.querySelector('#authors .sec-sub').textContent='View each author’s best verified construction for a size and their overall result across five sizes.';
   $('author-family').closest('label').hidden=Object.keys(pilot.config_feeds || (pilot.config_feed ? {current:pilot.config_feed} : {})).length===1;
-  document.querySelector('#scaling h2').textContent='Scores across five sizes';
-  document.querySelector('#scaling .ch-text > p').textContent='Each size accepts its own JSON construction. Missing scores are left blank. The dashed line marks the Base.';
-  document.querySelector('#scaling .ch-hint').textContent='Select an author or a model to see scores by size.';
   $('domains').hidden=true;
   $('score-legend').setAttribute('aria-label','Best verified community scores across sizes');
   if (pilot.config_feed.data_kind === 'ui_fixture') {
@@ -1966,14 +1878,6 @@ if (pilot.config_feed || pilot.loadingScores) {
     configBoardIndex=Number(event.target.value);
     renderConfigAuthorBoard();
     $('author-board').querySelector('[data-config-board]').focus({preventScroll:true});
-  });
-  $('lb-curve').addEventListener('change',event=>{
-    if (!event.target.matches('[data-config-curve]')) return;
-    const feed=pilot.config_feed;
-    const rows=[...configPilotStanding(feed,'model'),...configPilotStanding(feed,'community')];
-    configCurveKey=rows[Number(event.target.value)]?.key ?? null;
-    renderConfigCurve();
-    $('lb-curve').querySelector('[data-config-curve]').focus({preventScroll:true});
   });
 }
 const q = new URLSearchParams(location.search);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23182748'/%3E%3Cpath d='M20 4L24 16L36 20L24 24L20 36L16 24L4 20L16 16Z' fill='%23f6ce62'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script defer fetchpriority="high" src="./atlas-runtime-bcbaad47c391.js?v=bcbaad47c391"></script><title>Math Witness · Math Construction Benchmark</title>
+<script defer fetchpriority="high" src="./atlas-runtime-1e52f798c172.js?v=1e52f798c172"></script><title>Math Witness · Math Construction Benchmark</title>
 <script>async function openingScores(url,revision) {
   try {
     const response = await fetch(url,{cache:'force-cache'});
@@ -834,7 +834,7 @@ details.spec pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 var(
  #authors #author-board h3{margin:16px 0 0}
 }
 </style>
-<style>.initial-catalog details{padding:.6rem 0}.initial-catalog ul{columns:2}.initial-catalog a{color:inherit}@media(max-width:980px){.initial-catalog ul{columns:1}}</style></head>
+<style>.initial-catalog details{padding:.6rem 0}.initial-catalog ul{columns:2}.initial-catalog a{color:inherit}@media(max-width:980px){.initial-catalog ul{columns:1}}</style><link rel="stylesheet" href="./profiles.css"><script defer src="./profiles.js"></script></head>
 <body data-score-index="atlas-data/index.json" data-config-pilot="config-pilot.json" data-official="atlas-live.json" data-snapshot="pilot.sample.json">
 <header class="nav">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✦</span>Math Witness</a>
@@ -855,6 +855,8 @@ details.spec pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 var(
     <a href="#catalogue" data-tour>Guided tour</a>
   </nav>
   </details>
+  <a class="nav-profile" data-open-profiles href="./profile.html" aria-label="Contributor profiles">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>Profiles</span></a>
   <a class="nav-github" href="https://github.com/ZJUVAI/math-witness" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)">
     GitHub
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
@@ -1194,22 +1196,17 @@ window.atlasOpening=paintOpening({"PK06":{"id":"PK06","dotScale":1,"title":"Cons
     </div>
   </section>
 
-  <section class="lb" id="authors"><div class="wrap">
-    <div class="lb-head"><div><h2 class="sec-title">Community leaderboard</h2><p class="sec-sub">View the best verified result for each author and configuration.</p></div>
-    <label>Problem family <select id="author-family"></select></label></div><div id="author-board"></div>
+  <section class="lb" id="authors" data-view="overall"><div class="wrap">
+    <div class="community-head"><div><h2 class="sec-title">Community leaderboard</h2>
+    <p class="sec-sub">Explore verified constructions by contributor or compare submissions for a problem.</p></div>
+    <div class="tabs" role="group" aria-label="Community standings">
+      <button type="button" data-community="overall" aria-pressed="true">Contributors</button>
+      <button type="button" data-community="family" aria-pressed="false">By problem</button>
+    </div></div>
+    <div id="contributors-board">Loading contributor profiles…</div>
+    <label class="family-pick">Problem family <select id="author-family"></select></label>
+    <div id="author-board"></div>
   </div></section>
-
-  <section class="chapter" id="scaling">
-    <div class="wrap ch-grid">
-      <div class="ch-text">
-        <h2 class="sec-title">Score by problem size</h2>
-        <p>Each size accepts its own JSON construction. Missing scores are left blank. The dashed line marks the Base.</p>
-        <p class="ch-finding" id="curve-finding"></p>
-        <p class="ch-hint">Select a program to see its score at each size.</p>
-      </div>
-      <div class="ch-fig" id="lb-curve"></div>
-    </div>
-  </section>
 
   <section class="chapter" id="domains" hidden>
     <div class="wrap ch-grid">
