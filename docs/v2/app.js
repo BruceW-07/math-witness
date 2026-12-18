@@ -9,8 +9,7 @@ const notes = {
   Frontier:'At most 5% room or just one integer step left. A small interval can still contain a difficult open problem.',
   Research:'Feasible constructions with grade C evidence. The academic reference remains open.',
   Review:'Evidence, numeric bounds or program replay need another check. Results here are provisional.',
-  Solved:'The best verified construction meets the theoretical bound. These instances serve as controls.',
-  All:'All fixed instances across the five groups. Select a problem to see its status, exact values and agent prompt.'
+  All:'All fixed instances across all groups. Select a problem to see its status, exact values and agent prompt.'
 };
 let group='Challenge', page=0, selected, active, timer;
 const size=10;
@@ -46,6 +45,7 @@ $('pick').onchange=()=>{selected=lookup($('pick').value);download($('kit'),selec
 options('','SP15-19');
 function openTask(t){
   active=t;
+  $('ball').hidden=t.id!=='SP15-19';
   $('meta').textContent=[t.id,t.field,t.group,'Grade '+t.grade].join(' · ');
   $('name').textContent=t.title;
   $('statement').textContent=t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim();
@@ -57,7 +57,7 @@ function openTask(t){
   $('calc').hidden=t.group!=='Challenge';
   $('objective').value='';$('estimate').textContent='';
   $('facts').replaceChildren();
-  for(const [key,v] of [['Status',t.why],['Direction',t.dir==='min'?'Minimize':'Maximize'],['Example',t.l],[t.grade==='C'?'Candidate':'Reference',t.s],['Best verified',t.w],['Bound',t.t||'No numeric bound'],['Room',t.room],['Sol · 10 min',t.x||'Replay mismatch'],['Vs. reference',t.result],['Trial points',t.points]]){
+  for(const [key,v] of [['Status',t.why],['Direction',t.dir==='min'?'Minimize':'Maximize'],['Example',t.l],[t.grade==='C'?'Candidate':'Reference',t.s],['Best verified',t.w],[t.dir==='min'?'Lower bound':'Upper bound',t.t||t.boundNote],['Room',t.room],['Sol · 10 min',t.x||'Replay mismatch'],['Vs. reference',t.result],['Trial points',t.points]]){
     const row=node('div','',$('facts'));node('span',key,row);
     if(v.length>40){
       const more=node('details','',row);
@@ -69,7 +69,7 @@ function openTask(t){
   if(location.hash!=='#task='+t.id) history.replaceState(null,'','#task='+t.id);
 }
 $('inspect').onclick=()=>openTask(selected);
-$('demo').onclick=()=>openTask(lookup('SP15-19'));
+
 document.querySelector('.close').onclick=()=>$('detail').close();
 $('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
 $('detail').onclose=()=>{if(location.hash.startsWith('#task='))history.replaceState(null,'',location.pathname+location.search)};
@@ -113,7 +113,7 @@ function render(){
     node('button',t.title,cell);
     node('small',t.id+' · '+t.field+' · '+t.dir,cell);
     row.onclick=()=>openTask(t);
-    for(const v of [t.n.split('=').pop().trim(),t.grade,t.grade==='C'?'—':short(t.s),short(t.w),short(t.t),t.room,short(t.x),t.points])node('td',v,row);
+    for(const v of [t.n.split('=').pop().trim(),t.grade,t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
     if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[7]);
   }
   $('range').textContent=set.length?(page*size+1)+'–'+Math.min(set.length,(page+1)*size)+' of '+set.length:'No matches. Try another name or ID.';
@@ -136,7 +136,7 @@ function showSphere(){
   const tau=Math.PI*2;
   let points,edges,pair,angle=0,raf=0,prev=0,elapsed=0;
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  let paused=media.matches,visible=true;
+  let paused=media.matches,visible=false;
   function set(which){
     pair=atlas.closest[which];
     const source=atlas.points[which].map(unit);

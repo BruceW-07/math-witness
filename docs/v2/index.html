@@ -6,34 +6,34 @@
 <meta name="description" content="Write a program, construct an object and verify its exact objective. Explore mathematical constructions and the gap between published results and theoretical bounds.">
 <title>Math Witness · Mathematical Constructions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=sky2">
+<script defer src="data.js?v=sky2"></script><script defer src="app.js?v=sky2"></script><script defer src="sky.js"></script>
 </head>
 <body>
-<header>
-<div class="shell">
+<header id="skyline">
+<canvas id="sky" aria-hidden="true"></canvas>
 <nav><a class="brand" href="./"><span>✦</span> Math Witness <small>V2</small></a>
-<a href="#problems">Problems</a><a href="#scoring">Scoring</a><a href="../?v=1">V1 archive</a>
-<a href="https://github.com/ZJUVAI/math-witness">GitHub ↗</a></nav>
+<a href="#problems">Problem atlas</a><a href="#scoring">Scoring</a><a href="../?v=1">V1 archive</a>
+<a href="https://github.com/ZJUVAI/math-witness">GitHub <span>↗</span></a></nav>
+<div class="skygrid">
 <div class="intro">
-<div class="entry">
-<h1>Math Construction<br>Benchmark</h1>
-<p>Write a program that builds a mathematical object. Verify the result and see how close it comes to the theoretical limit.</p>
-<div class="pair"><label>Field<select id="field"></select></label><label>Time budget<select id="time"><option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label></div>
-<label>Problem and size<select id="pick"></select></label>
-<div class="pair actions"><button id="copy" class="gold">Copy to Agent</button><a class="outline" id="kit" download>Verifier ↓</a></div>
-<div class="sub"><button id="inspect">View task ↗</button> · Local verification only · No program PRs</div>
+<h1>Math Construction <br>Benchmark</h1>
+<p id="skyline-count"></p>
+<div class="controls"><a href="#start" class="gold">Start a challenge <span>→</span></a>
+<button id="replay" aria-label="Replay the constellation animation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.8 7M3 4v6h6"/></svg>Replay sky</button>
+<button id="skyPause" aria-label="Pause sky" title="Pause sky">Ⅱ</button></div>
 </div>
-<figure>
-<canvas id="sphere" width="1050" height="860" aria-label="Rotating arrangement of 19 directions on a sphere. The closest pair is linked in gold."></canvas>
-<figcaption>
-<div><button id="demo">19 points on a sphere ↗</button><div id="angle"></div></div>
-<div class="switch"><button id="ref" aria-pressed="true">Reference</button><button id="sol" aria-pressed="false">Sol</button><button id="pause" aria-label="Pause rotation">Ⅱ</button></div>
-</figcaption>
-</figure>
-</div></div>
+</div>
 </header>
 <main class="shell">
+<section id="start">
+<div class="line"><h2>Try a construction</h2><p>Run the verifier locally and keep your program and receipt.</p></div>
+<div class="picker"><div class="pair"><label>Field<select id="field"></select></label><label>Time budget<select id="time"><option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label></div>
+<label>Problem and size<select id="pick"></select></label>
+<div class="pair actions"><button id="copy" class="gold">Copy to Agent</button><a class="outline" id="kit" download>Verifier ↓</a></div>
+<div class="sub"><button id="inspect">View task ↗</button> · Program submissions are local only.</div>
+</div>
+</section>
 <section id="problems">
 <div class="line"><div><h2>Problem atlas</h2><p id="totals"></p></div>
 <label class="search"><input type="search" id="search" aria-label="Search all problems" placeholder="Search by name, field or ID"></label></div>
@@ -45,7 +45,7 @@
 <div class="pager"><span id="range"></span><div><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></div>
 <details><summary>What do the grades and bounds mean?</summary>
 <p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review. C identifies a feasible construction whose status as an academic reference remains open.</p>
-<p>Best verified includes later constructions in this snapshot. Room is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
+<p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Room is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
 </section>
 <section id="scoring">
 <h2>How the score works</h2>
@@ -70,6 +70,13 @@
 </main>
 <dialog id="detail" aria-labelledby="name"><div class="inside">
 <button class="close" aria-label="Close">×</button><div id="meta"></div><h2 id="name"></h2>
+<figure id="ball" hidden>
+<canvas id="sphere" width="1050" height="860" aria-label="Rotating arrangement of 19 directions on a sphere. The closest pair is linked in gold."></canvas>
+<figcaption>
+<div><span id="demo">19 points on a sphere</span><div id="angle"></div></div>
+<div class="switch"><button id="ref" aria-pressed="true">Reference</button><button id="sol" aria-pressed="false">Sol</button><button id="pause" aria-label="Pause rotation">Ⅱ</button></div>
+</figcaption>
+</figure>
 <p id="statement"></p>
 <div class="pair actions"><button id="dCopy" class="gold">Copy to Agent</button><a id="dKit" download>Verifier ↓</a></div>
 <p id="budget"></p>
