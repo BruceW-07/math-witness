@@ -63,7 +63,7 @@ function openTask(t,key=null){
   }
   $('objective').value='';$('estimate').textContent='';
   $('facts').replaceChildren();
-  for(const [key,v] of [['Status',t.why],['Direction',t.dir==='min'?'Minimize':'Maximize'],['Example',t.l],[t.grade==='C'?'Candidate':'Reference',t.s],['Best verified',t.w],[t.dir==='min'?'Lower bound':'Upper bound',t.t||t.boundNote],['Bound gap',t.room],['Sol · 10 min',t.x||'Replay mismatch'],['Vs. reference',t.result],['Sol points',t.points]]){
+  for(const [key,v] of [['Status',t.why],['Direction',t.dir==='min'?'Minimize':'Maximize'],['Search Base',t.l],[t.grade==='C'?'Candidate':'Reference',t.s],['Best verified',t.w],[t.dir==='min'?'Lower bound':'Upper bound',t.t||t.boundNote],['Bound gap',t.room],['Sol · 10 min',t.x||'Replay mismatch'],['Vs. reference',t.result],['Sol points',t.points]]){
     const row=node('div','',$('facts'));node('span',key,row);
     if(v.length>40){
       const more=node('details','',row);
@@ -151,7 +151,7 @@ function models(view){
  if(view==='overall'){
   $('boardNote').textContent='The program track averages sizes within each family, then weights families equally. Historical JSON results are shown separately.';
   lineTable(rows,['Model','Track','Budget','Coverage','Above','Tied','Below','Score'],[
-   ['#1   Sol 6.2 high','Program · preview','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),atlas.mean.toFixed(2)],
+   ['#1   Sol 6.2 high','Program · beta','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),atlas.mean.toFixed(2)],
    [action('Astra 6.3 high ↗',()=>models('paired')),'V1 · JSON','30 min',challenge.filter(t=>resultsFor(t,'astra')).length+' / '+challenge.length,'—','—','—','—']
   ]);
  }else if(view==='family'){
@@ -159,9 +159,9 @@ function models(view){
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
   for(const f of [...new Set(tasks.map(t=>t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>t.f===f).title,f));
   const div=node('div','',rows);select.value='EG26';
-  select.onchange=()=>lineTable(div,['Instance','Track','Reference','Sol · 10 min','Points','Astra · V1'],tasks.filter(t=>t.f===select.value).map(t=>{
+  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points','Astra · V1'],tasks.filter(t=>t.f===select.value).map(t=>{
    const a=resultsFor(t,'astra');
-   return [jump(t,null,t.id),t.group,jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
+   return [jump(t,null,t.id),t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
   }));
   select.onchange();
  }else{

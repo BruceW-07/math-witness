@@ -8,12 +8,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=fields04">
 <link rel="stylesheet" href="catalogue.css?v=fields04">
-<script defer src="data.js?v=program03"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=fields05"></script><script defer src="catalogue.js?v=fields04"></script><script defer src="app.js?v=fields04"></script><script defer src="sky.js?v=program03"></script>
+<script defer src="data.js?v=b0f1f2baa80fd6fe"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=fields05"></script><script defer src="catalogue.js?v=beta1219"></script><script defer src="app.js?v=beta1219"></script><script defer src="sky.js?v=program03"></script>
 </head>
 <body>
 <header id="skyline">
 <canvas id="sky" aria-hidden="true"></canvas>
-<nav><a class="brand" href="./"><span>✦</span> Math Witness <small>V2</small></a>
+<nav><a class="brand" href="./"><span>✦</span> Math Witness <small>V2 · Beta</small></a>
 <a href="#scoring">Methodology</a><a href="#board">Model leaderboard</a><a href="#community">Community leaderboard</a><a href="#problems">Problem atlas</a><button id="tour">Guided tour</button><a href="#profiles" id="profilesNav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#f3c96b" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="4" r="3"/><path d="M2 15v-1a6 5 0 0 1 12 0v1"/></svg> Profiles</a><a href="../?v=1">V1 archive</a>
 <a href="https://github.com/ZJUVAI/math-witness">GitHub <span>↗</span></a></nav>
 <div class="skygrid">
@@ -28,11 +28,11 @@
 </header>
 <main class="shell">
 <section id="start">
-<div class="line"><h2>Try a construction</h2><p>Run the verifier locally. External program submissions are not open yet.</p></div>
+<div class="line"><h2>Try a construction</h2><p>Verify locally. Server runs are limited to the internal beta.</p></div>
 <div class="picker"><div class="pair"><label>Field<select id="field"></select></label><label>Time budget<select id="time"><option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label></div>
 <label>Problem and size<select id="pick"></select></label>
 <div class="pair actions"><button id="copy" class="gold">Copy to Agent</button><a class="outline" id="kit" download>Verifier ↓</a></div>
-<div class="sub"><button id="inspect">View task ↗</button> · Program submissions are local only.</div>
+<div class="sub"><button id="inspect">View task ↗</button> · Public program submissions are closed.</div>
 </div>
 </section>
 <section id="scoring">
@@ -41,7 +41,7 @@
 <div class="steps"><div><h3>Choose</h3>Pick an instance and copy its full specification.</div><div><h3>Construct</h3>Generate one construction.json from your program.</div><div><h3>Verify</h3>Run the supplied checker and save the program archive.</div><div><h3>Compare</h3>Inspect verified results and replay the constructions.</div></div>
 <p>Every numeric bound uses the same scoring curve. Only Challenge instances enter the overall model score. Each other group reports results separately. Each family has equal weight, regardless of how many sizes it contains.</p>
 <div class="marks">
-<div><b>0</b><h3>Example</h3><p>The valid example in the kit sets a provisional floor. Weaker valid results also earn zero.</p></div>
+<div><b>0</b><h3>Search Base</h3><p>A verified search sets the starting point for each instance. Results at or below this level earn zero.</p></div>
 <div><b>60</b><h3>Reference</h3><p>Match the frozen reference. Grade C uses a provisional verified candidate. Improvements earn a share of the remaining 40 points.</p></div>
 <div><b>100</b><h3>Theoretical bound</h3><p>Reach the selected bound. A new record can still fall short of 100 if the bound is loose.</p></div>
 </div>
@@ -49,9 +49,10 @@
 <details><summary>Bounds, evidence and scoring eligibility</summary>
 <p>We use the strongest supported bound for this exact definition. T1 marks a narrow interval selected for comparison. T2 covers other numeric mathematical bounds, including provisional ones under review. T3 marks a basic upper or lower bound used when a stronger result is unavailable. All three use the same formula. For an enclosing interval we use the high endpoint for maximization and the low endpoint for minimization. T4 has no usable numeric bound. We report its objective and within-instance order separately.</p>
 <p>The gap is an upper limit on possible improvement. It does not predict how far the record can move. A, B and C describe the source of the construction independently. Research and Review scores are provisional. A result beyond the selected bound is held for review.</p></details>
-<details><summary>Formula and scoring policy · V2 preview</summary>
-<p>Let L be the example objective, S the frozen reference, T the upper bound for maximization or lower bound for minimization, and x a verified objective. Follow the direction of improvement for both kinds of problem.</p>
-<p>Between the example and the reference, the score rises faster as the result approaches the reference.</p>
+<details><summary>Formula and scoring policy · V2 beta</summary>
+<p>We keep the strongest verified search result strictly short of the frozen reference. Search methods and budgets vary by problem. When a search matches the kit example, its value stays the same. The sample file in each kit remains a format check. Select Search Base in any result viewer to inspect the actual construction.</p>
+<p>Let L be the Search Base objective, S the frozen reference, T the upper bound for maximization or lower bound for minimization, and x a verified objective. Follow the direction of improvement for both kinds of problem.</p>
+<p>Between the Search Base and the reference, the score rises faster as the result approaches the reference.</p>
 <div class="formula">60 × (x − L) / (S − L) × (T − S) / (T − x)</div>
 <p>From the reference to the bound, the score measures the share of the remaining interval closed.</p>
 <div class="formula">60 + 40 × (x − S) / (T − S)</div>

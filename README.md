@@ -1,6 +1,6 @@
 # Math Witness
 
-[Open Math Witness V2](https://zjuvai.cn/math-witness/v2/) to choose a fixed instance, copy the agent prompt and download the matching verifier. The V2 program track runs locally. Save the program archive and verification receipt. Public pull requests still accept only V1 JSON constructions.
+[Open Math Witness V2](https://zjuvai.cn/math-witness/v2/) to choose a fixed instance, copy the agent prompt and download the matching verifier. V2 uses a verified search baseline and a frozen Reference for each instance. Server-side program replay is limited to the internal beta. Public visitors can test locally. Save the program archive and verification receipt. Public pull requests still accept only V1 JSON constructions.
 
 ## V1 archive · JSON track
 

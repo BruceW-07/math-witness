@@ -122,7 +122,7 @@ function mountCatalogue(){
     const scroll=node('div','',box);scroll.className='scroll';scroll.tabIndex=0;
     const grid=node('table','',scroll);grid.setAttribute('aria-label',a.name);
     const header=node('tr','',node('thead','',grid));
-    for(const label of ['Problem','Instance','Grade','Reference','Best verified','Bound','Bound gap','Sol · 10 min','Points'])node('th',label,header);
+    for(const label of ['Problem','Instance','Grade','Search Base','Reference','Best verified','Bound','Bound gap','Sol · 10 min','Points'])node('th',label,header);
     const body=node('tbody','',grid);
     for(const list of groups.values()){
       let t=list[0];
@@ -139,8 +139,8 @@ function mountCatalogue(){
       function update(){
         meta.textContent=t.group+' · '+t.dir;
         while(row.cells.length>2)row.deleteCell(-1);
-        for(const v of [t.grade,t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
-        if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[7]);
+        for(const v of [t.grade,short(t.l),t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
+        if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[8]);
       }
       update();
     }
