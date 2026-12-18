@@ -57,7 +57,7 @@
 <p>Every numeric bound uses the same scoring curve. Only Challenge instances enter the overall model score. Each other group reports results separately. Each family has equal weight, regardless of how many sizes it contains.</p>
 <div class="marks">
 <div><b>0</b><h3>Search Base</h3><p>A verified search sets the starting point for each instance. Results at or below this level earn zero.</p></div>
-<div><b>60</b><h3>Reference</h3><p>Match the frozen reference. Grade C uses a provisional verified candidate. Improvements earn a share of the remaining 40 points.</p></div>
+<div><b>60</b><h3>Reference</h3><p>Match the frozen reference. Improvements earn a share of the remaining 40 points.</p></div>
 <div><b>100</b><h3>Theoretical bound</h3><p>Reach the selected bound. A new record can still fall short of 100 if the bound is loose.</p></div>
 </div>
 <div class="trial"><div><h3>Sol · 10 minutes</h3><p id="results"></p></div><div id="mean"></div></div>
@@ -65,7 +65,7 @@
 <p>Everyone can download a verifier and test locally. Automatic replay is available to invited contributors with write access to the private <a href="https://github.com/ZJUVAI/math-witness-platform">beta repository ↗</a>.</p>
 <p><b>1. Package the result.</b> Use the matching verifier kit. Write a deterministic Python 3.12 standard-library program in src/solve.py. Run it from submission/ and write construction.json. Verify and pack using the commands in the agent prompt.</p>
 <p><b>2. Choose visibility.</b> Start a new branch from the private repository’s main branch. Add just one ZIP. For a private check use <code>programs/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. To publish your GitHub name, verified JSON, objective and score on this site use <code>public-results/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. Use a lowercase login and the full instance ID. Published results enter a public Git history. Your source stays private.</p>
-<p><b>3. Open a pull request.</b> Target main in the same private repository. The judge checks the replay byte for byte, verifies the mathematics and posts a receipt. Published results link to the construction and your profile. No merge is needed. Public repository PRs remain on the V1 JSON track.</p>
+<p><b>3. Open a pull request.</b> Target main in the same private repository. The judge checks the replay byte for byte, verifies the mathematics and posts a receipt. Published results link to the construction and your profile. No merge is needed. Public repository PRs remain on the V1 JSON track.</p><p><a href="#task=NA06-970&amp;entry=result-e56a3a00a35982c37bb2ca6b">View a verified CPU replay ↗</a> · 970-point Latin hypercube · unranked demo</p>
 <p>One core · 300 CPU seconds · 315 wall seconds · 1 GiB address space · no network or subprocesses. Limits are 512 KiB for source, 1 MiB for JSON and 2 MiB for the ZIP.</p></details>
 <details><summary>Bounds, evidence and scoring eligibility</summary>
 <p>We use the strongest supported bound for this exact definition. T1 marks a narrow interval selected for comparison. T2 covers other numeric mathematical bounds, including provisional ones under review. T3 marks a basic upper or lower bound used when a stronger result is unavailable. All three use the same formula. For an enclosing interval we use the high endpoint for maximization and the low endpoint for minimization. T4 has no usable numeric bound. We report its objective and within-instance order separately.</p>
@@ -102,7 +102,7 @@
 <div id="gallery"></div><div id="atlasTable" hidden></div>
 <details><summary>What do the grades and bounds mean?</summary>
 <p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review.</p>
-<p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Bound gap is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. Integer objectives one step away are marked explicitly. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
+<p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Bound gap is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. Long values are rounded for display. Select a result to view its construction and download the verified JSON.</p></details>
 </section>
 </div></div><main class="shell"><footer><span>✦ Math Witness</span><a href="../?v=1#board">V1 leaderboard ↗</a><a href="../profile.html">V1 profiles ↗</a><a href="https://github.com/ZJUVAI/math-witness">GitHub ↗</a></footer>
 </main>
