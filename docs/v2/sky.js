@@ -112,8 +112,9 @@ $('skyline-count').innerHTML='Explore <b>'+families(tasks)+'</b> problem familie
 let width,height,visible=true,last=0,clock=0,raf,paused=motion.matches;
 function fewer(g){return g.index===4&&window.innerWidth<460}
 function select(g,ch){
- g.choice=ch;
+ g.choice=ch;g.scene=null;
  const id=g.choices[ch].data.id;
+ if(g.index<6||window.innerWidth>900)viewer.load(lookup(id)).then(scene=>{if(ch===g.choice){g.scene=scene;if(paused)paint()}}).catch(()=>{});
  g.label.textContent=id+' · '+(fewer(g)?'Binary matrices':g.title);
  g.el.setAttribute('aria-label',id+' '+g.title);
 }
@@ -124,7 +125,7 @@ function layout(){
  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);c.setTransform(ratio,0,0,ratio,0,0);
  for(const g of groups){
    const rect=g.el.getBoundingClientRect();
-   if(g.index===4)select(g,g.choice);
+   if(g.index===4||(!g.scene&&rect.width>0))select(g,g.choice);
    g.x=rect.left-root.left+rect.width/2;g.y=rect.top-root.top+(rect.height-27)/2;
    g.r=Math.min((rect.height-39)/2,rect.width*(g.index===7||g.index===9 ? .275 : .38));
    g.w=rect.width;
@@ -165,56 +166,14 @@ function drawGroup(g){
   }
  }
  if(!fade)return;
- const alpha=fade*(hot?1:.91);
- const pulse=(t*.155)%1;
- if(f==='SP15'){
-  c.globalAlpha=alpha*.44;c.strokeStyle=blue;c.lineWidth=1;
-  c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
- }
- if(f==='CN02'){
-  for(let i=0;i<data.n;i++){
-   const h=y+(i/(data.n-1)-.5)*r*1.78;
-   line([x-1.54*r,h],[x+1.54*r,h],blue,alpha*.55,.85);
-  }
- }
- if(f==='SQ02'){
-  line([x-1.55*r,y],[x+1.55*r,y],blue,alpha*.7);
-  points.forEach(([px,py],i)=>{
-   const wave=Math.abs(pulse-i/points.length);
-   line([px,y],[px,py],wave<.045?white:nodes[i].color,alpha,Math.max(.7,2.62*r/points.length));
-  });
-  return;
- }
- if(f==='DG01'){
-  c.strokeStyle=blue;c.globalAlpha=alpha*.48;c.lineWidth=1;c.strokeRect(x-r,y-r,2*r,2*r);
-  const start=Math.floor(t/2)%data.n;
-  const tr=[start,(start+7)%data.n,(start+12)%data.n];
-  c.beginPath();for(const i of tr)c.lineTo(...points[i].slice(0,2));c.closePath();
-  c.fillStyle=gold;c.globalAlpha=alpha*.16;c.fill();c.globalAlpha=alpha;c.strokeStyle=gold;c.stroke();
- }
- const focus=Math.floor(t*.9)%points.length;
- for(const [i,j,col,a,lw] of edges){
-   const p=points[i],q=points[j];
-   const lit=f==='EG26'&&(i===focus||j===focus)||f==='CN02'&&Math.abs((p[0]-x)/(3*r)+.5-pulse)<.05;
-   line(p,q,lit?gold:col,alpha*(lit ? .95:a*(dynamic ? .72+.14*(p[2]+q[2]):1)),lit?1.65:lw);
- }
- for(let j=0;j<nodes.length;j++){
-   const pt=nodes[j],[u,v,z]=points[j];
-   const glow=Math.abs((pt.x+1)*.5-pulse)<.065;
-   if(f==='EG08'){
-     const d=1.68*r/data.n;
-     c.globalAlpha=alpha;c.fillStyle=glow&&pt.color===blue?white:pt.color;c.fillRect(u-d*.5,v-d*.5,d,d);continue;
-   }
-   const radius=pt.r*scale*(1+z*.2);
-   const color=f==='EG26'&&focus===j?gold:glow&&f==='CN02'?gold:pt.color;
-   dot(u,v,radius,color,alpha*(dynamic ? .8+z*.2:1),dynamic||f==='EG26'||glow||hot&&nodes.length<100);
- }
- if(f==='OR04'){
-   const at=Math.floor(pulse*edges.length);
-   for(let i=0;i<edges.length;i+=60){
-     const [a,b]=edges[(at+i)%edges.length],p=points[a],q=points[b],k=(pulse*edges.length)%1;
-     dot(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,2.2,gold,alpha,true);
-   }
+ if(g.scene){
+   const frame=viewer.pick(g.scene);
+   const rw=Math.min(w-12,r*(index===7||index===9?3.6:2.48));
+   c.globalAlpha=fade;viewer.draw(c,{x:x-rw/2,y:y-r*1.1,w:rw,h:r*2.2},g.scene,frame,viewer.localTime());
+   const record=g.scene.frames[frame];
+   el.dataset.key=record.key;el.title=record.who+' · '+short(record.value);
+ }else{
+   for(const [u,v]of points)dot(u,v,1.8*scale,blue,fade);
  }
 }
 function paint(){
@@ -241,7 +200,7 @@ function sync(){
 }
 $('replay').onclick=()=>{
  for(const g of groups)select(g,1-g.choice);
- clock=0;paused=motion.matches;paint();sync();
+ viewer.restart();clock=0;paused=motion.matches;paint();sync();
 };
 $('skyPause').onclick=()=>{paused=!paused;if(paused)clock=Math.max(2900,clock);sync()};
 motion.onchange=()=>{paused=motion.matches;sync()};

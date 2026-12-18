@@ -6,20 +6,20 @@
 <meta name="description" content="Write a program, construct an object and verify its exact objective. Explore mathematical constructions and the gap between published results and theoretical bounds.">
 <title>Math Witness · Mathematical Constructions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=sky2">
-<script defer src="data.js?v=sky2"></script><script defer src="app.js?v=sky2"></script><script defer src="sky.js"></script>
+<link rel="stylesheet" href="style.css?v=program03">
+<script defer src="data.js?v=program03"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=program03"></script><script defer src="app.js?v=program03"></script><script defer src="sky.js?v=program03"></script>
 </head>
 <body>
 <header id="skyline">
 <canvas id="sky" aria-hidden="true"></canvas>
 <nav><a class="brand" href="./"><span>✦</span> Math Witness <small>V2</small></a>
-<a href="#problems">Problem atlas</a><a href="#scoring">Scoring</a><a href="../?v=1">V1 archive</a>
+<a href="#scoring">Methodology</a><a href="#board">Model leaderboard</a><a href="#community">Community leaderboard</a><a href="#problems">Problem atlas</a><button id="tour">Guided tour</button><a href="#profiles" id="profilesNav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#f3c96b" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="4" r="3"/><path d="M2 15v-1a6 5 0 0 1 12 0v1"/></svg> Profiles</a><a href="../?v=1">V1 archive</a>
 <a href="https://github.com/ZJUVAI/math-witness">GitHub <span>↗</span></a></nav>
 <div class="skygrid">
 <div class="intro">
 <h1>Math Construction <br>Benchmark</h1>
 <p id="skyline-count"></p>
-<div class="controls"><a href="#start" class="gold">Start a challenge <span>→</span></a>
+<div class="controls"><a href="#problems" class="gold">Explore constructions <span>→</span></a>
 <button id="replay" aria-label="Replay the constellation animation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.8 7M3 4v6h6"/></svg>Replay sky</button>
 <button id="skyPause" aria-label="Pause sky" title="Pause sky">Ⅱ</button></div>
 </div>
@@ -27,37 +27,29 @@
 </header>
 <main class="shell">
 <section id="start">
-<div class="line"><h2>Try a construction</h2><p>Run the verifier locally and keep your program and receipt.</p></div>
+<div class="line"><h2>Try a construction</h2><p>Run the verifier locally. External program submissions are not open yet.</p></div>
 <div class="picker"><div class="pair"><label>Field<select id="field"></select></label><label>Time budget<select id="time"><option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label></div>
 <label>Problem and size<select id="pick"></select></label>
 <div class="pair actions"><button id="copy" class="gold">Copy to Agent</button><a class="outline" id="kit" download>Verifier ↓</a></div>
 <div class="sub"><button id="inspect">View task ↗</button> · Program submissions are local only.</div>
 </div>
 </section>
-<section id="problems">
-<div class="line"><div><h2>Problem atlas</h2><p id="totals"></p></div>
-<label class="search"><input type="search" id="search" aria-label="Search all problems" placeholder="Search by name, field or ID"></label></div>
-<div id="tabs" aria-label="Problem groups"></div>
-<p id="note" aria-live="polite"></p>
-<div class="scroll" tabindex="0"><table>
-<thead><tr><th>Problem</th><th>Size</th><th>Grade</th><th>Reference</th><th>Best verified</th><th>Bound</th><th>Room</th><th>Sol · 10 min</th><th>Points</th></tr></thead>
-<tbody id="list"></tbody></table></div>
-<div class="pager"><span id="range"></span><div><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></div>
-<details><summary>What do the grades and bounds mean?</summary>
-<p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review. C identifies a feasible construction whose status as an academic reference remains open.</p>
-<p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Room is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
-</section>
 <section id="scoring">
-<h2>How the score works</h2>
-<p>Only Challenge instances count in this preview. Each family has equal weight, regardless of how many sizes it contains.</p>
+<div class="about-top"><div><h2>How the benchmark works</h2>
+<p>Write a program that generates a construction. A separate verifier checks every constraint and computes the objective from the output.</p></div><dl id="stats"></dl></div>
+<div class="steps"><div><h3>Choose</h3>Pick an instance and copy its full specification.</div><div><h3>Construct</h3>Generate one construction.json from your program.</div><div><h3>Verify</h3>Run the supplied checker and save the program archive.</div><div><h3>Compare</h3>Inspect verified results and replay the constructions.</div></div>
+<p>Every numeric bound uses the same scoring curve. Only Challenge instances enter the overall model score. Each other group reports results separately. Each family has equal weight, regardless of how many sizes it contains.</p>
 <div class="marks">
 <div><b>0</b><h3>Example</h3><p>The valid example in the kit sets a provisional floor. Weaker valid results also earn zero.</p></div>
-<div><b>60</b><h3>Research reference</h3><p>Match the frozen same-size reference. Improvements earn a share of the remaining 40 points.</p></div>
-<div><b>100</b><h3>Theoretical bound</h3><p>Reach the proved limit. A new record can still fall short of 100 if the bound is loose.</p></div>
+<div><b>60</b><h3>Reference</h3><p>Match the frozen reference. Grade C uses a provisional verified candidate. Improvements earn a share of the remaining 40 points.</p></div>
+<div><b>100</b><h3>Theoretical bound</h3><p>Reach the selected bound. A new record can still fall short of 100 if the bound is loose.</p></div>
 </div>
 <div class="trial"><div><h3>Sol · 10 minutes</h3><p id="results"></p></div><div id="mean"></div></div>
+<details><summary>Bounds, evidence and scoring eligibility</summary>
+<p>We use the strongest supported bound for this exact definition. T1 marks a narrow interval selected for comparison. T2 covers other numeric mathematical bounds, including provisional ones under review. T3 marks a basic upper or lower bound used when a stronger result is unavailable. All three use the same formula. For an enclosing interval we use the high endpoint for maximization and the low endpoint for minimization. T4 has no usable numeric bound. We report its objective and within-instance order separately.</p>
+<p>The gap is an upper limit on possible improvement. It does not predict how far the record can move. A, B and C describe the source of the construction independently. Research and Review scores are provisional. A result beyond the selected bound is held for review.</p></details>
 <details><summary>Formula and scoring policy · V2 preview</summary>
-<p>Let L be the example objective, S the research reference, T the upper bound for maximization or lower bound for minimization, and x a verified objective. Follow the direction of improvement for both kinds of problem.</p>
+<p>Let L be the example objective, S the frozen reference, T the upper bound for maximization or lower bound for minimization, and x a verified objective. Follow the direction of improvement for both kinds of problem.</p>
 <p>Between the example and the reference, the score rises faster as the result approaches the reference.</p>
 <div class="formula">60 × (x − L) / (S − L) × (T − S) / (T − x)</div>
 <p>From the reference to the bound, the score measures the share of the remaining interval closed.</p>
@@ -66,17 +58,41 @@
 <p>Sol results come from the original 10-minute trials. Time here refers to research and coding. A downloaded kit verifies the output and packages the source. It does not run your program or post scores online. Keep your archive and receipt.</p>
 </details>
 </section>
-<footer><span>✦ Math Witness</span><a href="../?v=1#board">V1 leaderboard ↗</a><a href="../profile.html">V1 profiles ↗</a><a href="https://github.com/ZJUVAI/math-witness">GitHub ↗</a></footer>
+<section id="board">
+<div class="line"><h2>Model leaderboard</h2><div class="mode" id="board-tabs"><button data-view="overall" aria-pressed="true">Overall</button><button data-view="family">By family</button><button data-view="paired">Head to head</button></div></div>
+<p id="boardNote"></p><div id="modelRows" class="scroll"></div></section>
+<section id="community"><div class="line"><h2>Community leaderboard</h2><a href="#profiles" class="link">Browse profiles ↗</a></div><p id="communityNote"></p><div id="users" class="scroll"></div>
+<details><summary>How community ranks work</summary><p>One best result per participant and instance. Higher or lower exact objectives win as specified. Equal objectives share a rank. The overall total adds points above 60 on Challenge instances, with the number of breakthroughs breaking ties. Models are separate. V1 keeps its original scoring system.</p></details></section>
+</main><div class="night"><div class="shell"><section id="problems">
+<div class="line"><div><h2>Problem atlas</h2><p id="totals"></p></div>
+<label class="search"><input type="search" id="search" aria-label="Search all problems" placeholder="Search by name, field or ID"></label></div>
+<div class="line tools"><select id="atlas-field" aria-label="Filter by field"></select><div class="mode"><button id="cards-mode" aria-pressed="true">Cards</button><button id="table-mode" aria-pressed="false">Table</button></div></div>
+<div id="tabs" aria-label="Problem groups"></div>
+<p id="note" aria-live="polite"></p>
+<div id="gallery"></div><div id="atlasTable" class="scroll" tabindex="0" hidden><table>
+<thead><tr><th>Problem</th><th>Size</th><th>Grade</th><th>Reference</th><th>Best verified</th><th>Bound</th><th>Bound gap</th><th>Sol · 10 min</th><th>Points</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+<div class="pager"><span id="range"></span><div><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></div>
+<details><summary>What do the grades and bounds mean?</summary>
+<p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review. C identifies a feasible construction whose status as an academic reference remains open.</p>
+<p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Bound gap is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. Integer objectives one step away are marked explicitly. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
+</section>
+</div></div><main class="shell"><footer><span>✦ Math Witness</span><a href="../?v=1#board">V1 leaderboard ↗</a><a href="../profile.html">V1 profiles ↗</a><a href="https://github.com/ZJUVAI/math-witness">GitHub ↗</a></footer>
 </main>
 <dialog id="detail" aria-labelledby="name"><div class="inside">
-<button class="close" aria-label="Close">×</button><div id="meta"></div><h2 id="name"></h2>
-<figure id="ball" hidden>
-<canvas id="sphere" width="1050" height="860" aria-label="Rotating arrangement of 19 directions on a sphere. The closest pair is linked in gold."></canvas>
-<figcaption>
-<div><span id="demo">19 points on a sphere</span><div id="angle"></div></div>
-<div class="switch"><button id="ref" aria-pressed="true">Reference</button><button id="sol" aria-pressed="false">Sol</button><button id="pause" aria-label="Pause rotation">Ⅱ</button></div>
-</figcaption>
+<button class="close" aria-label="Close">×</button><div id="meta"></div><div id="tourline" hidden><button id="previous-task">← Previous</button><span id="tourcount"></span><button id="next-task">Next →</button></div><h2 id="name"></h2>
+<div id="sizes" aria-label="Instance selection"></div>
+<div class="detail-layout"><div class="visual">
+<figure id="viewer">
+<canvas id="stage" aria-label="Verified construction"></canvas>
+<figcaption><div id="readout"></div><div id="playback"><button id="back" aria-label="Previous result">←</button><button id="play" aria-label="Pause playback">Ⅱ</button><button id="forward" aria-label="Next result">→</button></div></figcaption>
+<p id="legend"></p><div id="choices"></div>
 </figure>
+<div class="line links"><a id="json" download>Construction JSON ↓</a><button id="share">Copy result link ↗</button></div>
+<p id="origin"></p>
+<h3>Results at this size</h3><div id="entries" class="scroll"></div>
+<h3>Community ranking</h3><div id="peers"></div>
+</div><div class="spec">
 <p id="statement"></p>
 <div class="pair actions"><button id="dCopy" class="gold">Copy to Agent</button><a id="dKit" download>Verifier ↓</a></div>
 <p id="budget"></p>
@@ -86,9 +102,10 @@
 <output id="estimate" aria-live="polite"></output>
 </form>
 <div id="facts"></div>
-<a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a>
+<p id="proof"></p><a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a>
 <details><summary>Full agent prompt</summary><pre id="prompt"></pre></details>
-</div></dialog>
+</div></div></div></dialog>
+<dialog id="people"><div class="inside"><button class="close" aria-label="Close profiles">×</button><h2 id="personTitle">Profiles</h2><p id="profileNote"></p><div id="profilesContent"></div></div></dialog>
 <div id="message" role="status"></div>
 <noscript>Enable JavaScript to choose a verifier, or <a href="../?v=1">open the V1 archive</a>.</noscript>
 </body></html>
