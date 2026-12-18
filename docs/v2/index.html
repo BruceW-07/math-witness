@@ -1,44 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="atlas-base" content="a1f16912232d581e61e7c76c0dd9671a88e9d4d30d01ae7ecbe801abde79b9e1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Write a program, construct an object and verify its exact objective. Explore mathematical constructions and the gap between published results and theoretical bounds.">
 <title>Math Witness · Mathematical Constructions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=fields04">
-<link rel="stylesheet" href="catalogue.css?v=fields04">
-<script defer src="data.js?v=b0f1f2baa80fd6fe"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=fields05"></script><script defer src="catalogue.js?v=beta1219"></script><script defer src="app.js?v=beta1219"></script><script defer src="sky.js?v=program03"></script>
-</head>
+<link rel="stylesheet" href="style.css?v=61a3c86c6c1fb555">
+<link rel="stylesheet" href="catalogue.css?v=8c9f1bdbde1ece14">
+<script defer src="data.js?v=a1f16912232d581e"></script><script defer src="witness.js?v=bfc0143405f844a5"></script><script defer src="viewer.js?v=213f3349fc7a37ed"></script><script defer src="catalogue.js?v=0c76489ccee43c0e"></script><script defer src="app.js?v=0e41eb5d749b8084"></script><link rel="stylesheet" href="opening.css?v=110613b85ec6ea36">
+<script defer src="traces.js?v=ade5dc475eea08d2"></script><script defer src="opening.js?v=e8529654181e03e4"></script>
+<link rel="stylesheet" href="card.css?v=03a66b960c4ad5df">
+<script defer src="feed.js?v=62a15e3cb6912ed4"></script><script defer src="sync.js?v=eb570b6a48b1d2a2"></script>
+<link rel="stylesheet" href="choose.css?v=b3720b9e359d0fce"><script defer src="briefs.js?v=823b09c45ea2e985"></script><script defer src="choose.js?v=5f7eb890d3e01c8b"></script></head>
 <body>
 <header id="skyline">
-<canvas id="sky" aria-hidden="true"></canvas>
-<nav><a class="brand" href="./"><span>✦</span> Math Witness <small>V2 · Beta</small></a>
+
+<nav><a class="brand" href="index.html"><span>✦</span> Math Witness <small>V2 · Beta</small></a>
 <a href="#scoring">Methodology</a><a href="#board">Model leaderboard</a><a href="#community">Community leaderboard</a><a href="#problems">Problem atlas</a><button id="tour">Guided tour</button><a href="#profiles" id="profilesNav"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#f3c96b" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="4" r="3"/><path d="M2 15v-1a6 5 0 0 1 12 0v1"/></svg> Profiles</a><a href="../?v=1">V1 archive</a>
 <a href="https://github.com/ZJUVAI/math-witness">GitHub <span>↗</span></a></nav>
-<div class="skygrid">
-<div class="intro">
-<h1>Math Construction <br>Benchmark</h1>
-<p id="skyline-count"></p>
-<div class="controls"><a href="#problems" class="gold">Explore constructions <span>→</span></a>
-<button id="replay" aria-label="Replay the constellation animation"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.8 7M3 4v6h6"/></svg>Replay sky</button>
-<button id="skyPause" aria-label="Pause sky" title="Pause sky">Ⅱ</button></div>
+<div class="opening">
+<div id="start">
+<h1>Math Construction<br>Benchmark</h1>
+<p>Write a program to build a mathematical object. We verify every constraint and compare the result with a reference construction.</p>
+<div hidden><select id="field"></select><select id="pick"></select><button id="inspect"></button><a id="kit"></a></div>
+<div class="choicehead"><h3 id="strategy">Agent’s choice</h3><button id="changeSet">Choose problems ↗</button></div>
+<div id="actionBrief"></div>
+<div class="runline"><button id="copy" class="gold"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3Q12 2 10 2H4Q2 2 2 4V12Q2 14 4 14H5"/></svg>Copy to Agent</button><input id="time" type="hidden" value="10"><div class="minutes"><input type="text" id="homeMinutes" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="homeError" aria-label="Homepage minutes per problem" value="10"><label for="homeMinutes">min</label>
+<select id="homePreset" aria-label="Homepage time presets and custom minutes">
+<option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option><option value="custom">Custom…</option></select>
+<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1L6 6L11 1"/></svg></div></div>
+<div id="homeError" role="alert" class="timeError"></div><div class="under"><span id="cost"></span><a href="#submit">Submit a program ↗</a><button id="seePrompt">Preview prompt</button></div>
+</div>
+<div class="showcase" aria-label="Verified search milestones" role="group">
+<canvas id="construction" aria-hidden="true"></canvas>
+<div class="readout">
+<div class="byline" id="sourceName"></div>
+<button id="example"></button>
+<p id="exampleGoal"></p>
+<div class="measure" id="metric"></div>
+<div id="best"></div>
+<canvas id="trajectory" aria-hidden="true"></canvas>
+<div class="record"><span id="step"></span><span id="change"></span></div>
+<div class="mark"><span>Base</span><b id="anchor"></b></div>
+<div class="mark"><span id="refName">Reference</span><b id="target"></b></div>
+</div>
 </div>
 </div>
 </header>
 <main class="shell">
-<section id="start">
-<div class="line"><h2>Try a construction</h2><p>Verify locally. Server runs are limited to the internal beta.</p></div>
-<div class="picker"><div class="pair"><label>Field<select id="field"></select></label><label>Time budget<select id="time"><option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label></div>
-<label>Problem and size<select id="pick"></select></label>
-<div class="pair actions"><button id="copy" class="gold">Copy to Agent</button><a class="outline" id="kit" download>Verifier ↓</a></div>
-<div class="sub"><button id="inspect">View task ↗</button> · Public program submissions are closed.</div>
-</div>
-</section>
 <section id="scoring">
 <div class="about-top"><div><h2>How the benchmark works</h2>
 <p>Write a program that generates a construction. A separate verifier checks every constraint and computes the objective from the output.</p></div><dl id="stats"></dl></div>
-<div class="steps"><div><h3>Choose</h3>Pick an instance and copy its full specification.</div><div><h3>Construct</h3>Generate one construction.json from your program.</div><div><h3>Verify</h3>Run the supplied checker and save the program archive.</div><div><h3>Compare</h3>Inspect verified results and replay the constructions.</div></div>
+<div class="steps"><div><h3>Choose</h3>Let your agent pick one challenge, or choose a fixed set.</div><div><h3>Construct</h3>Generate one construction.json from your program.</div><div><h3>Verify</h3>Run the supplied checker and save the program archive.</div><div><h3>Compare</h3>Inspect verified results and replay the constructions.</div></div>
 <p>Every numeric bound uses the same scoring curve. Only Challenge instances enter the overall model score. Each other group reports results separately. Each family has equal weight, regardless of how many sizes it contains.</p>
 <div class="marks">
 <div><b>0</b><h3>Search Base</h3><p>A verified search sets the starting point for each instance. Results at or below this level earn zero.</p></div>
@@ -46,9 +61,15 @@
 <div><b>100</b><h3>Theoretical bound</h3><p>Reach the selected bound. A new record can still fall short of 100 if the bound is loose.</p></div>
 </div>
 <div class="trial"><div><h3>Sol · 10 minutes</h3><p id="results"></p></div><div id="mean"></div></div>
+<details id="submit"><summary>Submit a program · CPU beta</summary>
+<p>Everyone can download a verifier and test locally. Automatic replay is available to invited contributors with write access to the private <a href="https://github.com/ZJUVAI/math-witness-platform">beta repository ↗</a>.</p>
+<p><b>1. Package the result.</b> Use the matching verifier kit. Write a deterministic Python 3.12 standard-library program in src/solve.py. Run it from submission/ and write construction.json. Verify and pack using the commands in the agent prompt.</p>
+<p><b>2. Choose visibility.</b> Start a new branch from the private repository’s main branch. Add just one ZIP. For a private check use <code>programs/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. To publish your GitHub name, verified JSON, objective and score on this site use <code>public-results/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. Use a lowercase login and the full instance ID. Published results enter a public Git history. Your source stays private.</p>
+<p><b>3. Open a pull request.</b> Target main in the same private repository. The judge checks the replay byte for byte, verifies the mathematics and posts a receipt. Published results link to the construction and your profile. No merge is needed. Public repository PRs remain on the V1 JSON track.</p>
+<p>One core · 300 CPU seconds · 315 wall seconds · 1 GiB address space · no network or subprocesses. Limits are 512 KiB for source, 1 MiB for JSON and 2 MiB for the ZIP.</p></details>
 <details><summary>Bounds, evidence and scoring eligibility</summary>
 <p>We use the strongest supported bound for this exact definition. T1 marks a narrow interval selected for comparison. T2 covers other numeric mathematical bounds, including provisional ones under review. T3 marks a basic upper or lower bound used when a stronger result is unavailable. All three use the same formula. For an enclosing interval we use the high endpoint for maximization and the low endpoint for minimization. T4 has no usable numeric bound. We report its objective and within-instance order separately.</p>
-<p>The gap is an upper limit on possible improvement. It does not predict how far the record can move. A, B and C describe the source of the construction independently. Research and Review scores are provisional. A result beyond the selected bound is held for review.</p></details>
+<p>The gap is an upper limit on possible improvement. It does not predict how far the record can move. Grades A and B describe the source of the construction. Review scores are provisional. A result beyond the selected bound is held for review.</p></details>
 <details><summary>Formula and scoring policy · V2 beta</summary>
 <p>We keep the strongest verified search result strictly short of the frozen reference. Search methods and budgets vary by problem. When a search matches the kit example, its value stays the same. The sample file in each kit remains a format check. Select Search Base in any result viewer to inspect the actual construction.</p>
 <p>Let L be the Search Base objective, S the frozen reference, T the upper bound for maximization or lower bound for minimization, and x a verified objective. Follow the direction of improvement for both kinds of problem.</p>
@@ -80,38 +101,49 @@
 <p class="count" id="range" aria-live="polite"></p>
 <div id="gallery"></div><div id="atlasTable" hidden></div>
 <details><summary>What do the grades and bounds mean?</summary>
-<p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review. C identifies a feasible construction whose status as an academic reference remains open.</p>
+<p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review.</p>
 <p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Bound gap is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. Integer objectives one step away are marked explicitly. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>
 </section>
 </div></div><main class="shell"><footer><span>✦ Math Witness</span><a href="../?v=1#board">V1 leaderboard ↗</a><a href="../profile.html">V1 profiles ↗</a><a href="https://github.com/ZJUVAI/math-witness">GitHub ↗</a></footer>
 </main>
 <dialog id="detail" aria-labelledby="name"><div class="inside">
-<button class="close" aria-label="Close">×</button><div id="meta"></div><div id="tourline" hidden><button id="previous-task">← Previous</button><span id="tourcount"></span><button id="next-task">Next →</button></div><h2 id="name"></h2>
+<button class="close" aria-label="Close">×</button><div id="meta"></div><div id="tourline" hidden><button id="previous-task">← Previous</button><span id="tourcount"></span><button id="next-task">Next →</button></div>
+<h2 id="name"></h2>
 <div id="sizes" aria-label="Instance selection"></div>
 <div class="detail-layout"><div class="visual">
+<div class="card-heading"><h3>Construction</h3><span id="measure"></span></div>
 <figure id="viewer">
 <canvas id="stage" aria-label="Verified construction"></canvas>
 <figcaption><div id="readout"></div><div id="playback"><button id="back" aria-label="Previous result">←</button><button id="play" aria-label="Pause playback">Ⅱ</button><button id="forward" aria-label="Next result">→</button></div></figcaption>
 <p id="legend"></p><div id="choices"></div>
 </figure>
 <div class="line links"><a id="json" download>Construction JSON ↓</a><button id="share">Copy result link ↗</button></div>
-<p id="origin"></p>
-<h3>Results at this size</h3><div id="entries" class="scroll"></div>
-<h3>Community ranking</h3><div id="peers"></div>
+<p id="origin" role="status"></p>
 </div><div class="spec">
-<p id="statement"></p>
+<div class="card-heading"><h3>Top 5</h3><span id="rankScope">Verified programs</span></div>
+<div id="entries"></div>
 <div class="pair actions"><button id="dCopy" class="gold">Copy to Agent</button><a id="dKit" download>Verifier ↓</a></div>
-<p id="budget"></p>
-<form id="calc" hidden>
-<label for="objective">Preview points for a verified objective</label>
-<div class="pair"><input id="objective" required maxlength="4096" placeholder="Integer, decimal or fraction"><button>Calculate</button></div>
-<output id="estimate" aria-live="polite"></output>
-</form>
-<div id="facts"></div>
-<p id="proof"></p><a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a>
+<details id="definition"><summary>Definition and constraints</summary><p id="statement"></p><a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a><div id="proof"></div></details>
 <details><summary>Full agent prompt</summary><pre id="prompt"></pre></details>
 </div></div></div></dialog>
 <dialog id="people"><div class="inside"><button class="close" aria-label="Close profiles">×</button><h2 id="personTitle">Profiles</h2><p id="profileNote"></p><div id="profilesContent"></div></div></dialog>
 <div id="message" role="status"></div>
 <noscript>Enable JavaScript to choose a verifier, or <a href="../?v=1">open the V1 archive</a>.</noscript>
-</body></html>
+<dialog id="chooseSet" aria-labelledby="chooseTitle">
+<div class="top"><button class="close" aria-label="Close chooser">×</button><h2 id="chooseTitle">Choose problems</h2>
+<p>Choose up to five challenges. Set the time per problem below.</p>
+<div class="searchrow"><input type="search" id="query" aria-label="Find a challenge" placeholder="Search problems"><select id="area" aria-label="Filter by field"><option value="">All fields</option></select></div>
+<div id="basket"></div></div>
+<div id="list"></div>
+<div class="foot"><button id="delegate">Use agent’s choice</button><div class="planTime"><div class="timeBar"><label for="draftMinutes">Per problem</label><div class="minutes"><input type="text" id="draftMinutes" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="draftError" aria-label="Selection minutes per problem" value="10"><label for="draftMinutes">min</label>
+<select id="draftPreset" aria-label="Selection time presets and custom minutes">
+<option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option><option value="custom">Custom…</option></select>
+<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1L6 6L11 1"/></svg></div><button class="gold" id="apply"></button></div>
+<div class="timeHint"><span id="draftTotal" aria-live="polite"></span><span role="alert" id="draftError" class="timeError"></span></div></div></div></dialog>
+<dialog id="showPrompt" aria-labelledby="promptTitle"><div class="top"><button class="close" aria-label="Close preview">×</button><h2 id="promptTitle">Agent prompt</h2><p id="previewNote"></p></div>
+<textarea id="previewText" readonly aria-label="Full prompt"></textarea>
+<div class="foot"><span id="copyFeedback"></span><button class="gold" id="copyPreview">Copy to Agent</button></div></dialog>
+<script>
+function revealBetaGuide(){if(location.hash==='#submit'){const el=document.getElementById('submit');el.open=true;el.scrollIntoView()}}
+window.addEventListener('hashchange',revealBetaGuide);window.addEventListener('load',revealBetaGuide);
+</script></body></html>

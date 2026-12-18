@@ -336,6 +336,24 @@ function wiring(o,n){
   }
  },1.56);
 }
+function squarePacking(o){
+ const poses=o.squares.map(row=>{
+   const [x,y,t]=row.map(rat),angle=2*Math.atan(t);
+   return {x,y,angle,r:(abs(cos(angle))+abs(sin(angle)))/2};
+ });
+ const side=max(...poses.map(p=>max(p.x,p.y)+p.r));
+ const faces=poses.map(({x,y,angle})=>{
+   const u=2*x/side-1,v=1-2*y/side;
+   const a=cos(angle)*.948/side,b=sin(angle)*.948/side;
+   const corners=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([i,j])=>[u+i*a-j*b,v-i*b-j*a]);
+   const band=min(4,max(0,floor(5*(.5+.34*u+.37*v+.08*sin(4*u-3*v)))));
+   return [corners,['#ffe5b2','#f6bb9f','#db9ba7','#9a98cb','#80adf5'][band]];
+ });
+ return scene('106 unit squares · independent rotations',g=>{
+  g.border(-1,-1,2,2,ice);
+  for(const [points,col] of faces)g.squareFace(points,col);
+ });
+}
 function make(task,o){
  const f=task.f,n=+String(task.id).split('-')[1]||+String(task.n).replace(/\D/g,''),ins=task.instance||{};
  switch(f){
@@ -476,6 +494,7 @@ function make(task,o){
   case 'PH02':return word('Coupled spins',o.spin);
   case 'PH03':return matrix('Real and imaginary seed entries',o.seeds.flat().map(a=>a.flat()));
   case 'PH04':return matrix('Generator masks · X and Z',o.basis.map(([x,z])=>bits(x,n)+bits(z,n)));
+  case 'PK24':return squarePacking(o);
   case 'PK22':return disk(o,true);
   case 'PK25':case 'PK27':return solids(o);
   case 'PR02':return matrix('Guessing policies · pass encoded as −1',o.strategy);
@@ -525,6 +544,11 @@ function drawWitness(ctx,rect,task,object,seconds=0){
    },
    line(p,q,col=blue,a=.85,w=1){ctx.beginPath();ctx.moveTo(p[0]*r,p[1]*r);ctx.lineTo(q[0]*r,q[1]*r);stroke(col,a,w)},
    arc(p,q,y,col,a){ctx.beginPath();ctx.moveTo(p[0]*r,p[1]*r);ctx.quadraticCurveTo((p[0]+q[0])/2*r,y*r,q[0]*r,q[1]*r);stroke(col,a,1)},
+   squareFace(points,col){
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x*r,y*r);
+    ctx.closePath();ctx.fillStyle=col;ctx.globalAlpha=.98*opacity;ctx.fill()
+   },
    path(p,col,a,w){ctx.beginPath();for(const [x,y]of p)ctx.lineTo(r*x,r*y);stroke(col,a,w)},
    ring(x,y,radius,col,a){ctx.beginPath();ctx.arc(x*r,y*r,radius*r,0,tau);stroke(col,a,1)},
    border(x,y,w,h,col=blue){ctx.beginPath();ctx.rect(x*r,y*r,w*r,h*r);stroke(col,.72,1)},

@@ -109,3 +109,10 @@
  .table-region :is(th,td):first-child{min-width:165px}
 }
 @media(prefers-reduced-motion:reduce){.star canvas{transition:none}}
+/* Carry the lighter mid-blues of the opening through the full atlas. */
+.atlas{--night:#1a3872;--night2:#22447f;--dusk:#345891}
+.atlas-index a,.r-intro,.star .s-label{color:#e4edff}
+.atlas-index a small,.table-region td small,.star .s-meta,.r-stats{color:#bfd2f4}
+.atlas .count,.atlas #note,#totals{color:#d2e0f9}
+.atlas .r-more{border-color:#c7daff73}
+@media(max-width:660px){.table-region th:first-child{background:#294b86}}

@@ -14,7 +14,7 @@ const atlasRegions = [
   ['BC CN CS ML', 'Algorithms and complexity', 'Construct Boolean functions, networks, short programs or classifiers under size and accuracy constraints.'],
   ['DS CD', 'Combinatorial designs', 'Arrange blocks, groups or matrices to control intersections and balance coverage.'],
   ['SP', 'Spheres and lines', 'Place points in high-dimensional space to maximize separation or control coverage.'],
-  ['PK', 'Packing and covering', 'Fit disks, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
+  ['PK', 'Packing and covering', 'Fit disks, squares, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
   ['PR SC', 'Probability and games', 'Choose distributions and coordinate strategies when players have limited information.'],
   ['DC', 'Discrepancy', 'Color elements or place points to minimize imbalance across specified subsets.'],
   ['DT', 'Orders and permutations', 'Write a short word that contains every permutation in the prescribed way.'],
@@ -46,7 +46,7 @@ const familyTitles = {
   OR02:'Quadratic assignment', OR04:'Depot routing', OR05:'Maximum cut', OR06:'Ring demands',
   OR08:'TSP relaxation gap', OR11:'Overlapping quotas', OR12:'Open-pit scheduling', OR14:'Site staffing', OR15:'Double round robin',
   PH01:'Coulomb energy on a sphere', PH04:'One-error quantum codes', PH05:'Uncolourable directions',
-  PK22:'Disk packing in a circle', PK25:'Periodic tetrahedron packing', PK27:'Rigid cube packing',
+  PK22:'Disk packing in a circle', PK24:'Squares in a square', PK25:'Periodic tetrahedron packing', PK27:'Rigid cube packing',
   PR03:'Parallel CHSH games', PR06:'Four-draw contest', PR07:'Two stacks of hats', PR08:'Monochromatic samples',
   PR09:'Sum and difference entropy', SC01:'Preference domains',
   SP14:'Periodic ball packing', SP16:'Spherical cap covering', SQ01:'Autocorrelation energy'
@@ -70,7 +70,7 @@ function mountCatalogue(){
   for(const a of areas.values())if(used.has(a.id))field.add(new Option(a.name,a.id));
   const browse=$('browse-areas');
   browse.onclick=()=>browse.setAttribute('aria-expanded',browse.getAttribute('aria-expanded')!=='true');
-  const expanded=new Set(), phase=['Challenge','Frontier','Research','Review'];
+  const expanded=new Set(), phase=['Challenge','Frontier','Review'];
   const title=t=>familyTitles[t.f]||t.title;
   function summary(rows){
     const count=families(rows);

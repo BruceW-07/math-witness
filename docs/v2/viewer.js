@@ -6,6 +6,11 @@ const viewer=(()=>{
  function beat(){return Math.floor(Math.max(0,performance.now()-cycleStart)/2200)}
  function localTime(){return reduced.matches?0:Math.max(0,performance.now()-cycleStart)/1000}
  async function readScene(t){
+  if(location.protocol==='file:')return new Promise((resolve,reject)=>{
+    const tag=document.createElement('script');
+    tag.onload=()=>{resolve(window.offlineScenes[t.id]); tag.remove()};
+    tag.onerror=reject; tag.src='offline/'+t.id+'.js';document.head.appendChild(tag);
+  });
   const url='scenes/'+t.id+'.json?v='+t.revision;
   for(let attempt=0;attempt<2;attempt++){
    let res;
@@ -19,14 +24,14 @@ const viewer=(()=>{
  function load(t){
   if(resources.has(t.id))return resources.get(t.id);
   const pending=(async()=>{
-    const data=window.offlineScenes?.[t.id]||await readScene(t);
+    const data=window.renderUpdates?.[t.id]||window.offlineScenes?.[t.id]||await readScene(t);
     if(data.id!==t.id||data.frames.length!==t.frames.length||data.frames.some((v,i)=>v.key!==t.frames[i].key||v.value!==t.frames[i].value))throw Error('Revision mismatch');
     const task={...t,instance:data.instance};
-    const frames=data.frames.map(f=>({...f,object:JSON.parse(f.raw)}));
+    const frames=data.frames.map((f,i)=>({...f,...t.frames[i],object:JSON.parse(f.raw)}));
     return {task,frames};
   })();
   resources.set(t.id,pending);
-  pending.catch(()=>resources.delete(t.id));
+  pending.catch(()=>{if(resources.get(t.id)===pending)resources.delete(t.id)});
   if(resources.size>40)resources.delete(resources.keys().next().value);
   return pending;
  }
@@ -54,7 +59,7 @@ const viewer=(()=>{
    if(!e.isIntersecting||!el.isConnected){visible.delete(el);continue}
    const task=el.task;
    visible.set(el,null);
-   load(task).then(s=>{if(visible.has(el))visible.set(el,s)}).catch(()=>{el.lastChild.textContent='Unable to load · open to retry'});
+   load(task).then(s=>{if(visible.has(el)&&s.task.revision===el.task.revision)visible.set(el,s)}).catch(()=>{if(!visible.get(el))el.lastChild.textContent='Unable to load · open to retry'});
   }
  },{rootMargin:'100px'});
  function clear(container){
@@ -101,7 +106,7 @@ const viewer=(()=>{
    $('stage').dataset.record=frame.key;
    $('readout').textContent=frame.who+' · '+short(frame.value);
    $('readout').title=frame.value;
-   $('origin').textContent=[frame.run||'Verified construction',frame.wall?Number(frame.wall).toFixed(2)+' s execution':'',frame.points==='—'?'Objective only':frame.points+' points'].filter(Boolean).join(' · ');
+   $('origin').textContent=frame.who==='CPU demo'?frame.points+' points · Verified demo · Unranked':'';
    if(blob)URL.revokeObjectURL(blob);
    blob=URL.createObjectURL(new Blob([frame.raw],{type:'application/json'}));
    $('json').href=blob;$('json').download=scene.task.id+'-'+frame.key+'.json';
@@ -122,7 +127,7 @@ const viewer=(()=>{
  async function open(t,key){
   hide();const token=seq;
   delete $('stage').dataset.record;$('stage')._lastPaint='';$('stage').width=1;$('readout').textContent='Loading…';
-  for(const id of ['entries','peers','legend','choices','origin'])$(id).replaceChildren();
+  for(const id of ['entries','legend','choices','origin'])$(id).replaceChildren();
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
   for(const sibling of tasks.filter(u=>u.f===t.f)){
@@ -141,13 +146,24 @@ const viewer=(()=>{
   manual=idx>=0?idx:reduced.matches?0:null;stopped=localTime();
   $('playback').hidden=frames.length<2;
   frames.forEach((r,i)=>$('choices').append(action(r.who,()=>choose(i))));
-  const rows=lineTable($('entries'),['Result','Objective','Points'],frames.map((r,i)=>[action(r.who,()=>choose(i)),short(r.value),r.points]));
-  [...rows.children].forEach((row,i)=>{
-   row.dataset.key=frames[i].key;row.cells[1].title=frames[i].value;row.onclick=()=>choose(i);
-  });
-  const crowd=t.frames.filter(f=>f.author&&f.best).sort((a,b)=>a.rank-b.rank);
-  if(!crowd.length)node('p','No verified V2 community program for this instance yet.',$('peers'));
-  else lineTable($('peers'),['Rank','Author','Objective'],crowd.map(r=>['#'+r.rank,action(r.who,()=>profile(r.author)),action(short(r.value),()=>choose(frames.findIndex(f=>f.key===r.key)))]));
+  const top=t.frames.filter(f=>f.place && f.place<=5).sort((a,b)=>a.place-b.place).slice(0,5);
+  if(!top.length)node('p','Awaiting the first verified program.',$('entries'));
+  else{
+   const rows=lineTable($('entries'),['#','Constructor',t.dir==='min'?'Objective ↓':'Objective ↑','Score'],top.map(f=>{
+     const who=document.createElement('div');
+     who.append(action(f.who,()=>choose(frames.findIndex(r=>r.key===f.key))));
+     if(f.author){
+       const link=action('Community #'+f.rank+' ↗',()=>profile(f.author));
+       link.addEventListener('click',e=>e.stopPropagation());
+       node('small','',who).append(link);
+     }else node('small',f.key==='sol'?'10 min · High':'Model',who);
+     return [f.place,who,short(f.value),f.points];
+   }));
+   [...rows.children].forEach((row,j)=>{
+     const f=top[j];row.dataset.key=f.key;row.cells[2].title=f.value;
+     row.onclick=e=>{if(!e.target.closest('button'))choose(frames.findIndex(r=>r.key===f.key))};
+   });
+  }
   $('back').onclick=()=>choose(mount.index-1);$('forward').onclick=()=>choose(mount.index+1);
   $('play').onclick=()=>{
    if(manual===null)choose(mount.index);else{
@@ -177,11 +193,24 @@ const viewer=(()=>{
     const i=b.entry?Math.max(0,s.frames.findIndex(r=>r.key===b.entry)):pick(s),r=s.frames[i];
     b.title=paint(b.firstChild,s,i,localTime());
     if(b.dataset.key!==r.key){
-     b.dataset.key=r.key;b.lastChild.textContent=(b.rank?'#'+b.rank+' · ':'')+r.who+' · '+short(r.value);
+     b.dataset.key=r.key;b.lastChild.textContent=((b.rank||r.place)?'#'+(b.rank||r.place)+' · ':'')+r.who+' · '+short(r.value);
     }
    }
  }
  // app.js supplies the page helpers and can finish downloading after this file.
  document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(paintVisible),{once:true});
- return{open,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
+ function refresh(changed){
+   for(const k of changed)resources.delete(k);
+   for(const [el] of visible){
+     if(!changed.has(el.task.id))continue;
+     visible.set(el,null);delete el.dataset.key;
+     load(el.task).then(s=>{if(visible.has(el)&&s.task.revision===el.task.revision)visible.set(el,s)});
+   }
+   if($('detail').open&&active&&changed.has(active.id)){
+     const key=new URLSearchParams(location.hash.slice(1)).get('entry')||(mount&&manual!==null?mount.scene.frames[manual].key:null);
+     const scroll=$('detail').scrollTop;
+     open(active,key).then(()=>{$('detail').scrollTop=scroll});
+   }
+ }
+ return{open,refresh,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
 })();

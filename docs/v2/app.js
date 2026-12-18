@@ -29,7 +29,7 @@ const short = raw => {
   return Number.isFinite(v)?String(Number(v.toPrecision(7))):'See exact';
 };
 const download=(el,t)=>{el.href='kits/'+t.id+'.zip';el.download=t.id+'.zip'};
-const promptFor=t=>t.prompt.replace('10 minutes for research',$('time').value+' minutes for research');
+const promptFor=t=>t.prompt.replace('10 minutes for research',$('time').value+($('time').value==='1'?' minute':' minutes')+' for research');
 const options=(field,id)=>{
   const set=tasks.filter(t=>!field||t.field===field).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id,'en',{numeric:true}));
   $('pick').replaceChildren(...set.map(t=>new Option(t.title+' · '+t.id,t.id)));
@@ -40,35 +40,26 @@ const options=(field,id)=>{
 $('field').append(new Option('All fields',''),...[...new Set(tasks.map(t=>t.field))].sort().map(f=>new Option(f,f)));
 $('field').onchange=()=>options($('field').value);
 $('pick').onchange=()=>{selected=lookup($('pick').value);download($('kit'),selected)};
-options('','SP15-19');
+options('','PK22-55');
 function openTask(t,key=null){
   active=t;
   $('tourline').hidden=!touring;
   if($('people').open)$('people').close();
-  $('meta').textContent=[t.id,t.field,t.group,'Grade '+t.grade].join(' · ');
+  $('meta').textContent=[t.id,t.field].join(' · ');
   $('name').textContent=t.title;
   $('statement').textContent=t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim();
-  $('budget').textContent=$('time').value+' minutes · Local verification only · Save your program and receipt.';
+  $('definition').open=false;
   $('prompt').textContent=promptFor(t);
   $('source').href=t.source;
   $('source').textContent=t.grade==='C'?'Related research ↗':'Construction source ↗';
   download($('dKit'),t);
-  $('calc').hidden=!t.t;
-  $('proof').textContent=t.tier+' · '+(t.boundInfo||({T1:'Narrow bound',T2:'Mathematical bound',T3:'Elementary fallback',T4:'No numeric endpoint'}[t.tier]));
+  $('proof').replaceChildren();
+  $('measure').textContent=t.id;
   if(t.id==='AN06-18'){
     const link=node('a',' · Read the derivation ↗',$('proof'));link.href='an06-bound.html';link.target='_blank';link.rel='noopener';
   }
   if(t.boundSource){
     const a=node('a',' · Bound evidence ↗',$('proof'));a.href=t.boundSource;a.target='_blank';a.rel='noopener noreferrer';
-  }
-  $('objective').value='';$('estimate').textContent='';
-  $('facts').replaceChildren();
-  for(const [key,v] of [['Status',t.why],['Direction',t.dir==='min'?'Minimize':'Maximize'],['Search Base',t.l],[t.grade==='C'?'Candidate':'Reference',t.s],['Best verified',t.w],[t.dir==='min'?'Lower bound':'Upper bound',t.t||t.boundNote],['Bound gap',t.room],['Sol · 10 min',t.x||'Replay mismatch'],['Vs. reference',t.result],['Sol points',t.points]]){
-    const row=node('div','',$('facts'));node('span',key,row);
-    if(v.length>40){
-      const more=node('details','',row);
-      node('summary',short(v)+' · exact value',more);node('code',v,more);
-    }else node('strong',v,row);
   }
   $('prompt').parentNode.open=false;
   $('detail').showModal();$('detail').scrollTop=0;
@@ -110,35 +101,6 @@ const count=rel=>challenge.filter(t=>t.result===rel).length;
 $('results').textContent=challenge.length+' instances in '+families(challenge)+' families. '+count('Above')+' above reference, '+count('Tie')+' tied, '+count('Below')+' below.';
 $('mean').textContent=atlas.mean.toFixed(2);
 
-// Keep comparisons exact even for nearly equal, long rational objectives.
-function trialPoints(t,raw){
-  function read(s){
-    const text=s.trim().replace(/^−/,'-');
-    if(!/^-?\d+(?:[./]\d+)?$/.test(text))throw Error();
-    const [n,d='1']=text.split('/');
-    const den=n.includes('.')?10n**BigInt(n.split('.')[1].length):BigInt(d);
-    if(!den)throw Error();
-    return [BigInt(n.replace('.',''))*(t.dir==='min'?-1n:1n),den];
-  }
-  const [l,s,b,x]=[t.l,t.s,t.t,raw].map(read);
-  const diff=([a,p],[v,q])=>a*q-v*p;
-  if(diff(x,b)>0n)return 'Beyond the bound. Please check the objective and verifier.';
-  if(diff(x,l)<=0n)return '0 points';
-  if(!diff(x,s))return '60 points';
-  if(!diff(x,b))return '100 points';
-  const below=diff(x,s)<0n;
-  // Factors of the input denominators cancel in the first cross ratio.
-  const den=below?diff(s,l)*diff(b,x):diff(b,s)*x[1];
-  const num=below?60n*diff(x,l)*diff(b,s):60n*den+40n*diff(x,s)*b[1];
-  const value=Number((num*200n+den)/(2n*den))/100;
-  return (value===60?(below?'<60':'>60'):value===100?'<100':value===0?'<0.01':value.toFixed(2))+' points';
-}
-$('calc').onsubmit=e=>{
-  e.preventDefault();
-  try{$('estimate').textContent=trialPoints(active,$('objective').value)}
-  catch{$('estimate').textContent='Use an integer, a decimal or a fraction with a positive denominator.'}
-};
-
 const {action,lineTable}=viewer;
 const resultsFor=(t,k)=>t.frames.find(f=>f.key===k);
 const jump=(t,k,label)=>action(label,()=>openTask(t,k));
@@ -158,7 +120,7 @@ function models(view){
   $('boardNote').textContent='Select a family to inspect each size and jump to a result.';
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
   for(const f of [...new Set(tasks.map(t=>t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>t.f===f).title,f));
-  const div=node('div','',rows);select.value='EG26';
+  const div=node('div','',rows);if(tasks.some(t=>t.f==='EG26'))select.value='EG26';
   select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points','Astra · V1'],tasks.filter(t=>t.f===select.value).map(t=>{
    const a=resultsFor(t,'astra');
    return [jump(t,null,t.id),t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
@@ -177,7 +139,7 @@ for(const b of $('board-tabs').children)b.onclick=()=>models(b.dataset.view);
 models('overall');
 function userTable(holder,users,legacy){
  lineTable(holder,['Contributor','Rank','Verified','Instances','Breakthroughs','Points'],users.map(u=>{
-  const name=document.createElement('a');name.textContent=u.name+' ↗';name.href=legacy?'../profile.html#'+u.id:'#profiles='+u.id;
+  const name=document.createElement('a');name.textContent=u.name+' ↗';name.href=legacy?(location.protocol==='file:'?'https://zjuvai.cn/math-witness/profile.html#':'../profile.html#')+u.id:'#profiles='+u.id;
   if(!legacy)name.onclick=e=>{e.preventDefault();profile(u.id)};
   return [name,u.rank?'#'+u.rank:'—',u.verified,u.sizes,u.breakthroughs,legacy?Number(u.points).toFixed(2):u.points];
  }));
@@ -204,7 +166,7 @@ function profile(id){
   if(atlas.users.length)userTable(node('div','',root),atlas.users,false);
   node('h3','V1 archive',root);userTable(node('div','',root),atlas.archive,true);
  }
- history.replaceState(null,'','#profiles'+(user?'='+user.id:''));
+ history.replaceState(null,'','#profiles'+(user?'='+user.id:id&&/^[a-z0-9-]{1,39}$/.test(id)?'='+id:''));
  $('people').showModal();$('people').scrollTop=0;
 }
 $('people').querySelector('.close').onclick=()=>$('people').close();
