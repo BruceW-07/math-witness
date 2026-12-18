@@ -6,13 +6,12 @@ const challenge = tasks.filter(t => t.group === 'Challenge');
 const lookup = id => tasks.find(t => t.id === id);
 const notes = {
   Challenge:'A or B evidence, a bound gap over 5%, and no pending review. These instances determine the overall score.',
-  Frontier:'Five comparison cases are shown first. Other near-optimal instances remain available for study, outside the main ranking.',
+  Frontier:'Near-optimal instances for comparison, outside the main ranking.',
   Research:'Feasible constructions with grade C evidence. The academic reference remains open.',
   Review:'Evidence, numeric bounds or program replay need another check. Results here are provisional.',
-  All:'All fixed instances across all groups. Select a problem to see its status, exact values and agent prompt.'
+  All:'The filters count instances. The index below counts problem families.'
 };
-let group='Challenge', page=0, selected, active, timer;
-const size=12;let cards=true;
+let selected, active, timer;
 const node=(tag,text,parent)=>{
   const el=document.createElement(tag);
   el.textContent=text;
@@ -38,7 +37,6 @@ const options=(field,id)=>{
   $('pick').value=selected.id;
   download($('kit'),selected);
 };
-$('totals').textContent=families(tasks)+' families · '+tasks.length+' fixed instances · '+new Set(tasks.map(t=>t.field)).size+' fields';
 $('field').append(new Option('All fields',''),...[...new Set(tasks.map(t=>t.field))].sort().map(f=>new Option(f,f)));
 $('field').onchange=()=>options($('field').value);
 $('pick').onchange=()=>{selected=lookup($('pick').value);download($('kit'),selected)};
@@ -107,35 +105,7 @@ async function copyTask(t){
 }
 $('copy').onclick=()=>copyTask(selected);
 $('dCopy').onclick=()=>copyTask(active);
-for(const g of Object.keys(notes)){
-  const b=node('button',g,$('tabs'));b.dataset.group=g;
-  node('span',g==='All'?tasks.length:tasks.filter(t=>t.group===g).length,b);
-  b.onclick=()=>{group=g;page=0;$('search').value='';render()};
-}
-function render(){
-  const term=$('search').value.trim().toLowerCase();
-  const set=tasks.filter(t=>(!$('atlas-field').value||t.field===$('atlas-field').value)&&(group==='All'||t.group===group)&&[t.id,t.title,t.field,t.group].join(' ').toLowerCase().includes(term));
-  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.group===group);
-  $('note').textContent=notes[group];
-  $('list').replaceChildren();viewer.clear($('gallery'));
-  $('gallery').hidden=!cards;$('atlasTable').hidden=cards;
-  $('cards-mode').setAttribute('aria-pressed',cards);$('table-mode').setAttribute('aria-pressed',!cards);
-  if(group==='Frontier')set.sort((a,b)=>Number(b.control)-Number(a.control));
-  for(const t of set.slice(page*size,page*size+size)){
-    if(cards)viewer.card($('gallery'),t);
-    const row=node('tr','',$('list')),cell=node('td','',row);
-    node('button',t.title,cell);
-    node('small',t.id+' · '+t.field+' · '+t.dir,cell);
-    row.onclick=()=>openTask(t);
-    for(const v of [t.n.split('=').pop().trim(),t.grade,t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
-    if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[7]);
-  }
-  $('range').textContent=set.length?(page*size+1)+'–'+Math.min(set.length,(page+1)*size)+' of '+set.length:'No matches. Try another name or ID.';
-  $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=set.length;
-}
-$('search').oninput=()=>{page=0;group=$('search').value?'All':'Challenge';render()};
-function flip(by){page+=by;render();$('tabs').scrollIntoView({block:'start'})}
-$('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);render();
+mountCatalogue();
 const count=rel=>challenge.filter(t=>t.result===rel).length;
 $('results').textContent=challenge.length+' instances in '+families(challenge)+' families. '+count('Above')+' above reference, '+count('Tie')+' tied, '+count('Below')+' below.';
 $('mean').textContent=atlas.mean.toFixed(2);
@@ -169,10 +139,6 @@ $('calc').onsubmit=e=>{
   catch{$('estimate').textContent='Use an integer, a decimal or a fraction with a positive denominator.'}
 };
 
-$('atlas-field').replaceChildren(...[...$('field').options].map(o=>o.cloneNode(true)));
-$('atlas-field').onchange=()=>{page=0;render()};
-$('cards-mode').onclick=()=>{cards=true;render()};
-$('table-mode').onclick=()=>{cards=false;render()};
 const {action,lineTable}=viewer;
 const resultsFor=(t,k)=>t.frames.find(f=>f.key===k);
 const jump=(t,k,label)=>action(label,()=>openTask(t,k));

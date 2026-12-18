@@ -6,8 +6,9 @@
 <meta name="description" content="Write a program, construct an object and verify its exact objective. Explore mathematical constructions and the gap between published results and theoretical bounds.">
 <title>Math Witness · Mathematical Constructions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=program03">
-<script defer src="data.js?v=program03"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=program03"></script><script defer src="app.js?v=program03"></script><script defer src="sky.js?v=program03"></script>
+<link rel="stylesheet" href="style.css?v=fields04">
+<link rel="stylesheet" href="catalogue.css?v=fields04">
+<script defer src="data.js?v=program03"></script><script defer src="witness.js?v=program03"></script><script defer src="viewer.js?v=fields04"></script><script defer src="catalogue.js?v=fields04"></script><script defer src="app.js?v=fields04"></script><script defer src="sky.js?v=program03"></script>
 </head>
 <body>
 <header id="skyline">
@@ -63,16 +64,20 @@
 <p id="boardNote"></p><div id="modelRows" class="scroll"></div></section>
 <section id="community"><div class="line"><h2>Community leaderboard</h2><a href="#profiles" class="link">Browse profiles ↗</a></div><p id="communityNote"></p><div id="users" class="scroll"></div>
 <details><summary>How community ranks work</summary><p>One best result per participant and instance. Higher or lower exact objectives win as specified. Equal objectives share a rank. The overall total adds points above 60 on Challenge instances, with the number of breakthroughs breaking ties. Models are separate. V1 keeps its original scoring system.</p></details></section>
-</main><div class="night"><div class="shell"><section id="problems">
-<div class="line"><div><h2>Problem atlas</h2><p id="totals"></p></div>
-<label class="search"><input type="search" id="search" aria-label="Search all problems" placeholder="Search by name, field or ID"></label></div>
-<div class="line tools"><select id="atlas-field" aria-label="Filter by field"></select><div class="mode"><button id="cards-mode" aria-pressed="true">Cards</button><button id="table-mode" aria-pressed="false">Table</button></div></div>
-<div id="tabs" aria-label="Problem groups"></div>
-<p id="note" aria-live="polite"></p>
-<div id="gallery"></div><div id="atlasTable" class="scroll" tabindex="0" hidden><table>
-<thead><tr><th>Problem</th><th>Size</th><th>Grade</th><th>Reference</th><th>Best verified</th><th>Bound</th><th>Bound gap</th><th>Sol · 10 min</th><th>Points</th></tr></thead>
-<tbody id="list"></tbody></table></div>
-<div class="pager"><span id="range"></span><div><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div></div>
+</main><div class="atlas"><div class="shell"><section id="problems">
+<div class="atlas-head"><h2>Problem atlas</h2><span id="totals"></span></div>
+<p class="atlas-guide">Open a family to explore sizes and compare verified results. Animations show finished constructions.</p>
+<div class="atlas-controls">
+<select id="atlas-field" aria-label="Filter by area"><option value="">All areas</option></select>
+<button id="table-mode">Table view</button><button id="cards-mode" hidden>Card view</button>
+<div id="tabs" role="group" aria-label="Filter by status, with instance counts"></div>
+<input type="search" id="search" aria-label="Search problems" placeholder="Search by ID, title or field">
+</div>
+<p id="note"></p>
+<button id="browse-areas" aria-controls="atlas-index" aria-expanded="false">Browse areas</button>
+<div class="atlas-index" id="atlas-index" role="navigation" aria-label="Index of areas"></div>
+<p class="count" id="range" aria-live="polite"></p>
+<div id="gallery"></div><div id="atlasTable" hidden></div>
 <details><summary>What do the grades and bounds mean?</summary>
 <p>A points to a specialist record table. B points to a published paper, preprint or accompanying research material. Both use a construction checked on the same instance at the time of review. C identifies a feasible construction whose status as an academic reference remains open.</p>
 <p>Best verified includes later constructions in this snapshot. For maximization, the bound limits how high the objective can go. For minimization, it limits how low the objective can go. A symbolic bound or a finiteness result does not enter scoring. Bound gap is the distance from that value to the theoretical bound divided by the larger absolute value of the two. A loose bound can leave a large interval even when improvement is hard. Integer objectives one step away are marked explicitly. The table rounds long values. Above and below refer to improvement, including for minimization. Select a row for exact values and the verification kit.</p></details>

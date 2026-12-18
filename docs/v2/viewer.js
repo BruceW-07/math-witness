@@ -50,11 +50,18 @@ const viewer=(()=>{
   for(const el of container.querySelectorAll('.constellation')){watch.unobserve(el);visible.delete(el)}
   container.replaceChildren();
  }
- function card(box,t,entry=null,rank=null){
+ function card(box,t,entry=null,rank=null,familyTitle=null){
   const b=node('button','',box);b.className='constellation';b.task=t;
   const canv=node('canvas','',b);canv.setAttribute('aria-hidden','true');
-  node('small',t.id+'  ·  '+(t.control?'Control · ':'')+t.field,b);node('strong',t.title,b);
-  node('span','Loading construction…',b);
+  if(familyTitle){
+   b.dataset.family=t.f;
+   const label=node('span','',b);label.className='s-label';
+   node('b',t.f,label);label.append(familyTitle);
+   node('span',[t.group,t.n,...t.id.split('-').slice(2)].join(' · '),b).className='s-status';
+  }else{
+   node('small',t.id+'  ·  '+(t.control?'Control · ':'')+t.field,b);node('strong',t.title,b);
+  }
+  node('span','Loading construction…',b).className='s-meta';
   b.entry=entry;b.rank=rank;
   b.onclick=()=>openTask(t,entry);
   watch.observe(b);
