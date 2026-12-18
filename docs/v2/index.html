@@ -9,11 +9,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=61a3c86c6c1fb555">
 <link rel="stylesheet" href="catalogue.css?v=8c9f1bdbde1ece14">
-<script defer src="data.js?v=a1f16912232d581e"></script><script defer src="witness.js?v=bfc0143405f844a5"></script><script defer src="viewer.js?v=213f3349fc7a37ed"></script><script defer src="catalogue.js?v=0c76489ccee43c0e"></script><script defer src="app.js?v=0e41eb5d749b8084"></script><link rel="stylesheet" href="opening.css?v=110613b85ec6ea36">
+<script defer src="data.js?v=a1f16912232d581e"></script><script defer src="witness.js?v=bfc0143405f844a5"></script><script defer src="viewer.js?v=213f3349fc7a37ed"></script><script defer src="catalogue.js?v=0c76489ccee43c0e"></script><script defer src="briefs.js?v=bb369fe56eca34e3"></script><script defer src="definitions.js?v=a98e1c446e26721c"></script><script defer src="app.js?v=a8915e09bb11b81e"></script><link rel="stylesheet" href="opening.css?v=110613b85ec6ea36">
 <script defer src="traces.js?v=ade5dc475eea08d2"></script><script defer src="opening.js?v=ac19ebc21e922b59"></script>
-<link rel="stylesheet" href="card.css?v=03a66b960c4ad5df">
+<link rel="stylesheet" href="card.css?v=3fea94a2bf500aca">
 <script defer src="feed.js?v=62a15e3cb6912ed4"></script><script defer src="sync.js?v=eb570b6a48b1d2a2"></script>
-<link rel="stylesheet" href="choose.css?v=b3720b9e359d0fce"><script defer src="briefs.js?v=823b09c45ea2e985"></script><script defer src="choose.js?v=5f7eb890d3e01c8b"></script></head>
+<link rel="stylesheet" href="choose.css?v=b3720b9e359d0fce"><script defer src="choose.js?v=ea6a2583028ffaf6"></script></head>
 <body>
 <header id="skyline">
 
@@ -24,7 +24,7 @@
 <div id="start">
 <h1>Math Construction<br>Benchmark</h1>
 <p>Write a program to build a mathematical object. We verify every constraint and compare the result with a reference construction.</p>
-<div hidden><select id="field"></select><select id="pick"></select><button id="inspect"></button><a id="kit"></a></div>
+<div hidden><select id="field"></select><select id="pick"></select><button id="inspect"></button></div>
 <div class="choicehead"><h3 id="strategy">Agent’s choice</h3><button id="changeSet">Choose problems ↗</button></div>
 <div id="actionBrief"></div>
 <div class="runline"><button id="copy" class="gold"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3Q12 2 10 2H4Q2 2 2 4V12Q2 14 4 14H5"/></svg>Copy to Agent</button><input id="time" type="hidden" value="10"><div class="minutes"><input type="text" id="homeMinutes" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="homeError" aria-label="Homepage minutes per problem" value="10"><label for="homeMinutes">min</label>
@@ -108,7 +108,7 @@
 </main>
 <dialog id="detail" aria-labelledby="name"><div class="inside">
 <button class="close" aria-label="Close">×</button><div id="meta"></div><div id="tourline" hidden><button id="previous-task">← Previous</button><span id="tourcount"></span><button id="next-task">Next →</button></div>
-<h2 id="name"></h2>
+<h2 id="name"></h2><p id="brief"></p>
 <div id="sizes" aria-label="Instance selection"></div>
 <div class="detail-layout"><div class="visual">
 <div class="card-heading"><h3>Construction</h3><span id="measure"></span></div>
@@ -119,16 +119,20 @@
 </figure>
 <div class="line links"><a id="json" download>Construction JSON ↓</a><button id="share">Copy result link ↗</button></div>
 <p id="origin" role="status"></p>
+<details id="definition"><summary>Definition and constraints</summary><p id="statement"></p><a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a><div id="proof"></div></details>
 </div><div class="spec">
 <div class="card-heading"><h3>Top 5</h3><span id="rankScope">Verified programs</span></div>
 <div id="entries"></div>
-<div class="pair actions"><button id="dCopy" class="gold">Copy to Agent</button><a id="dKit" download>Verifier ↓</a></div>
-<details id="definition"><summary>Definition and constraints</summary><p id="statement"></p><a id="source" target="_blank" rel="noopener noreferrer">Construction source ↗</a><div id="proof"></div></details>
+<div class="pair actions"><button id="dCopy" class="gold">Copy to Agent</button><div class="minutes"><input type="text" id="cardMinutes" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="cardError" aria-label="Agent minutes per problem" value="10"><label for="cardMinutes">min</label>
+<select id="cardPreset" aria-label="Agent time presets and custom minutes">
+<option value="10">10 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="120">120 min</option><option value="custom">Custom…</option></select>
+<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1L6 6L11 1"/></svg></div></div><div role="alert" class="timeError" id="cardError"></div>
+
 <details><summary>Full agent prompt</summary><pre id="prompt"></pre></details>
 </div></div></div></dialog>
 <dialog id="people"><div class="inside"><button class="close" aria-label="Close profiles">×</button><h2 id="personTitle">Profiles</h2><p id="profileNote"></p><div id="profilesContent"></div></div></dialog>
 <div id="message" role="status"></div>
-<noscript>Enable JavaScript to choose a verifier, or <a href="../?v=1">open the V1 archive</a>.</noscript>
+<noscript>Enable JavaScript to browse challenges, or <a href="../?v=1">open the V1 archive</a>.</noscript>
 <dialog id="chooseSet" aria-labelledby="chooseTitle">
 <div class="top"><button class="close" aria-label="Close chooser">×</button><h2 id="chooseTitle">Choose problems</h2>
 <p>Choose up to five challenges. Set the time per problem below.</p>

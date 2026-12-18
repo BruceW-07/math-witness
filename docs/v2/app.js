@@ -28,31 +28,33 @@ const short = raw => {
   const v=(n.startsWith('-')?-1:1)*num(a)/num(d)*10**power;
   return Number.isFinite(v)?String(Number(v.toPrecision(7))):'See exact';
 };
-const download=(el,t)=>{el.href='kits/'+t.id+'.zip';el.download=t.id+'.zip'};
-const promptFor=t=>t.prompt.replace('10 minutes for research',$('time').value+($('time').value==='1'?' minute':' minutes')+' for research');
+
+const promptFor=(t,n=$('time').value)=>t.prompt.replace('10 minutes for research',n+(Number(n)===1?' minute':' minutes')+' for research');
 const options=(field,id)=>{
   const set=tasks.filter(t=>!field||t.field===field).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id,'en',{numeric:true}));
   $('pick').replaceChildren(...set.map(t=>new Option(t.title+' · '+t.id,t.id)));
   selected=set.find(t=>t.id===id)||set.find(t=>t.group==='Challenge')||set[0];
   $('pick').value=selected.id;
-  download($('kit'),selected);
 };
 $('field').append(new Option('All fields',''),...[...new Set(tasks.map(t=>t.field))].sort().map(f=>new Option(f,f)));
 $('field').onchange=()=>options($('field').value);
-$('pick').onchange=()=>{selected=lookup($('pick').value);download($('kit'),selected)};
+$('pick').onchange=()=>{selected=lookup($('pick').value)};
 options('','PK22-55');
 function openTask(t,key=null){
   active=t;
   $('tourline').hidden=!touring;
   if($('people').open)$('people').close();
-  $('meta').textContent=[t.id,t.field].join(' · ');
+  $('meta').textContent=[t.id,t.field,t.n].join(' · ');
   $('name').textContent=t.title;
-  $('statement').textContent=t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim();
+  $('brief').textContent=shortGoals[t.f];
+  renderDefinition($('statement'),t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim());
   $('definition').open=false;
-  $('prompt').textContent=promptFor(t);
+  if(!$('detail').open)$('cardMinutes').value=$('time').value;
+  if($('cardMinutes').oninput)$('cardMinutes').dispatchEvent(new Event('input'));
+  else $('prompt').textContent=promptFor(t,$('cardMinutes').value);
   $('source').href=t.source;
   $('source').textContent=t.grade==='C'?'Related research ↗':'Construction source ↗';
-  download($('dKit'),t);
+
   $('proof').replaceChildren();
   $('measure').textContent=t.id;
   if(t.id==='AN06-18'){
@@ -78,13 +80,13 @@ function route(){
   if(t){options('',t.id);$('field').value='';openTask(t,q.get('entry'))}
 }
 window.addEventListener('hashchange',route);
-async function copyTask(t){
+async function copyTask(t,n=$('time').value){
   try{
-    await navigator.clipboard.writeText(promptFor(t));
+    await navigator.clipboard.writeText(promptFor(t,n));
     clearTimeout(timer);
     const el=$('message');
     ($('detail').open?$('detail'):document.body).append(el);
-    el.textContent='Copied '+t.id+' · '+$('time').value+' min';
+    el.textContent='Copied '+t.id+' · '+n+' min';
     timer=setTimeout(()=>el.textContent='',2800);
   }catch{
     if(!$('detail').open)openTask(t);
@@ -95,7 +97,7 @@ async function copyTask(t){
   }
 }
 $('copy').onclick=()=>copyTask(selected);
-$('dCopy').onclick=()=>copyTask(active);
+$('dCopy').onclick=()=>copyTask(active,Number($('cardMinutes').value));
 mountCatalogue();
 const count=rel=>challenge.filter(t=>t.result===rel).length;
 $('results').textContent=challenge.length+' instances in '+families(challenge)+' families. '+count('Above')+' above reference, '+count('Tie')+' tied, '+count('Below')+' below.';

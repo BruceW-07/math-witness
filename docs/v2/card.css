@@ -54,3 +54,22 @@
 }
 
 #submit{scroll-margin-top:5rem;overflow-wrap:anywhere} #submit code{font-size:.92em} .under a{font:inherit;color:inherit;text-decoration:none} .under a:hover{text-decoration:underline} .under{flex-wrap:wrap;gap:6px 12px}
+
+#detail h2{margin-bottom:8px}
+#brief{max-width:85ch;margin:0 0 17px;color:#465d83;font:400 16px/1.55 var(--sans)}
+#detail .visual{min-width:0}
+#detail #definition{margin:16px 0 0}
+#detail #statement{font:400 15px/1.8 var(--sans);color:#263c60;overflow-wrap:anywhere}
+#statement code{color:#293f6a;font-size:.9em;background:#eff3fb;border-radius:4px;padding:2px 4px}
+#statement .formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;font-size:1.16em;padding:.15em 0;line-height:normal}
+#statement math{font-family:math}
+#detail .actions{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-bottom:0}
+#detail .actions .minutes{font-size:15px}
+#detail #cardError{color:#a43333;font-size:13px;margin:5px 0 16px}
+#detail #dCopy:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:480px){
+ #brief{font-size:15px}
+ #detail .actions{gap:8px}
+ #detail .actions .minutes{width:99px}
+ #detail #dCopy{padding:0 6px}
+}

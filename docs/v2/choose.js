@@ -34,9 +34,12 @@ function updateTime(name){
    $('copy').disabled=$('seePrompt').disabled=!n;
    if(n){$('time').value=String(n);display()}
    else $('cost').textContent='Time per problem';
+ }else if(name==='card'){
+   $('dCopy').disabled=!n;
+   $('prompt').textContent=n&&active?promptFor(active,n):'';
  }else updateTotal();
 }
-for(const name of ['home','draft']){
+for(const name of ['home','draft','card']){
  const input=$(name+'Minutes'),menu=$(name+'Preset');
  input.oninput=()=>updateTime(name);
  input.onfocus=()=>input.select();
