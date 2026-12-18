@@ -5,10 +5,21 @@ const viewer=(()=>{
  let mount,seq=0,manual=null,stopped=0,cycleStart=performance.now()+1500,blob,last=0;
  function beat(){return Math.floor(Math.max(0,performance.now()-cycleStart)/2200)}
  function localTime(){return reduced.matches?0:Math.max(0,performance.now()-cycleStart)/1000}
+ async function readScene(t){
+  const url='scenes/'+t.id+'.json?v='+t.revision;
+  for(let attempt=0;attempt<2;attempt++){
+   let res;
+   try{res=await fetch(url)}
+   catch(error){if(attempt)throw error}
+   if(res?.ok)return res.json();
+   if(attempt||(res&&![502,503,504].includes(res.status)))throw Error(t.id);
+   await new Promise(resolve=>setTimeout(resolve,450));
+  }
+ }
  function load(t){
   if(resources.has(t.id))return resources.get(t.id);
   const pending=(async()=>{
-    const data=window.offlineScenes?.[t.id]||await fetch('scenes/'+t.id+'.json?v='+t.revision).then(r=>{if(!r.ok)throw Error(t.id);return r.json()});
+    const data=window.offlineScenes?.[t.id]||await readScene(t);
     if(data.id!==t.id||data.frames.length!==t.frames.length||data.frames.some((v,i)=>v.key!==t.frames[i].key||v.value!==t.frames[i].value))throw Error('Revision mismatch');
     const task={...t,instance:data.instance};
     const frames=data.frames.map(f=>({...f,object:JSON.parse(f.raw)}));
@@ -170,6 +181,7 @@ const viewer=(()=>{
     }
    }
  }
- requestAnimationFrame(paintVisible);
+ // app.js supplies the page helpers and can finish downloading after this file.
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(paintVisible),{once:true});
  return{open,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
 })();
