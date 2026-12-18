@@ -159,7 +159,8 @@ function render(i,k,t){
  slide.paint(c,f,t,prev,s);
 }
 // Only the elapsed display time is compressed. Each visual and its metric share one checkpoint.
-const duration=13;
+const lead=.25, searchTime=4.825, hold=1.425, fade=.25;
+const duration=lead+searchTime+hold;
 let elapsed=0,last=null,visible=true,current=0,raf=0;
 const featured=new URLSearchParams(location.hash.slice(1)).get('show');
 if(featured)current=Math.max(0,searches.findIndex(s=>s.id===featured));
@@ -168,11 +169,11 @@ function tick(now){
  if(document.hidden||!visible||document.querySelector('dialog[open]')){last=null;return}
  if(last!==null)elapsed+=(now-last)/1000;
  last=now;
- const t=reduced.matches?11:elapsed%duration;
- const i=reduced.matches?current:(Math.floor(elapsed/duration)+current)%searches.length;
- const pct=Math.min(1,Math.max(0,(t-.85)/9.65));
+ const t=reduced.matches?lead+searchTime+.1:elapsed%duration;
+ const i=reduced.matches?(previous>=0?previous:current):(Math.floor(elapsed/duration)+current)%searches.length;
+ const pct=Math.min(1,Math.max(0,(t-lead)/searchTime));
  const k=series[i].findLastIndex(x=>x<=pct);
- box.style.opacity=String(Math.min(1,elapsed<.45?1:t/.45,(duration-t)/.45));
+ box.style.opacity=String(Math.min(1,elapsed<fade?1:t/fade,(duration-t)/fade));
  render(i,Math.max(k,0),t);
  if(!reduced.matches)raf=requestAnimationFrame(tick)
 }
@@ -185,6 +186,6 @@ $('pick').addEventListener('change',()=>{
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(box);
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',wake));
 document.addEventListener('visibilitychange',wake);
-reduced.addEventListener('change',()=>{last=null;wake()});
+reduced.addEventListener('change',()=>{if(reduced.matches&&previous>=0){current=previous;elapsed=lead+searchTime+.1}last=null;wake()});
 window.addEventListener('resize',()=>{before='';wake()});wake()
 })();
