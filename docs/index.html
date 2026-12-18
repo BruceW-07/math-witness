@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  // V1 receipts and bookmarked sections still resolve against the original atlas.
+  const legacyQuery = new URLSearchParams(location.search);
+  if (!location.hash && legacyQuery.get('v') !== '1' &&
+      !['open','entry','version','config','zoom','at','profile'].some(key => legacyQuery.has(key))) {
+    location.replace('./v2/' + location.search);
+  }
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23182748'/%3E%3Cpath d='M20 4L24 16L36 20L24 24L20 36L16 24L4 20L16 16Z' fill='%23f6ce62'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script defer fetchpriority="high" src="./atlas-runtime-1e52f798c172.js?v=1e52f798c172"></script><title>Math Witness · Math Construction Benchmark</title>
@@ -837,7 +845,7 @@ details.spec pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 var(
 <style>.initial-catalog details{padding:.6rem 0}.initial-catalog ul{columns:2}.initial-catalog a{color:inherit}@media(max-width:980px){.initial-catalog ul{columns:1}}</style><link rel="stylesheet" href="./profiles.css"><script defer src="./profiles.js"></script></head>
 <body data-score-index="atlas-data/index.json" data-config-pilot="config-pilot.json" data-official="atlas-live.json" data-snapshot="pilot.sample.json">
 <header class="nav">
-  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✦</span>Math Witness</a>
+  <a class="brand" href="./v2/" aria-label="Return to Math Witness V2"><span class="brand-mark" aria-hidden="true">✦</span>V1 archive · V2 ↗</a>
   <nav class="nav-links">
     <a href="#about">Methodology</a>
     <a href="#board">Model leaderboard</a>
