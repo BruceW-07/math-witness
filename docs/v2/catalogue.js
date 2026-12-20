@@ -2,10 +2,11 @@
 
 // Families stay together even when two instances have different subject tags.
 const atlasRegions = [
-  ['DG NX R42', 'Discrete geometry', 'Place points in space or on a grid subject to distance, incidence and general-position constraints.'],
+  ['DG R42', 'Discrete geometry', 'Place points in space or on a grid subject to distance, incidence and general-position constraints.'],
   ['EG', 'Extremal graphs', 'Construct graphs that optimize an objective while avoiding a forbidden subgraph or coloring pattern.'],
   ['CT', 'Codes and designs', 'Choose codewords to balance code size, separation and covering radius.'],
-  ['AC NT', 'Additive combinatorics', 'Construct sets with prescribed sums, differences or arithmetic progressions.'],
+  ['NT', 'Number theory', 'Choose integers while leaving at least one residue class free for every prime.'],
+  ['AC NX', 'Additive combinatorics', 'Construct sets with prescribed sums, differences or arithmetic progressions.'],
   ['AN FA', 'Analysis', 'Control peaks, correlations and inequalities using measures, polynomials and discrete functions.'],
   ['NA', 'Numerical analysis', 'Choose nodes and weights for integration or interpolation, or find a shorter formula for matrix multiplication.'],
   ['GO', 'Boards and graphs', 'Arrange pieces and trace paths on a board subject to attack and adjacency rules.'],
@@ -14,21 +15,23 @@ const atlasRegions = [
   ['BC CN CS ML', 'Algorithms and complexity', 'Construct Boolean functions, networks, short programs or classifiers under size and accuracy constraints.'],
   ['DS CD', 'Combinatorial designs', 'Arrange blocks, groups or matrices to control intersections and balance coverage.'],
   ['SP', 'Spheres and lines', 'Place points in high-dimensional space to maximize separation or control coverage.'],
-  ['PK', 'Packing and covering', 'Fit disks, squares, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
-  ['PR SC', 'Probability and games', 'Choose distributions and coordinate strategies when players have limited information.'],
-  ['DC', 'Discrepancy', 'Color elements or place points to minimize imbalance across specified subsets.'],
+  ['PK CG', 'Packing and covering', 'Fit disks, squares, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
+  ['SC', 'Social choice', 'Design preference systems and two-sided markets.'],
+  ['PR', 'Probability and games', 'Choose distributions and coordinate strategies when players have limited information.'],
+  ['DC EC02', 'Discrepancy', 'Color elements or place points to minimize imbalance across specified subsets.'],
   ['DT', 'Orders and permutations', 'Write a short word that contains every permutation in the prescribed way.'],
   ['FG', 'Finite geometry', 'Arrange points over finite fields under restrictions on collinearity and completeness.'],
   ['PH03 PH04 PH05', 'Quantum information', 'Design measurements, quantum codes and configurations of directions with constrained overlaps.'],
-  ['OR EC', 'Operations research', 'Plan routes, assignments and schedules under capacity, cost and timing constraints.'],
+  ['OR EC ET', 'Operations research', 'Plan routes, assignments and schedules under capacity, cost and timing constraints.'],
   ['CH PH', 'Chemical and physical systems', 'Place atoms or assign spins to minimize energy or maximize contacts.'],
-  ['EE', 'Electrical engineering', 'Design logic circuits, signal constellations and communication networks with limited resources.'],
+  ['EE EL', 'Electrical engineering', 'Design logic circuits, signal constellations and communication networks with limited resources.'],
   ['EN ME', 'Energy and mechanics', 'Distribute loads and place turbines or supports to improve efficiency and stability.']
 ];
 
 const familyTitles = {
+ PR10:'Uniform orders', CT23:'Constant-weight codes', EE08:'Shared lookup tables', EE06:'Signal constellations',
   DG01:'Heilbronn triangles in a square', DG12:'No three in line', DG16:'Cospherical and coplanar fives',
-  DG17:'Convex heptagons', DG18:'Moser cube', DG19:'Opaque square barrier',
+  DG17:'Convex heptagons', DG18:'Moser cube', DG19:'Opaque square barrier', DG21:'Heilbronn triangles in a triangle', DG20:'Unit distances in the plane', DS14:'Strength-three covering arrays', GX21:'Regular graphs of prescribed girth',
   EG22:'Ramsey graphs', EG23:'Multicolor triangle avoidance', EG24:'Sunflower-free triples', EG25:'Transitive subtournaments',
   CT14:'Trifferent codes', CT15:'Distance-six binary codes', CT16:'Independent words on cycle powers',
   CT17:'Non-overlapping binary codes', CT18:'Constant-dimension codes', CT19:'Football pools',
@@ -37,7 +40,7 @@ const familyTitles = {
   AN03:'Minimum overlap', AN04:'Maximin overlap', AN05:'Complex power sums', AN06:'Fourier entropy',
   AN07:'Centered maximal inequality', FA05:'Vector and sign optimization', AX11:'Littlewood polynomials',
   BC01:'Boolean sensitivity', CD06:'Latin square intercalates', CD07:'Cancellative pairs',
-  CS02:'Reset words', DC05:'Homogeneous discrepancy', DS03:'Binary covering arrays', DS13:'Triple coverings',
+  CS02:'Reset words', DC05:'Homogeneous discrepancy', DS03:'Strength-four covering arrays', GX20:'Induced paths in hypercubes', DS13:'Covering designs',
   EC01:'Forest harvest planning', EE01:'Median filter network', EE05:'Unsplittable traffic', EE06:'Signal constellations', EE07:'PCB line balancing',
   FG05:'Affine cap sets', FG08:'Complete projective arcs', GO07:'Induced board routes',
   GX08:'Broadcast networks', GX10:'Path inducibility', GX13:'Hypercube spanners', GX15:'Induced cube cycles',
@@ -70,15 +73,15 @@ function mountCatalogue(){
   for(const a of areas.values())if(used.has(a.id))field.add(new Option(a.name,a.id));
   const browse=$('browse-areas');
   browse.onclick=()=>browse.setAttribute('aria-expanded',browse.getAttribute('aria-expanded')!=='true');
-  const expanded=new Set(), phase=['Challenge','Frontier','Review'];
+  const expanded=new Set(), phase=['Challenge','Control','Archive'];
   const title=t=>familyTitles[t.f]||t.title;
   function summary(rows){
     const count=families(rows);
     return count+(count===1?' family · ':' families · ')+rows.length+(rows.length===1?' instance':' instances');
   }
-  $('totals').textContent=summary(tasks)+' · '+used.size+' areas';
-  let group='All',cards=true;
-  for(const g of ['All',...phase]){
+  $('totals').textContent=summary(current)+' in the active selection';
+  let group=location.hash==='#new'?'New':'Challenge',cards=true;
+  for(const g of ['Challenge','New','Core','Control','Archive','All']){
     const b=node('button',g,$('tabs'));b.dataset.group=g;
     node('span','',b);
     b.onclick=()=>{group=g;render()};
@@ -137,26 +140,27 @@ function mountCatalogue(){
         select.onchange=()=>{t=lookup(select.value);update()};
       }else instance.textContent=t.id;
       function update(){
-        meta.textContent=t.group+' · '+t.dir;
+        meta.textContent=(coreIds.has(t.id)?'Core':t.group)+' · '+t.dir;
         while(row.cells.length>2)row.deleteCell(-1);
         for(const v of [t.grade,short(t.l),t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
         if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[8]);
       }
+      row.refreshResult=()=>{if(row.isConnected)update()};
       update();
     }
   }
   function render(){
     const term=$('search').value.trim().toLowerCase();
-    const filtered=tasks.filter(t=>{
+    const inGroup=(t,g)=>g==='All'||(g==='New'&&!!t.newLocal)||(g==='Core'?coreIds.has(t.id):g===t.group);const filtered=tasks.filter(t=>{
       const area=areas.get(owners.get(t.f));
       return (!field.value||area.id===field.value)&&[t.id,t.title,title(t),t.field,area.name,t.group].join(' ').toLowerCase().includes(term);
     });
     for(const b of $('tabs').children){
       const g=b.dataset.group;
       b.setAttribute('aria-pressed',g===group);
-      b.lastChild.textContent=g==='All'?filtered.length:filtered.filter(t=>t.group===g).length;
+      b.lastChild.textContent=g==='All'?filtered.length:filtered.filter(t=>inGroup(t,g)).length;
     }
-    const rows=filtered.filter(t=>group==='All'||t.group===group);
+    const rows=filtered.filter(t=>inGroup(t,group)).sort((a,b)=>Number(coreIds.has(b.id))-Number(coreIds.has(a.id)));
     $('note').textContent=notes[group];
     viewer.clear(gallery);table.replaceChildren();index.replaceChildren();
     gallery.hidden=!cards;table.hidden=cards;

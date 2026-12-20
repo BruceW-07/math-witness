@@ -1,15 +1,17 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const tasks = atlas.tasks;
+const tasks = atlas.tasks.map(t=>({...t,original:t.original,group:selection[t.id]}));
+const current = tasks.filter(t=>t.group!=='Archive');
 const families = group => new Set(group.map(t => t.f)).size;
 const challenge = tasks.filter(t => t.group === 'Challenge');
 const lookup = id => tasks.find(t => t.id === id);
-const notes = {
-  Challenge:'A or B evidence, a bound gap over 5%, and no pending review. These instances determine the overall score.',
-  Frontier:'Near-optimal instances for comparison, outside the main ranking.',
+const notes = { New:'Newly reviewed challenges only. Included in the main score, each once.', Core:'A fixed subset of the main board. These results are counted once. The core mean is shown separately.',
+  Challenge:'The main board includes the core set. Sizes are averaged within each family, and all families receive equal weight.',
+  Control:'Comparison cases for transfer, precision and near-optimal constructions. These scores are excluded from the pilot average.',
+  Archive:'Historical instances, including pending reviews. Use Table to see every size. No archived score affects the pilot.',
   Research:'Feasible constructions with grade C evidence. The academic reference remains open.',
-  Review:'Evidence, numeric bounds or program replay need another check. Results here are provisional.',
-  All:'The filters count instances. The index below counts problem families.'
+  Review:'Evidence, difficulty, numeric bounds or program replay need another check. Results here are provisional.',
+  All:'All historical results are preserved. Only Challenge contributes to this pilot.'
 };
 let selected, active, timer;
 const node=(tag,text,parent)=>{
@@ -44,9 +46,9 @@ function openTask(t,key=null){
   active=t;
   $('tourline').hidden=!touring;
   if($('people').open)$('people').close();
-  $('meta').textContent=[t.id,t.field,t.n].join(' · ');
+  $('meta').textContent=[t.id,coreIds.has(t.id)?'Core challenge':t.group,t.field,t.n].join(' · ');
   $('name').textContent=t.title;
-  $('brief').textContent=shortGoals[t.f];
+  $('brief').textContent=({ 'DS03-8':'Use as few test rows as possible. Each of the 70 groups of four columns must show all 81 patterns.', 'DS03-12':'Cover all 81 patterns in each of the 495 groups of four columns with as few test rows as possible.' })[t.id]||t.goal||shortGoals[t.f];
   renderDefinition($('statement'),t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim());
   $('definition').open=false;
   if(!$('detail').open)$('cardMinutes').value=$('time').value;
@@ -72,7 +74,10 @@ $('inspect').onclick=()=>openTask(selected);
 
 document.querySelector('.close').onclick=()=>$('detail').close();
 $('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
-$('detail').onclose=()=>{touring=false;viewer.hide();clearTimeout(timer);$('message').textContent='';if(location.hash.startsWith('#task='))history.replaceState(null,'',location.pathname+location.search)};
+$('detail').onclose=()=>{
+ if($('detail').open)return;
+ const previousId=active?.id;
+ touring=false;viewer.hide();clearTimeout(timer);$('message').textContent='';if(new URLSearchParams(location.hash.slice(1)).get('task')===previousId)history.replaceState(null,'',location.pathname+location.search)};
 function route(){
   const q=new URLSearchParams(location.hash.slice(1));
   if(q.has('profiles'))return profile(q.get('profiles'));
@@ -101,31 +106,31 @@ $('dCopy').onclick=()=>copyTask(active,Number($('cardMinutes').value));
 mountCatalogue();
 const count=rel=>challenge.filter(t=>t.result===rel).length;
 $('results').textContent=challenge.length+' instances in '+families(challenge)+' families. '+count('Above')+' above reference, '+count('Tie')+' tied, '+count('Below')+' below.';
-$('mean').textContent=atlas.mean.toFixed(2);
+$('mean').textContent=pilotScore.toFixed(2);
 
 const {action,lineTable}=viewer;
 const resultsFor=(t,k)=>t.frames.find(f=>f.key===k);
 const jump=(t,k,label)=>action(label,()=>openTask(t,k));
-for(const [n,text]of [[families(tasks),'Problem families'],[tasks.length,'Instances'],[challenge.length,'Scored challenges'],[new Set(tasks.map(t=>t.field)).size,'Fields']]){
+for(const [n,text]of [[families(current),'Active families'],[challenge.length,'Scored challenges'],[current.length-challenge.length,'Controls'],[tasks.length-current.length,'Archived']]){
  const div=node('div','',$('stats'));node('dt',n,div);node('dd',text,div);
 }
 function models(view){
  for(const b of $('board-tabs').children)b.setAttribute('aria-pressed',b.dataset.view===view);
  const rows=$('modelRows');rows.scrollTop=0;
  if(view==='overall'){
-  $('boardNote').textContent='The program track averages sizes within each family, then weights families equally. Historical JSON results are shown separately.';
+  $('boardNote').textContent='Core subset · 23 instances · 52.74 points. These instances count once. Verified program results.';
   lineTable(rows,['Model','Track','Budget','Coverage','Above','Tied','Below','Score'],[
-   ['#1   Sol 6.2 high','Program · beta','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),atlas.mean.toFixed(2)],
+   ['#1   Sol 6.2 high','Program · beta','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),pilotScore.toFixed(2)],
    [action('Astra 6.3 high ↗',()=>models('paired')),'V1 · JSON','30 min',challenge.filter(t=>resultsFor(t,'astra')).length+' / '+challenge.length,'—','—','—','—']
   ]);
  }else if(view==='family'){
   $('boardNote').textContent='Select a family to inspect each size and jump to a result.';
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
   for(const f of [...new Set(tasks.map(t=>t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>t.f===f).title,f));
-  const div=node('div','',rows);if(tasks.some(t=>t.f==='EG26'))select.value='EG26';
+  const div=node('div','',rows);select.value='DS03';
   select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points','Astra · V1'],tasks.filter(t=>t.f===select.value).map(t=>{
    const a=resultsFor(t,'astra');
-   return [jump(t,null,t.id),t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
+   return [jump(t,null,t.id),coreIds.has(t.id)?'Core':t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
   }));
   select.onchange();
  }else{
@@ -152,7 +157,7 @@ function community(){
  else userTable($('users'),atlas.archive,true);
 }
 community();
-if(location.protocol!=='file:')fetch('../atlas-data/profiles/index.json',{cache:'no-cache'}).then(res=>res.json()).then(data=>{
+if(false)fetch('../atlas-data/profiles/index.json',{cache:'no-cache'}).then(res=>res.json()).then(data=>{
  if(Array.isArray(data.users)){atlas.archive=data.users;community()}
 }).catch(()=>{});
 function profile(id){

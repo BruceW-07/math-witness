@@ -349,12 +349,546 @@ function squarePacking(o){
    const band=min(4,max(0,floor(5*(.5+.34*u+.37*v+.08*sin(4*u-3*v)))));
    return [corners,['#ffe5b2','#f6bb9f','#db9ba7','#9a98cb','#80adf5'][band]];
  });
- return scene('106 unit squares · independent rotations',g=>{
+ return scene('Unit squares · marks show matching orientations',g=>{
   g.border(-1,-1,2,2,ice);
   for(const [points,col] of faces)g.squareFace(points,col);
+  const focus=poses[Math.floor(g.phase*poses.length)].angle;
+  faces.forEach(([p],i)=>{
+    const d=poses[i].angle-focus;
+    if(abs(sin(2*d))<.005){
+      const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      g.line(mid(p[0],p[1]),mid(p[2],p[3]),'#24395c',.81,1.65);
+    }
+  });
+  g.path(faces[floor(g.phase*faces.length)][0],ice,1,2.5);
  });
 }
+function localProjection(t,o){
+ const f=t.f,n=+t.id.split('-')[1],ins=t.instance||{};
+ const dots=(title,p,links=[])=>scene(title,g=>{
+  links.forEach(([i,j],h)=>g.line(p[i],p[j],h===floor(g.phase*links.length)?gold:blue,.65,1.3));
+  dotPlot(g,p,[],p.length<150?2.5:1.6);
+ });
+ const board=(title,p)=>
+   dots(title,fit(p.map(([a,b])=>[Number(a),-Number(b)])));
+ switch(f){
+ case 'DG25':return cloud('Grid vertices · oblique lines excluded',o.points);
+ case 'DG28':{
+  const h=new Set(),v=new Set(),p=o.origins.map(([x,y],i)=>{
+    const a=x+i+1,b=y+i+1;
+    for(let j=0;j<=i;j++){
+     h.add([x+j,y].join());h.add([x+j,b].join());
+     v.add([x,y+j].join());v.add([a,y+j].join());
+    }
+    return [[x,y],[a,y],[a,b],[x,b],[x,y]];
+  });
+  const points=p.flat(),ox=min(...points.map(z=>z[0])),oy=min(...points.map(z=>z[1]));
+  const w=max(...points.map(z=>z[0]))-ox,b=max(...points.map(z=>z[1]))-oy,l=2/max(w,b);
+  const pos=([x,y])=>[(x-ox-w/2)*l,(y-oy-b/2)*l];
+  const cells=Array.from(h,z=>z.split(',').map(Number)).filter(([x,y])=>h.has([x,y+1].join())&&v.has([x,y].join())&&v.has([x+1,y].join()));
+  return scene('Square outlines · enclosed unit cells',g=>{
+   for(const cell of cells)g.box(...pos(cell),l,l,aqua,.38);
+   p.forEach((r,i)=>g.path(r.map(pos),i===floor(g.phase*n)?gold:ice,.87,i===floor(g.phase*n)?2:.75));
+  });
+ }
+ case 'DG27':{
+  const occupied=new Set(o.points.map(p=>p.join()));
+  const pos=([x,y])=>[2*x/(n-1)-1,1-2*y/(n-1)],p=o.points.map(pos),almost=[];
+  for(let d=4;d<n;d++)for(let x=0;x+d<n;x++)for(let y=0;y+d<n;y++){
+   const corners=[[x,y],[x+d,y],[x+d,y+d],[x,y+d]];
+   const used=corners.filter(c=>occupied.has(c.join()));
+   if(used.length===3)almost.push([used.map(pos),pos(corners.find(c=>!occupied.has(c.join())))]);
+  }
+  return scene('Three occupied corners · open ring marks the missing fourth',g=>{
+   dotPlot(g,p,[],1.35);
+   if(!almost.length)return;
+   const [active,[x,y]]=almost[(floor(1.2*g.t)*53)%almost.length];
+   dotPlot(g,active,[gold,gold,gold],2.5);
+   g.ring(x,y,.037,aqua,1,1.5);
+  });
+ }
+ case 'DG26':return board('Torus · fundamental cell',o.points);
+ case 'GX15':return matrix('Cycle vertices in order · eleven bits',o.cycle.map(z=>bits(z,11)));
+ case 'EL01':{
+   const u=new Set(o.literals);
+   return matrix('Variable states · two signs or unset',seq(40,i=>seq(50,j=>u.has(100*i+2*j)?2:u.has(100*i+2*j+1)?1:0)),true);
+ }
+ case 'SP19':{
+  const c=o.centers.map(row=>row.map(x=>2*x/o.den-1));
+  const rr=min(...c.flatMap(([x,y,z],i)=>c.slice(i+1).map(([u,v,w])=>hypot(x-u,y-v,z-w)/2)));
+  return scene('Equal balls · orthographic projection',g=>{
+   const co=cos(.24*g.t),si=sin(.24*g.t),proj=([x,y,z])=>[(co*x+si*z)*.57, (.89*y+.456*(co*z-si*x))*.57,(.89*(co*z-si*x)-.456*y)];
+   const vertices=seq(8,i=>proj([0,1,2].map(j=>i>>j&1?1:-1)));
+   vertices.forEach((p,i)=>{for(const h of [1,2,4])if(i&h)g.line(p,vertices[i^h],ice,.48,.9)});
+   c.map(row=>proj(row.map(x=>x/(1+rr)))).sort((a,b)=>a[2]-b[2]).forEach(([x,y,z],i)=>g.ring(x,y,.57*rr/(1+rr),i===floor(g.phase*n)?gold:aqua,.56+.23*z));
+  });
+ }
+ case 'GO08':{
+  const seed=['...####...','...#..#...','...#..#...','####..####','#........#','#........#','####..####','...#..#...','...#..#...','...####...'].flatMap((s,y)=>Array.from(s,(c,x)=>c==='#'?[[x,y]]:[]).flat());
+  const pts=fit(seed.concat(o.moves.flatMap(([x,y,i])=>{const [u,v]=[[1,0],[0,1],[1,1],[1,-1]][i];return [[x,y],[x+4*u,y+4*v]]})));
+  return scene('Morpion · segment order',g=>{
+   pts.slice(0,seed.length).forEach(([x,y])=>g.dot(x,y,ice,1.7));
+   for(let j=0;j<o.moves.length;j++){
+    const i=seed.length+2*j,l=floor(g.phase*o.moves.length);
+    g.line(pts[i],pts[i+1],j===l?gold:tint(o.moves[j][2]),j<=l?.94:.25,j===l?2.1:1.2);
+   }
+  });
+ }
+ case 'GO05':{
+  const a=fit(o.ones.concat(o.moves).map(([x,y])=>[x,-y]));
+  return scene('Stones · initial seeds and placement order',g=>{
+   const n=o.ones.length,h=n+floor(g.phase*o.moves.length);
+   a.forEach(([x,y],i)=>g.dot(x,y,i<n?gold:i<=h?aqua:blue,i===h?3.7:2.25,i/a.length,i>h?.39:1));
+  });
+ }
+ case 'CT22':return scene('Rulers · time from first pulse',g=>{
+  const peak=max(...o.marks.map(row=>row.at(-1)));
+  o.marks.forEach((row,i)=>{
+   const y=1.6*((i+.5)/n-.5);
+   g.line([-1,y],[2*row.at(-1)/peak-1,y],blue,.36,.7);
+   row.forEach(u=>g.dot(2*u/peak-1,y,i===floor(g.phase*n)?gold:aqua,1.8,u/peak));
+  });
+ });
+ case 'CG01':{
+  const c=o.points.map(([x,y])=>[x/o.den,y/o.den]);
+  let radius=0;
+  const inspect=(x,y)=>{if(x>=0&&x<=1&&y>=0&&y<=1)radius=max(radius,min(...c.map(([a,b])=>hypot(x-a,y-b))))};
+  for(const i of [0,1])for(const j of [0,1])inspect(i,j);
+  for(const [x,y]of c)for(const [u,v]of c){
+    const a=u-x,b=v-y,d=(u*u+v*v-x*x-y*y)/2;
+    for(const i of [0,1]){if(a)inspect((d-b*i)/a,i);if(b)inspect(i,(d-a*i)/b)}
+    for(const [r,s]of c){
+     const e=r-x,h=s-y,k=(r*r+s*s-x*x-y*y)/2,det=a*h-b*e;
+     if(det)inspect((h*d-b*k)/det,(a*k-e*d)/det);
+    }
+  }
+  const q=2/(1+2*radius);
+  return scene('Covering disks · square boundary',g=>{
+   g.border(-q/2,-q/2,q,q,ice);
+   c.forEach(([x,y],i)=>g.ring((x-.5)*q,(y-.5)*q,radius*q,i===floor(g.phase*n)?gold:aqua,.86));
+  });
+ }
+ case 'FA05':return matrix('Bilinear form · signed coefficients',o.matrix);
+ case 'DG19':{
+   const point=(a,b)=>(a+b*sqrt(3))/o.den;
+   const corners=[[0,0],[0,-1],[1,-1],[1,0],[0,0]];
+   const p=fit(corners.concat(o.segments.flatMap(([a,b,c,d,e,h,i,j])=>[[point(a,b),-point(c,d)],[point(e,h),-point(i,j)]])));
+   return scene('Line barrier · unit square',g=>{
+    g.path(p.slice(0,5),ice,.58,1);
+    for(let i=0;i<o.segments.length;i++){
+      const a=p[5+2*i],b=p[6+2*i],c=i===floor(g.phase*o.segments.length)?gold:aqua;
+      g.line(a,b,c,.93,2);g.dot(...a,c,1.6,0);g.dot(...b,c,1.6,0);
+    }
+   });
+ }
+ case 'GO04':case 'GO06':return grid(f,n,o,ins);
+ case 'AC19':return word('Colour classes in integer order',o.colors,true);
+ case 'CT23':case 'CT24':return matrix('Rows of codewords',o.words,true);
+ case 'AN11':return matrix('Signed weights',o.rows);
+ case 'ME03':return matrix('Weighings by coin group',o.rows);
+ case 'EE06':return cloud('Signal vectors · first three coordinates',o.points.map(row=>row.slice(0,3)));
+ case 'EE04':return ruler('Sensor locations',o.marks);
+ case 'EE08':return matrix('Lookup table fan-in · rows by gate',o.luts.map(([ids])=>seq(n+1+o.luts.length,j=>+ids.some(x=>abs(x)===j))));
+ case 'OR16':{
+  const m=Array.from({length:6},()=>Array(6).fill(0));
+  for(const i of o.slots){
+   const a=ins.labels[i].match(/D(\d+),P(\d+)/);
+   if(a){const j=+a[2];m[a[1]][j]=(m[a[1]][j]||0)+1}
+  }
+  return matrix('Scheduled lectures by day and period',m);
+ }
+ case 'CD06':return matrix('Latin square · symbol by cell',o.square,true);
+ case 'NA08':return cloud('Spherical interpolation · 100 nodes',o.nodes.map(([u,v,d,s])=>[2*u*d,2*v*d,s*(d*d-u*u-v*v)]),[],[],true);
+ case 'NA05':return matrix('Stage weights · earlier Euler steps',o.mix);
+ case 'NA09':return cloud('Pyramid nodes · projected positions',o.nodes.map(row=>row.slice(0,3).map(Number)));
+ case 'AN10':return board('Mass positions · one period',o.atoms);
+ case 'AN05':return board('Points in the complex plane',o.points);
+ case 'SP17':return cloud('Antipodal pairs · rotating projection',o.pairs.flatMap(v=>[v,v.map(x=>-x)]),[],[],true);
+ case 'SP18':return matrix('Orthogonal projector diagonals · one row per plane',o.bases.map(([x,y])=>{
+    const a=norm(x),dot=a.reduce((v,p,i)=>v+p*y[i],0),b=norm(y.map((v,i)=>v-dot*a[i]));
+    return a.map((p,i)=>p*p+b[i]*b[i]);
+ }));
+ case 'SP15':return cloud('Unit vectors · first three coordinates',o.directions.map(x=>norm(x).slice(0,3)));
+ case 'PK22':case 'PK06':{
+   const c=f==='PK06'?o.centers.map(([u,v])=>[u/o.radius,v/o.radius]):o.centers.map(([u,v])=>[(u+v/2)/o.den,sqrt(3)*v/(2*o.den)]);
+   const rad=f==='PK06'?0:min(...c.flatMap(([x,y],i)=>c.slice(i+1).map(([u,v])=>hypot(x-u,y-v)/2)));
+   return scene('Circular packing · relative radii',g=>{
+    g.ring(0,0,1,ice,.8);
+    c.forEach(([x,y],i)=>{
+     const color=i===floor(g.phase*c.length)?gold:blue;
+     g.ring(x/(1+rad),y/(1+rad),rad?rad/(1+rad):(i+1)*1e14/o.radius,color,.94);
+     g.dot(x/(1+rad),y/(1+rad),color,1.6,i/c.length);
+    });
+   });
+ }
+ case 'PK28':return scene('Unit circles · equilateral boundary',g=>{
+  const h=sqrt(3)/2;g.path([[-1,h],[0,-h],[1,h],[-1,h]],ice,.8,1.1);
+  o.points.forEach(([x,y],i)=>g.ring(2*x/o.side-1,h-2*y/o.side,2e42/o.side,i===floor(g.phase*o.points.length)?gold:blue,.96));
+ });
+ case 'PH06':return cloud('Catenoid · projected charges',o.points.map(([a,b,h])=>{
+   const z=max(-.4*Math.acosh(2.5),min(.4*Math.acosh(2.5),h/1e10)),r=.4*Math.cosh(z/.4)/hypot(a,b);
+   return [r*a,z,r*b];
+ }));
+ case 'SC03':return word('Forbidden ranks by triple',o.rules,true);
+ case 'SC04':return matrix('Preference lists · left and right sides',o.left.concat(o.right),true);
+ case 'AC05':case 'NX01':return ruler('Integer positions',o.elements);
+ case 'EC02':return dots('Anchored discrepancy · point set',o.points.map(([x,y])=>[2*x/o.divisor-1,1-2*y/o.divisor]));
+ case 'DG22':{
+  const p=fit(o.points.map(([x,y])=>[x,-y])),idx=new Map(o.points.map((u,i)=>[u.join(),i])),triples=[];
+  for(const [i,[x,y]] of o.points.entries())for(const [j,[a,b]] of o.points.entries()){
+   if(i===j)continue;
+   const k=idx.get([x+y-b,y+a-x].join());
+   if(k!==undefined)triples.push([i,j,k]);
+  }
+  return scene('Isosceles right triangles · one at a time',g=>{
+   if(triples.length){
+    const [i,j,k]=triples[(floor(g.t*1.4)*131)%triples.length];
+    g.path([p[i],p[j],p[k],p[i]],gold,1,1.7);
+    const mark=h=>p[i].map((x,c)=>x+.16*(p[h][c]-x)),a=mark(j),b=mark(k);
+    g.path([a,a.map((x,c)=>x+b[c]-p[i][c]),b],aqua,1,1.1);
+    dotPlot(g,p,seq(p.length,h=>h===i?gold:(h===j||h===k)?aqua:ice),2.15);
+   }else dotPlot(g,p);
+  });
+ }
+ case 'DG11':{
+  const p=fit(o.points.map(([x,y])=>[x,-y]));
+  return scene('Distinct radii around a selected point',g=>{
+   if(!p.length)return;
+   const i=floor(.7*g.t)%p.length,[x,y]=p[i];
+   const radii=p.filter((_,j)=>j!==i).map(([u,v])=>hypot(u-x,v-y)).sort((a,b)=>a-b);
+   for(const r of radii.slice(0,3))g.ring(x,y,r,aqua,.65,.9);
+   dotPlot(g,p,seq(p.length,j=>i===j?gold:ice),2.3);
+  });
+ }
+ case 'DG23':return matrix('Binary cube coordinates',o.points.map(x=>bits(x,n)));
+ case 'DS16':return matrix('Block membership',o.blocks.map(row=>seq(n,i=>+row.includes(i))));
+ case 'DT14':return word('Permutation supersequence',o.word,true);
+ case 'DS09':return matrix('Group of each player by round',o.rounds.map(round=>seq(n,i=>round.findIndex(row=>row.includes(i)))),true);
+ case 'ET01':return dots('Metro layout · station links',fit(o.stations.map(([x,y])=>[x,-y])),ins.edges);
+ case 'ET02':return bars('Toll per arc',o.tolls);
+ case 'ET03':return word('Regions by vertex index',o.groups,true);
+ case 'GX08':return graph('Broadcast tree · source zero',n,o.schedules[0].flat(),[],true);
+ case 'DG24':return matrix('Grid colors',o.grid,true);
+ case 'PR10':return matrix('Relative orders · one order per row',o.orders,true);
+ case 'ET04':return matrix('Waiting time by ship and section',o.waits);
+ case 'ET08':return matrix('Selected slots by group',o.slots.map(row=>seq(25,j=>+row.includes(j))));
+ case 'ET06':return matrix('Freight volume · depots by destination',o.flow);
+ case 'ET05':return word('Production line by job',o.assignment.map(v=>v[0]),true);
+ case 'PK29':{
+   const squares=o.squares.map(([x,y,d,u,v,h])=>[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>[x/d+(a*u-b*v)/(2*h),y/d+(a*v+b*u)/(2*h)]));
+   const radius=max(...squares.flat().map(([x,y])=>hypot(x,y)));
+   return scene('Unit squares · enclosing circle',g=>{
+    g.ring(0,0,1,ice,.9);
+    squares.forEach((z,i)=>g.path(z.map(([x,y])=>[x/radius,y/radius]),i===floor(g.phase*squares.length)?gold:blue,.95,1.45));
+   });
+ }
+ default:throw Error('Missing local view '+t.id);
+ }
+}
+
+// Constraint views. Never synthesize search history from unrelated results.
+function constraintView(task,o){
+ const f=task.f, at=(a,g)=>a[floor(g.phase*a.length)],step=(g,m)=>floor(g.t*1.4)%m;
+ const polar=(i,n,r=1,x=0,y=0)=>[x+r*sin(tau*i/n),y-r*cos(tau*i/n)];
+ const row=(i,n,w=2.62)=>w*((i+.5)/n-.5);
+ const pair=(a,g)=>{const i=step(g,a.length);return [a[i],a[(i+ceil(a.length*.37))%a.length]]};
+ const hot=(g,p,c=gold,r=3.3)=>g.dot(...p,c,r,g.phase);
+ const band=(g,a,y,n,i,c)=>{const dx=2.7/n;for(let j=0;j<n;j++)g.box(row(j,n,2.7)-.39*dx,y-.09,.78*dx,.18,i===j?gold:c||[blue,peach,aqua][+a[j]],i===j?1:.82)};
+ const words=o.words||o.codewords;
+ switch(f){
+ case 'DG03':case 'DG16':{
+  const points=fit(o.points),scale=max(1,...points.map(p=>hypot(...p))),m=points.length;
+  if(m<4)break;
+  const tetra=f==='DG03';
+  return scene(tetra?'Spatial lattice · four points span a tetrahedron':'Sphere test · five points lifted by squared radius',g=>{
+   const angle=.45*g.t+.56,c=cos(angle),s=sin(angle);
+   const p=points.map(([x,y,z])=>[(x*c+s*z)/scale,(.81*y+.58*(z*c-s*x))/scale]);
+   const k=step(g,m),v=seq(min(tetra?4:5,m),i=>(k+floor(i*m/min(m,tetra?4:5)))%m);
+   if(tetra){
+    v.forEach((u,i)=>v.slice(i+1).forEach(b=>g.line(p[u],p[b],i?blue:gold,.94,2.1)));
+    p.forEach((q,i)=>g.dot(...q,v.includes(i)?gold:ice,v.includes(i)?3:1.6,i/m));
+   }else{
+    const radii=o.points.map(p=>p.reduce((a,b)=>a+b*b,0)),peak=max(1,...radii);
+    p.forEach(([x,y],i)=>{
+     const u=[x,y*.57+.36],q=[x,u[1]-radii[i]/peak*.84];
+     g.dot(...u,blue,1.8,i/m,.84);
+     if(v.includes(i)){g.line(u,q,aqua,.94,2);g.dot(...q,gold,3.2,i/m)}
+    });
+   }
+  });
+ }
+ case 'DG15':{
+  const m=+task.id.split('-')[1],pages=[[],[],[]];let j=0;
+  for(let u=0;u<m;u++)for(let v=u+1;v<m;v++)pages[o.pages[j++]].push([u,v]);
+  return scene('Three book pages · gold edges share a spine vertex',g=>{
+   const k=step(g,m);
+   pages.forEach((edges,i)=>{
+    const y=.63*(i-1)+.23;
+    g.line([-1.4,y],[1.4,y],ice,.54);
+    for(const [a,b] of edges){
+     const lit=a===k||b===k;
+     g.arc([row(a,m),y],[row(b,m),y],y-1.02*(b-a)/m,lit?gold:[blue,aqua,violet][i],lit?.98:.26);
+    }
+    hot(g,[row(k,m),y],gold,2.2);
+   });
+  },1.46);
+ }
+ case 'GX08':{
+  const calls=o.schedules[0],nodes=new Map([[0,[0,0]]]);
+  calls.forEach((r,i)=>r.forEach(([a,b],j)=>nodes.set(b,polar(j+.19*i,r.length,(i+1)/calls.length))));
+  return scene('Broadcast from vertex zero · one ring per round',g=>{
+   const k=floor(g.phase*calls.length);
+   calls.forEach((r,i)=>r.forEach(([u,v],j)=>{
+    const p=nodes.get(u),q=nodes.get(v);
+    g.line(p,q,i===k?gold:blue,i>k?.13:.79,i===k?2:1.1);
+    g.dot(...q,i===k?gold:i<k?aqua:blue,2,j/r.length,i>k?.4:1);
+   }));hot(g,[0,0],ice);
+  });
+ }
+ case 'DS09':{
+  const rounds=o.rounds||o.construction;
+  return scene('Social golfers · follow one player through successive groupings',g=>{
+   const groups=rounds[step(g,rounds.length)],b=min(...rounds[0].flat());
+   groups.forEach((group,i)=>{
+    const x=row(i%5,5,2.83),y=floor(i/5)*.86-.42;
+    g.ring(x,y,.25,group.includes(b)?gold:blue,.6);
+    group.forEach((j,k)=>g.dot(...polar(k,group.length,.21,x,y),j===b?gold:tint(j),j===b?4.8:2.9,i/groups.length));
+   });
+  },1.49);
+ }
+ case 'GX15':{
+  const a=o.cycle;
+  if(!a.length)break;
+  const dims=task.id.endsWith("-311")?11:+task.id.split("-")[1];
+  const flips=a.map((x,i)=>Math.log2(x^a[(i+1)%a.length]));
+  return scene('Successive bit flips · height identifies the changed bit',g=>{
+   const k=floor(8*g.t)%a.length,v=seq(21,i=>[row(i,21),.89-flips[(i+k)%a.length]*1.78/(dims-1)]);
+   for(let j=0;j<dims;j++)g.line([-1.35,.89-.178*j],[1.35,.89-.178*j],blue,.19);
+   g.path(v,blue,.8,1.5);v.forEach((p,i)=>g.dot(...p,i===10?gold:aqua,i===10?4:2.3,i/21));
+  },1.42);
+ }
+
+ case 'AC05':{
+  let s=[0];for(const v of o.elements)s=s.concat(s.map(x=>x+Number(v)));
+  const bins=Array(64).fill(0),maximum=s.at(-1);
+  s.forEach(x=>bins[min(63,floor(x*64/maximum))]++);
+  const peak=max(...bins);
+  return scene('All subset sums · counts in equal-width intervals',g=>{
+   bins.forEach((v,i)=>{let h=v/peak*1.66;g.box(row(i,64)-.017,.84-h,.034,h,abs(i/64-g.phase)<.05?gold:i<32?blue:aqua,.9)});
+   g.line([-1.36,.87],[1.36,.87]);
+  },1.44);
+ }
+ case 'AC12':{
+  const a=o.elements.map(Number);
+  const sets=[(x,y)=>x+y,(x,y)=>x*y].map(op=>{
+   const counts=new Map();a.forEach((x,i)=>a.slice(i).forEach(y=>{let z=op(x,y);counts.set(z,1+(counts.get(z)||0))}));
+   const keys=[...counts.keys()].sort((x,y)=>x-y);
+   return {p:keys.map(k=>counts.get(k)),keys,op};
+  });
+  const peak=max(...sets.flatMap(q=>q.p));
+  return scene('Distinct sums above · products below · height counts pairs',g=>{
+   const k=step(g,a.length);
+   sets.forEach(({p,keys,op},i)=>{
+    const pick=new Set(a.map(x=>op(a[k],x)));
+    p.forEach((v,j)=>{const x=row(j,p.length),d=i?1:-1;g.line([x,d*.11],[x,d*(.11+.88*v/peak)],pick.has(keys[j])?gold:i?aqua:blue,.95,1.4)});
+   });
+   a.forEach((v,i)=>g.dot(row(i,a.length),0,i===k?gold:ice,i===k?3:1.3,i/a.length));
+  },1.4);
+ }
+ case 'NT05':{
+  const rings=[5,7,11,13,17,19,23].map(p=>{const a=Array(p).fill(0);for(const v of o.offsets)a[(v%p+p)%p]++;return a});
+  return scene('One ring per prime · empty residue classes in gold',g=>{
+   rings.forEach((a,i)=>a.forEach((v,j)=>{
+    const p=polar(j,a.length,.18+.135*i);
+    if(!v)g.ring(...p,.047,gold,1);
+    else g.dot(...p,i===floor(g.phase*7)?ice:blue,1.8+v*a.length/o.offsets.length,j/a.length,.95);
+   }));
+  });
+ }
+ case 'EE04':{
+  const a=o.marks.slice().sort((x,y)=>x-y),m=a.at(-1);
+  const pairs=Array(m+1).fill(null),cnt=Array(m+1).fill(0);
+  a.forEach((x,i)=>a.slice(i+1).forEach(y=>{pairs[y-x]=[x,y];cnt[y-x]++}));
+  const pos=x=>2.6*x/m-1.3,peak=max(...cnt);
+  return scene('Sensor positions above · multiplicity of each spacing below',g=>{
+   const d=1+floor(g.phase*m),[x,y]=pairs[d];
+   g.line([-1.3,-.29],[1.3,-.29]);a.forEach(v=>g.line([pos(v),-.41],[pos(v),-.2],ice,.74,1.4));
+   g.path([[pos(x),-.43],[pos(x),-.72],[pos(y),-.72],[pos(y),-.43]],gold,1,2);
+   for(let i=1;i<=m;i+=ceil(m/180))g.line([pos(i),.78],[pos(i),.66-.58*sqrt(cnt[i]/peak)],aqua,.72,1.3);
+   g.line([pos(d),.07],[pos(d),.85],gold,1,2.5);
+  },1.42);
+ }
+ case 'EG06':{
+  const adj=seq(o.n,()=>[]);o.edges.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});
+  return scene('Distance from a vertex · one hop in teal, two in blue',g=>{
+   const root=floor(g.t*.65)%o.n,near=adj[root],seen=new Set([root,...near]),mid=[];
+   near.forEach((v,i)=>{
+    const p=polar(i,near.length,.43);mid.push(p);g.line([0,0],p,aqua,.75,1.3);
+    const children=adj[v].filter(w=>{if(seen.has(w))return false;seen.add(w);return true});
+    children.forEach((w,j)=>{
+     const q=polar(i+(j+.5)/children.length-.5,near.length,.95);
+     g.line(p,q,blue,.58);g.dot(...q,ice,1.7,w/o.n);
+    });
+   });
+   mid.forEach((p,i)=>g.dot(...p,aqua,3.5,i/near.length));hot(g,[0,0],gold,5);
+  });
+ }
+ case 'EG08':{
+  const a=o.matrix,n=a.length;
+  return scene('Three selected rows · shared columns in gold',g=>{
+   const k=step(g,n),ix=[k,(k+1)%n,(k+floor(n*.56))%n];
+   for(let j=0;j<n;j++){
+    const y=row(j,n,1.94),common=ix.every(i=>+a[i][j]);
+    g.dot(-1,y,ix.includes(j)?gold:blue,2,j/n);g.dot(1,y,common?gold:ice,2,j/n);
+    ix.forEach((i,r)=>{if(+a[i][j])g.line([-1,row(i,n,1.94)],[1,y],common?gold:[blue,aqua,peach][r],.9,1.6)});
+   }
+  },1.14);
+ }
+ case 'EG23':{
+  const m=(1+sqrt(1+8*o.colors.length))/2,a=seq(m,()=>[]);let z=0;
+  for(let i=0;i<m;i++)for(let j=i+1;j<m;j++)a[i][j]=a[j][i]=o.colors[z++];
+  if(m<3)return graph('Edge colors',m,m===2?[[0,1,tint(a[0][1])]]:[]);
+  return scene('Edge colors incident to a vertex · one triangle highlighted',g=>{
+   const k=step(g,m),p=seq(m,i=>polar(i,m,.96));
+   p.forEach((q,i)=>{if(i!==k)g.line(p[k],q,tint(a[i][k]),.44,1);g.dot(...q,i===k?gold:ice,1.5,i/m)});
+   const v=[k,(k+floor(m/3))%m,(k+floor(2*m/3))%m];
+   v.forEach((i,r)=>{const j=v[(r+1)%3];g.line(p[i],p[j],tint(a[i][j]),1,4.5);hot(g,p[i],ice)});
+  });
+ }
+ case 'EG24':{
+  const a=o.triples,u=[...new Set(a.flat())],p=new Map(u.map((v,i)=>[v,polar(i,u.length,.91)]));
+  if(!a.length)break;
+  return scene('Each triangle is one triple · shared labels light up',g=>{
+   const v=a[step(g,a.length)];
+   a.forEach(r=>{if(r.includes(v[0]))g.path([...r,r[0]].map(i=>p.get(i)),blue,.48,1.3)});
+   g.path([...v,v[0]].map(i=>p.get(i)),gold,1,2.6);
+   u.forEach((x,i)=>g.dot(...p.get(x),v.includes(x)?gold:ice,3,i/u.length));
+  });
+ }
+ case 'EG25':{
+  const a=o.rows;
+  return scene('Tournament · wins to the right, losses to the left',g=>{
+   const k=step(g,a.length);
+   [0,1].forEach(d=>{
+    const v=seq(a.length).filter(j=>j!==k&&+a[k][j]===d);
+    v.forEach((j,i)=>{
+     const p=[(d?1:-1)*(.96+.23*cos(PI*row(i,v.length,1))),row(i,v.length,1.9)],c=d?aqua:peach;
+     g.line([0,0],p,c,.55,1.5);g.dot(...p,c,2.7,i/v.length);
+     g.dot(...p.map(x=>x*(d?g.phase:1-g.phase)),ice,1.6);
+    });
+   });hot(g,[0,0],gold,5);
+  },1.32);
+ }
+ case 'CT14':{
+  if(words.length<3)break;
+  return scene('Three words · all three symbols occur in the marked columns',g=>{
+   const k=step(g,words.length),a=[0,1,2].map(i=>words[(k+i)%words.length]),n=a[0].length;
+   a.forEach((s,i)=>band(g,s,(i-1)*.46,n,-1));
+   for(let i=0;i<n;i++)if(new Set(a.map(s=>s[i])).size===3){
+    const x=row(i,n,2.7);g.border(x-1.35/n,-.68,2.7/n,1.36,gold);hot(g,[x,-.81],gold,2);
+   }
+  },1.45);
+ }
+ case 'CT15':{
+  if(!words.length)break;
+  const n=words[0].length;
+  const views=seq(min(10,words.length),i=>{
+   const s=words[floor(i*words.length/min(10,words.length))],counts=Array(n+1).fill(0);
+   words.forEach(t=>{let d=0;for(let j=0;j<n;j++)d+=+(t[j]!==s[j]);counts[d]++});return [s,counts];
+  });
+  return scene('Hamming distances from one word · first positive distance in gold',g=>{
+   const [s,a]=views[step(g,views.length)],m=max(...a),first=a.findIndex((v,j)=>j&&v);
+   a.forEach((v,j)=>{const x=row(j,n+1),h=1.23*sqrt(v/m);if(v)g.box(x-.95/(n+1),.43-h,1.9/(n+1),h,j===first?gold:blue,.95);g.dot(x,.46,j===first?gold:ice,1.3,j/n)});
+   band(g,s,.83,n,-1);
+  },1.43);
+ }
+ case 'CT16':{
+  if(!words.length)break;
+  return scene('Five 7-cycles · gold chords separate the selected pair',g=>{
+   const [a,b]=pair(words,g);
+   seq(5).forEach(i=>{
+    const x=(i<3?i-1:i-3.5)*.94,y=i<3?-.46:.46,p=seq(7,j=>polar(j,7,.35,x,y));
+    g.path([...p,p[0]],blue,.85,1.5);dotPlot(g,p,[],1.8);
+    const d=abs(+a[i]-b[i]);g.line(p[a[i]],p[b[i]],d>=2&&d<=5?gold:blue,1,3.2);
+    hot(g,p[a[i]],aqua);hot(g,p[b[i]],peach);
+   });
+  },1.45);
+ }
+ case 'CT18':{
+  if(!o.ids.length||!task.instance)break;
+  const groups=o.ids.map(i=>task.instance[i]);
+  return scene('Selected subspaces · seven contained planes per group, ordered by ID',g=>{
+   const k=step(g,groups.length),v=groups[k],len=max(...groups.flat())+1;
+   for(let i=0;i<groups.length;i++)for(const id of groups[i]){
+    const p=polar(id,len,.98);g.line(p,polar(id,len,.84),blue,.52,.8);
+   }
+   v.forEach((id,i)=>{const p=polar(id,len,.92);g.line([0,0],p,aqua,.8,1.4);hot(g,p,gold)});
+   hot(g,[0,0],ice,4);
+  });
+ }
+ case 'CT19':{
+  if(!o.ids.length||!task.params)break;
+  const {matches:n,outcomes:r,misses:d}=task.params;
+  const v=o.ids.map(x=>bits(x,n,r));
+  let last=-1,b;
+  return scene('Predictions by match · tickets within the allowed misses of one ticket',g=>{
+   const k=step(g,v.length),a=v[k];
+   if(k!==last){last=k;b=v.map(s=>{let h=0;for(let j=0;j<n;j++)h+=+(s[j]!==a[j]);return [s,h]}).sort((x,y)=>x[1]-y[1]).slice(0,7)}
+   b.forEach(([s,h],i)=>{const y=row(i,7,1.9);band(g,s,y,n,-1);if(h<=d)g.line([-1.46,y-.08],[-1.46,y+.08],gold,1,3.2)});
+  },1.56);
+ }
+ case 'CT20':{
+  if(!o.ids.length)break;
+  const a=o.ids.map(i=>bits(i,11));
+  return scene('Single dropout · change one lit bit to zero',g=>{
+   const s=a[step(g,a.length)];
+   const v=seq(s.length).filter(i=>s[i]==='1'),d=v[floor(g.phase*v.length)];
+   seq(s.length).forEach(i=>{
+    const x=row(i,s.length),on=s[i]==='1';
+    g.line([x,-.48],[x,.48],i===d?gold:blue,i===d?1:.45,i===d?2:1);
+    for(const y of [-.52,.52])if(on&&(y<0||i!==d))g.dot(x,y,i===d?gold:aqua,4.4,i/s.length);else g.ring(x,y,.067,blue,.9);
+    if(i===d)hot(g,[x,g.phase-.5]);
+   });
+  },1.42);
+ }
+ case 'CT23':{
+  if(!words.length)return scene('Empty code · no pulses',g=>g.line([-1,0],[1,0]));
+  return scene('Two equal-weight pulse trains · differing positions in gold',g=>{
+   const [a,b]=pair(words,g);
+   [a,b].forEach((s,i)=>{
+    const y=i?.19:-.19,d=i?1:-1;g.line([-1.38,y],[1.38,y]);
+    Array.from(s,(v,j)=>{const x=row(j,a.length);
+     if(v==='1'){g.line([x,y],[x,y+.58*d],i?aqua:blue,1,2.6);g.dot(x,y+.58*d,ice,2,j/a.length)}
+     if(i===0&&a[j]!==b[j])g.dot(x,0,gold,2.25,j/a.length);
+    });
+   });
+  },1.5);
+ }
+ case 'CT24':{
+  if(!words.length)break;
+  const paths=words.map((a,i)=>{
+   const b=words[(i+1)%words.length],n=a.length,d=seq(n+1,i=>seq(n+1,j=>i+j));
+   for(let i=1;i<=n;i++)for(let j=1;j<=n;j++)d[i][j]=min(1+d[i-1][j],1+d[i][j-1],d[i-1][j-1]+(a[i-1]!==b[j-1]));
+   let x=n,y=n,p=[[n,n]];
+   while(x||y){if(x&&y&&d[x][y]===d[x-1][y-1]+(a[x-1]!==b[y-1])){x--;y--}else if(x&&d[x][y]===d[x-1][y]+1)x--;else y--;p.push([x,y])}
+   return [a,b,p.reverse()];
+  });
+  return scene('Shortest edit path between two words · matches in teal',g=>{
+   const [a,b,p]=paths[step(g,paths.length)],xy=([i,j])=>[i*.19-.76,j*.19-.76];
+   for(let i=0;i<=9;i++){g.line(xy([0,i]),xy([9,i]),blue,.3);g.line(xy([i,0]),xy([i,9]),blue,.3)}
+   for(let j=0;j<9;j++){g.dot(j*.19-.67,-.96,tint(+a[j]),3.6);g.dot(-.96,j*.19-.67,tint(+b[j]),3.6)}
+   p.slice(1).forEach(([x,y],i)=>{const [u,v]=p[i];g.line(xy([u,v]),xy([x,y]),x!==u&&y!==v&&a[u]===b[v]?aqua:gold,1,3.5)});
+   hot(g,xy(at(p,g)),ice);
+  });
+ }
+ }
+}
+
 function make(task,o){
+ const view=constraintView(task,o);
+ if(view)return view;
+
+ if(task.newLocal)return localProjection(task,o);
  const f=task.f,n=+String(task.id).split('-')[1]||+String(task.n).replace(/\D/g,''),ins=task.instance||{};
  switch(f){
   case 'AC05':case 'AC06':case 'AC12':return ruler('Elements · distance from selected mark',o.elements);
@@ -384,7 +918,7 @@ function make(task,o){
   case 'CT14':case 'CT15':case 'CT16':case 'DG18':return matrix('Codeword symbols',o.codewords||o.words,true);
   case 'CT17':return bars('Partition sizes by prefix length',o.left);
   case 'CT18':return Array.isArray(ins)?matrix('Subspaces · contained plane IDs',o.ids.map(i=>ins[i])):ruler('Selected subspaces',o.ids);
-  case 'CT19':return matrix('Ternary predictions',o.ids.map(i=>bits(i,7,3)),true);
+  case 'CT19':return matrix('Prediction patterns',o.ids.map(i=>bits(i,task.params?.matches||7,task.params?.outcomes||3)),true);
   case 'CT20':case 'CT21':return matrix('Codeword bits',(o.ids||o.words).map(i=>bits(i,n)));
   case 'CT22':{
    const peak=max(...o.marks.flat());
@@ -400,12 +934,65 @@ function make(task,o){
    const edges=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)edges.push([i,j,tint(o.pages[edges.length])]);
    return graph('Page assignments by edge',n,edges);
   }
+  case 'DG20':{
+    const pts=fit(o.points.map(row=>row.map(([a,b,c,d])=>(a+b*sqrt(3)+c*sqrt(11)+d*sqrt(33))/o.denominator)));
+    return scene('Unit distances · exact contacts',g=>{
+      const k=floor(g.phase*pts.length);
+      for(const [i,j] of o.links)g.line(pts[i],pts[j],i===k||j===k?gold:blue,.7,1.1);
+      dotPlot(g,pts);
+    });
+  }
+  case 'DG21':{
+    const pts=o.points.map(row=>row.map(x=>2*x/o.denominator-1)),m=pts.length;
+    return scene('Triangle domain · selected triple',g=>{
+      const corner=[[-1,-1],[1,-1],[-1,1]],k=floor(g.phase*m),u=[k,(k+floor(m/3))%m,(k+floor(2*m/3))%m];
+      for(let i=0;i<3;i++){g.line(corner[i],corner[(i+1)%3],ice,.7);g.line(pts[u[i]],pts[u[(i+1)%3]],gold,.85)}
+      dotPlot(g,pts);
+    });
+  }
   case 'DG19':{
    const pts=fit(o.segments.flatMap(([x,y,u,v])=>[[x,y],[u,v]]));
    return scene('Barrier segments',g=>{for(let i=0;i<pts.length;i+=2)g.line(pts[i],pts[i+1],tint(i>>1),1,2);dotPlot(g,pts)});
   }
   case 'DS02':case 'DS13':case 'EG10':case 'EG24':return incidence('Block system',o.blocks||o.edges||o.triples||o.construction);
-  case 'DS03':return matrix('Binary covering array',o.array);
+    case 'DS14':case 'DS03': {
+    if(!o.array.some(row=>row.includes(2)))return matrix('Binary covering array',o.array);
+    const rows=o.array, k=rows[0].length;
+    const ids=[];
+    for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)for(let c=b+1;c<k;c++)if(f==='DS14')ids.push([a,b,c]);else for(let d=c+1;d<k;d++)ids.push([a,b,c,d]);
+    const blocks=ceil(rows.length/34),step=3.06/blocks,h=1.9/34,w=(step-.09)/k;
+    return scene(f==='DS14'?'Three levels · highlighted triple covers all 27 patterns':'Three levels · highlighted quartet covers all 81 patterns',g=>{
+      const columns=ids[floor(g.t*.85)%ids.length];
+      rows.forEach((row,i)=>{
+        const x=-1.48+floor(i/34)*step, y=-.94+(i%34)*h;
+        row.forEach((v,j)=>g.box(x+j*w,y,w*.89,h*.89,[blue,peach,aqua][v],columns.includes(j)?.97:.23));
+      });
+    },1.56);
+  }
+  case 'GX20': {
+    const p=o.path,m=p.length,cols=24,dx=2.92/(cols-1),dy=1.6/(n-1);
+    return scene('One step per column · gold marks the bit that changes',g=>{
+      const step=min(m-1,floor(g.t*6)%m),start=max(0,min(m-cols,step-7));
+      for(let j=0;j<n;j++){
+        const y=-.85+dy*j,bit=1<<(n-1-j);
+        g.line([-1.48,y],[1.48,y],blue,.11,.7);
+        let prev=null;
+        for(let i=0;i<min(m,cols);i++){
+          const k=start+i,x=-1.46+i*dx;
+          const on=p[k]&bit, flip=k>0&&((p[k]^p[k-1])&bit);
+          if(i&&on&&prev)g.line([x-dx,y],[x,y],aqua,.47,2);
+          if(k===step)g.box(x-.05,y-.5*dy,.1,dy,blue,.12);
+          g.dot(x,y,flip?gold:on?aqua:blue,flip?2.65:on?1.62:1,2,flip?1:on?.86:.4);
+          if(k===step&&flip)g.ring(x,y,.052,gold,1);
+          prev=on;
+        }
+      }
+      g.line([-1.46,.925],[1.46,.925],blue,.28,1);
+      g.line([-1.46,.925],[-1.46+2.92*step/max(1,m-1),.925],gold,.94,1.4);
+      g.dot(-1.46+2.92*step/max(1,m-1),.925,gold,2.2,2);
+    },1.55);
+  }
+
   case 'DS09':return matrix('Groups by round and player',o.construction.map(r=>{const a=[];r.forEach((v,i)=>v.forEach(x=>a[x]=i));return a}),true);
   case 'DS11':return matrix('Signed determinant matrix',o.matrix);
   case 'DT13':case 'DT14':return word('Symbols in reading order',o.word,true);
@@ -416,8 +1003,8 @@ function make(task,o){
   case 'EE05':return bars('Capacity and flow decisions',o.plan);
   case 'EE07':return bars('Fractional line loads',o.loads.map(x=>x/o.scale));
   case 'EG06':case 'GX10':return graph('Graph edges',o.n||n,o.edges);
-  case 'EG07':case 'GX16':case 'GX17':{
-   const v=o.adjacency||o.neighbors||o.out;
+  case 'EG07':case 'GX21':case 'GX16':case 'GX17':{
+   const v=o.adj||o.adjacency||o.neighbors||o.out;
    return graph(o.out?'Arcs · outgoing focus':'Graph edges',v.length,v.flatMap((a,i)=>a.filter(j=>o.out||j>i).map(j=>[i,j])),[],!!o.out);
   }
   case 'EG08':return matrix('Zarankiewicz incidence matrix',o.matrix);
@@ -498,7 +1085,7 @@ function make(task,o){
   case 'PK22':return disk(o,true);
   case 'PK25':case 'PK27':return solids(o);
   case 'PR02':return matrix('Guessing policies · pass encoded as −1',o.strategy);
-  case 'PR03':return matrix('Player responses in bits',[...o.alice,...o.bob].map(x=>bits(x,5)));
+  case 'PR03':return matrix('Player responses in bits',[...o.alice,...o.bob].map(x=>bits(x,n)));
   case 'PR06':case 'PR09':return distribution(o);
   case 'PR07':return word('Named positions · A then B',[...o.A,...o.B],true);
   case 'PR08':{

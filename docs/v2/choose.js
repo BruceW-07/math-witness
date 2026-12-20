@@ -7,7 +7,7 @@ const explain={
  'EG22-5':['Ramsey graphs','Build a large graph in which no five vertices are all connected or all disconnected.'],
  'AC15-29':['Golomb rulers','Place 29 marks on a short ruler so that every pair measures a different distance.']
 };
-const candidates=['PK22-55','GO03-29','OR04-335'].map(lookup).filter(t=>t?.group==='Challenge');
+const candidates=['DG16-12','GO03-29','OR04-335'].map(lookup).filter(t=>t?.group==='Challenge');
 const pool=[...new Set([...candidates,...challenge])];
 const brief=t=>explain[t.id]?.[1]||shortGoals[t.f]||t.title;
 const label=t=>explain[t.id]?.[0]||t.title;
@@ -68,7 +68,7 @@ const summary=()=>{
 function display(){
  $('strategy').textContent=fixed.length>1?'Fixed set':fixed.length?'Selected problem':'Agent’s choice';
  $('changeSet').textContent=fixed.length?'Edit selection ↗':'Choose problems ↗';
- $('actionBrief').textContent=fixed.length>1?fixed.map(t=>t.id).join('  ·  '):fixed.length?fixed[0].id+' · '+brief(fixed[0]):'Your agent picks one challenge in circle packing, chess or routing and tries to beat the reference.';
+ $('actionBrief').textContent=fixed.length>1?fixed.map(t=>t.id).join('  ·  '):fixed.length?fixed[0].id+' · '+brief(fixed[0]):'Your agent picks one challenge in geometry, chess or routing and tries to beat the reference.';
  $('cost').textContent=summary();clearTimeout(timer);$('message').textContent='';
 
 }
@@ -111,7 +111,7 @@ function renderList(){
    const info=node('span','',row);
    node('strong',label(t),info);
    node('span',brief(t),info);
-   node('small',t.id+' · '+t.field,info);
+   node('small',t.id+(coreIds.has(t.id)?' · Core':'')+' · '+t.field,info);
    input.onchange=()=>{draft=input.checked?[...draft,t]:draft.filter(u=>u!==t);updateBasket()};
  }
  if(!filtered.length)node('p','No matching problems. Try another name or field.',$('list'));

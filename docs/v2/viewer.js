@@ -27,7 +27,7 @@ const viewer=(()=>{
     const data=window.renderUpdates?.[t.id]||window.offlineScenes?.[t.id]||await readScene(t);
     if(data.id!==t.id||data.frames.length!==t.frames.length||data.frames.some((v,i)=>v.key!==t.frames[i].key||v.value!==t.frames[i].value))throw Error('Revision mismatch');
     const task={...t,instance:data.instance};
-    const frames=data.frames.map((f,i)=>({...f,...t.frames[i],object:JSON.parse(f.raw)}));
+    const frames=data.frames.map((f,i)=>({...f,...t.frames[i],object:f.links?{...JSON.parse(f.raw),links:f.links}:JSON.parse(f.raw)}));
     return {task,frames};
   })();
   resources.set(t.id,pending);
@@ -73,7 +73,7 @@ const viewer=(()=>{
    b.dataset.family=t.f;
    const label=node('span','',b);label.className='s-label';
    node('b',t.f,label);label.append(familyTitle);
-   node('span',[t.group,t.n,...t.id.split('-').slice(2)].join(' · '),b).className='s-status';
+   node('span',[coreIds.has(t.id)?'Core':t.group,t.n,...t.id.split('-').slice(2)].join(' · '),b).className='s-status';
   }else{
    node('small',t.id+'  ·  '+(t.control?'Control · ':'')+t.field,b);node('strong',t.title,b);
   }
@@ -131,7 +131,7 @@ const viewer=(()=>{
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
   for(const sibling of tasks.filter(u=>u.f===t.f)){
-   const b=action(sibling.id,()=>openTask(sibling));b.setAttribute('aria-pressed',sibling.id===t.id);$('sizes').append(b);
+   const b=action(sibling.id+(coreIds.has(sibling.id)?' · Core':sibling.group==='Challenge'?' · Challenge':''),()=>openTask(sibling));b.setAttribute('aria-pressed',sibling.id===t.id);$('sizes').append(b);
   }
   $('sizes').hidden=$('sizes').childElementCount<2;
   let scene;
@@ -147,7 +147,7 @@ const viewer=(()=>{
   $('playback').hidden=frames.length<2;
   frames.forEach((r,i)=>$('choices').append(action(r.who,()=>choose(i))));
   const top=t.frames.filter(f=>f.place && f.place<=5).sort((a,b)=>a.place-b.place).slice(0,5);
-  if(!top.length)node('p','Awaiting the first verified program.',$('entries'));
+  if(!top.length)node('p',t.id==='OR04-684'?'CPU replay exceeded the time budget. No score awarded.':t.trial||'Awaiting the first verified program.',$('entries'));
   else{
    const rows=lineTable($('entries'),['#','Constructor',t.dir==='min'?'Objective ↓':'Objective ↑','Score'],top.map(f=>{
      const who=document.createElement('div');
@@ -179,7 +179,7 @@ const viewer=(()=>{
  }
  function paintVisible(now){
    requestAnimationFrame(paintVisible);
-   if(document.hidden||now-last<48)return;last=now;
+   if(document.hidden||now-last<30)return;last=now;
    if($('detail').open){
     if(!mount)return;
     const {scene}=mount,i=manual??pick(scene);
