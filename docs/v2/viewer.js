@@ -193,7 +193,13 @@ const viewer=(()=>{
     const i=b.entry?Math.max(0,s.frames.findIndex(r=>r.key===b.entry)):pick(s),r=s.frames[i];
     b.title=paint(b.firstChild,s,i,localTime());
     if(b.dataset.key!==r.key){
-     b.dataset.key=r.key;b.lastChild.textContent=((b.rank||r.place)?'#'+(b.rank||r.place)+' · ':'')+r.who+' · '+short(r.value);
+     b.dataset.key=r.key;
+     if(b.entry&&r.author&&b.rank){
+       b.lastChild.textContent='Community #'+b.rank+' · Score '+r.points;
+       node('small','Objective '+short(r.value),b.lastChild);
+     }else{
+       b.lastChild.textContent=(r.place?'#'+r.place+' · ':'')+r.who+' · '+short(r.value);
+     }
     }
    }
  }

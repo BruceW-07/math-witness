@@ -210,6 +210,7 @@ nav .brand{white-space:nowrap}
 .visual td button{font-size:14px;font-weight:500}
 .visual .current{background:#fff2d3}
 #peers,#profilesContent>div{overflow:auto}
+@media(max-width:480px){#people .profile-wall{grid-template-columns:minmax(0,1fr)}}
 .profile-wall{display:grid;gap:40px 26px;margin:36px 0;grid-template-columns:repeat(3,minmax(0,1fr));background:#152e61;color:white;padding:24px}
 .inside pre{max-height:350px;overflow:auto}
 @media(max-width:1120px){

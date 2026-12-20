@@ -164,7 +164,10 @@ function profile(id){
  const root=$('profilesContent'),user=atlas.users.find(u=>u.id===id);
  if($('detail').open)$('detail').close();
  viewer.clear(root);$('personTitle').textContent=user?user.name:'Profiles';
- $('profileNote').textContent=user?'#'+user.rank+' overall · '+user.points+' points · '+user.verified+' verified programs':'Select a contributor to view their verified constructions.';
+ $('profileNote').textContent=user
+   ? '#'+user.rank+' overall · '+user.points+' leaderboard points · '+user.verified+' verified program'+(user.verified===1?'':'s')
+   : 'Select a contributor to view their verified constructions.';
+ if(user)node('small','Only the portion of your best score above 60 on each challenge counts toward the leaderboard.',$('profilesContent'));
  if(user){
   root.append(action('← All profiles',()=>profile('')));
   const wall=node('div','',root);wall.className='profile-wall';
