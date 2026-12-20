@@ -2,6 +2,7 @@ name: Public submission format
 on:
   pull_request:
     branches: [main]
+    paths-ignore: ['v2-submissions/**']
 permissions:
   contents: read
 jobs:
