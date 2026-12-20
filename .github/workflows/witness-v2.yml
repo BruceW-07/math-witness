@@ -20,6 +20,4 @@ jobs:
             tools
             docs/v2/kits
       - name: Reproduce the submitted output in a disposable offline container
-        env:
-          READ_BLOB: ${{ github.token }}
         run: python3 -ISB tools/v2_replay.py

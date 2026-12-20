@@ -33,9 +33,14 @@ def extract(data, p):
 
 def run(p):
     require(re.fullmatch('[0-9a-f]{40}',p['blob']))
-    req = urllib.request.Request('https://api.github.com/repos/ZJUVAI/math-witness/git/blobs/'+p['blob'],
-        headers={'Authorization':'Bearer '+os.environ.pop('READ_BLOB'),'Accept':'application/vnd.github.raw+json'})
-    with urllib.request.urlopen(req,timeout=35) as stream:
+    require(re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+',p['repo']))
+    require(re.fullmatch(r'[0-9a-f]{40}',p['head']))
+    require(re.fullmatch(r'v2-submissions/[a-z0-9-]+/[A-Z0-9]{3,4}-[0-9]+/submission[.]zip',p['path']))
+    url='https://raw.githubusercontent.com/'+p['repo']+'/'+p['head']+'/'+p['path']
+    class FixedHost(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args):return None
+    client=urllib.request.build_opener(FixedHost)
+    with client.open(url,timeout=35) as stream:
         src,instance=extract(stream.read(2*M+1),p)
     subprocess.run(['docker','pull',IMAGE],check=True,timeout=90)
     with tempfile.TemporaryDirectory() as d:
