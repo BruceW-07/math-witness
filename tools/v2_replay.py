@@ -45,29 +45,43 @@ def run(p):
     subprocess.run(['docker','pull',IMAGE],check=True,timeout=90)
     with tempfile.TemporaryDirectory() as d:
         root=Path(d)
-        mounts=[]
+        submission=root/'submission'
+        (submission/'src').mkdir(parents=True)
+        submission.chmod(0o755)
+        (submission/'src').chmod(0o755)
+        mounts=['--mount','type=bind,src='+str(submission)+',dst=/submission,readonly']
         def bind(name,path,data,readonly):
             f=root/name
             f.write_bytes(data)
             f.chmod(0o444 if readonly else 0o666)
             mounts.extend(['--mount', 'type=bind,src='+str(f)+',dst='+path+(',readonly' if readonly else '')])
             return f
-        bind('solve.py','/submission/src/solve.py',src,True)
+        (submission/'src/solve.py').write_bytes(src)
+        (submission/'src/solve.py').chmod(0o444)
         if instance:
             bind('instance.json','/v2/instance.json',instance,True)
+        (submission/'construction.json').touch()
         output=bind('output','/submission/construction.json',b'',False)
-        args=['docker','run','--rm','--name','mw-replay','--pull=never','--network=none',
-              '--user=65534:65534','--cap-drop=ALL','--security-opt=no-new-privileges',
-              '--read-only','--pids-limit=1','--cpus=1','--memory=1g','--memory-swap=1g',
-              '--ulimit=cpu=300:300','--ulimit=as=1073741824:1073741824','--ulimit=core=0:0',
+        args=['docker','run','--name','mw-replay','--pull=never','--network=none',
+              '--user=54027:54027','--cap-drop=ALL','--security-opt=no-new-privileges',
+              '--read-only','--pids-limit=8','--ulimit=nproc=1:1','--cpus=1','--memory=1g','--memory-swap=1g',
+              '--ulimit=cpu=300:300','--ulimit=core=0:0',
               '--ulimit=fsize=1048576:1048576','--ulimit=nofile=32:32','--log-driver=none',
-              '--ipc=none','--workdir=/submission',*mounts,IMAGE,'python3','-ISB','src/solve.py']
+              '--ipc=none','--workdir=/submission',*mounts,IMAGE,'python3','-ISB','-c',
+              "import resource,os;resource.setrlimit(resource.RLIMIT_AS,(1073741824,1073741824));os.execv('/usr/local/bin/python3',['python3','-ISB','src/solve.py'])"]
+        # No output from a submission reaches the runner log. Only report Docker startup errors.
+        subprocess.run(['docker','create',*args[2:]],check=True,timeout=25)
         try:
-            subprocess.run(args,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL,check=True,timeout=315)
+            result=subprocess.run(['docker','start','--attach','mw-replay'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL,timeout=315)
+            if result.returncode:
+                subprocess.run(['docker','inspect','--format','{{.State.Error}}','mw-replay'],timeout=10)
+                raise RuntimeError('Replay exit '+str(result.returncode))
         except subprocess.TimeoutExpired:
             subprocess.run(['docker','kill','mw-replay'],timeout=15,check=False)
             raise
+        state=json.loads(subprocess.check_output(['docker','inspect','--format','{{json .State}}','mw-replay']))
+        require(state['Status']=='exited' and state['ExitCode']==0 and not state['OOMKilled'])
         require(output.is_file() and 0 < output.stat().st_size <= M)
         require(digest(output.read_bytes())==p['expected'])
         print('Byte-for-byte reproduction passed.')
