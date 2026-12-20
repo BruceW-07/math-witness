@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="atlas-base" content="dd6d543c073e1bf5c84c98f971455822a86264ea80885983dcb86bea0e1de98d">
+<meta name="atlas-base" content="9d05ab4c5693157758f13e07d718390ed1c3aab80e27e6ddea3a8654bb5c2253">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Write a program, construct an object and verify its exact objective. Explore mathematical constructions and the gap between published results and theoretical bounds.">
@@ -9,11 +9,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=61a3c86c6c1fb555">
 <link rel="stylesheet" href="catalogue.css?v=8c9f1bdbde1ece14">
-<script defer src="data.js?v=dd6d543c073e1bf5"></script><script defer src="witness.js?v=43a4caf1d79e18e4"></script><script defer src="viewer.js?v=63ce430055bb1d04"></script><script defer src="catalogue.js?v=b6be89547a357d92"></script><script defer src="briefs.js?v=35e560b9a0a111dd"></script><script defer src="definitions.js?v=a98e1c446e26721c"></script><script defer src="curation.js?v=546cbcadc3773109"></script><script defer src="app.js?v=a798bc1d180293a4"></script><link rel="stylesheet" href="opening.css?v=c48de085e240b915">
+<script defer src="data.js?v=9d05ab4c56931577"></script><script defer src="witness.js?v=43a4caf1d79e18e4"></script><script defer src="viewer.js?v=63ce430055bb1d04"></script><script defer src="catalogue.js?v=b6be89547a357d92"></script><script defer src="briefs.js?v=35e560b9a0a111dd"></script><script defer src="definitions.js?v=a98e1c446e26721c"></script><script defer src="curation.js?v=546cbcadc3773109"></script><script defer src="app.js?v=a798bc1d180293a4"></script><link rel="stylesheet" href="opening.css?v=c48de085e240b915">
 <script defer src="traces.js?v=2f9aabdfdad62d6f"></script><script defer src="opening.js?v=b49b183e01fd4a8c"></script>
 <link rel="stylesheet" href="card.css?v=3fea94a2bf500aca">
 
-<link rel="stylesheet" href="choose.css?v=b3720b9e359d0fce"><script defer src="choose.js?v=2f27ec9379ae7a4b"></script><script defer src="sync.js?v=a624775896ed1613"></script></head>
+<link rel="stylesheet" href="choose.css?v=b3720b9e359d0fce"><script defer src="choose.js?v=cac0c926bf652213"></script><script defer src="sync.js?v=a624775896ed1613"></script></head>
 <body>
 <header id="skyline">
 
@@ -61,11 +61,12 @@
 <div><b>100</b><h3>Theoretical bound</h3><p>Reach the selected bound. A new record can still fall short of 100 if the bound is loose.</p></div>
 </div>
 <div class="trial"><div><h3>Sol · 10 minutes</h3><p id="results"></p></div><div id="mean"></div></div>
-<details id="submit"><summary>Submit a program · CPU beta</summary>
-<p>Only Challenge instances accept submissions. Control and Archive are for practice. Automatic replay is available to invited contributors with write access to the private <a href="https://github.com/ZJUVAI/math-witness-platform">beta repository ↗</a>.</p>
-<p><b>1. Package the result.</b> Use the matching verifier kit. Write a deterministic Python 3.12 standard-library program in src/solve.py. Run it from submission/ and write construction.json. Verify and pack using the commands in the agent prompt.</p>
-<p><b>2. Choose visibility.</b> Start a new branch from the private repository’s main branch. Add just one ZIP. For a private check use <code>programs/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. To publish your GitHub name, verified JSON, objective and score on this site use <code>public-results/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. Use a lowercase login and the full instance ID. Published results enter a public Git history. Your source stays private.</p>
-<p><b>3. Open a pull request.</b> Target main in the same private repository. The judge checks the replay byte for byte, verifies the mathematics and posts a receipt. Published results link to the construction and your profile. No merge is needed. Public repository PRs remain on the V1 JSON track.</p><p><a href="#task=NA06-970&amp;entry=result-e56a3a00a35982c37bb2ca6b">View a verified CPU replay ↗</a> · 970-point Latin hypercube · unranked demo</p>
+<details id="submit"><summary>Submit a program · Public beta</summary>
+<p>Anyone can submit to a Challenge. Controls and archived problems are for practice. Your program, construction, GitHub name and score will be public. Never include credentials or private data.</p>
+<p><b>1. Verify and pack.</b> Use Copy to Agent for the task definition, kit and packing command. Submit a deterministic Python 3.12 program using only the standard library. Run <code>python3 src/solve.py</code> in <code>submission/</code> to write <code>construction.json</code>.</p>
+<p><b>2. Open a pull request.</b> <a href="https://github.com/ZJUVAI/math-witness/fork">Fork the public repository ↗</a> and start a clean branch from the latest main. Add only <code>v2-submissions/&lt;login&gt;/&lt;instance&gt;/submission.zip</code>. Use your lowercase GitHub login and the full instance ID. Open a non-draft PR to <a href="https://github.com/ZJUVAI/math-witness">ZJUVAI/math-witness</a> main. No private access or merge is needed.</p>
+<p><b>3. Check your receipt.</b> An isolated test must reproduce the JSON byte for byte. The judge independently verifies the result, updates the rankings and links to your construction and profile in the PR. Keep your branch available until the receipt arrives. Refreshing the site may take a few minutes.</p>
+<p>One active test per account, at least 10 minutes apart, up to six per rolling 24 hours. The public queue allows two simultaneous tests and 48 starts per rolling 24 hours. Excess submissions wait. Invited members can still use <code>programs/&lt;login&gt;/&lt;instance&gt;/submission.zip</code> in the private beta repository for a private check.</p><p><a href="#task=NA06-970&amp;entry=result-e56a3a00a35982c37bb2ca6b">View a verified CPU replay ↗</a> · 970-point Latin hypercube · unranked demo</p>
 <p>One core · 300 CPU seconds · 315 wall seconds · 1 GiB address space · no network or subprocesses. Limits are 512 KiB for source, 1 MiB for JSON and 2 MiB for the ZIP.</p></details>
 <details><summary>Bounds, evidence and scoring eligibility</summary>
 <p>We use the strongest supported bound for this exact definition. T1 marks a narrow interval selected for comparison. T2 covers other numeric mathematical bounds, including provisional ones under review. T3 marks a basic upper or lower bound used when a stronger result is unavailable. All three use the same formula. For an enclosing interval we use the high endpoint for maximization and the low endpoint for minimization. T4 has no usable numeric bound. We report its objective and within-instance order separately.</p>

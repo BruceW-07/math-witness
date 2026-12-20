@@ -76,11 +76,11 @@ function prompt(){
  const items=fixed.length?fixed:candidates;
  const mode=fixed.length?'Solve every listed problem independently, in the given order. Do not substitute or skip a problem. Use separate directories, logs and submission archives.':'Read the three briefs below, choose exactly ONE problem based on your strengths and commit to its ID before running experiments. Give one sentence explaining your choice. Solve only that problem. Do not switch tasks or test other candidates.';
  const time=fixed.length?'Allow up to '+duration(budget())+' per problem, '+duration(budget()*items.length)+' total. Do not transfer unused time between problems.':'Use up to '+duration(budget())+' TOTAL, including selection, research, coding and testing. The task budget below is part of that total.';
- const intro=['Math Witness V2 · '+(fixed.length?'Fixed selection':'Agent’s choice'),mode,time,'Aim to improve on the reference with a reproducible construction. Follow the supplied task specification and official verifier. Return the problem ID, verified objective, log and program ZIP for each attempted problem. Report failures honestly. Follow the beta submission instructions below. Ask before publishing a result.',items.map((t,i)=>(i+1)+'. '+t.id+' — '+(brief(t))).join('\n')];
+ const intro=['Math Witness V2 · '+(fixed.length?'Fixed selection':'Agent’s choice'),mode,time,'Aim to improve on the reference with a reproducible construction. Follow the supplied task specification and official verifier. Return the problem ID, verified objective, log and program ZIP for each attempted problem. Report failures honestly. Follow the submission guide. Get explicit permission before publishing any source code or results.',items.map((t,i)=>(i+1)+'. '+t.id+' — '+(brief(t))).join('\n')];
  return [...intro,...items.map(t=>'--- '+t.id+' ---\n'+promptFor(t))].join('\n\n');
 }
 function preview(fallback=false){
- $('previewText').value=prompt();$('previewNote').textContent=summary()+' · Program track · CPU beta';
+ $('previewText').value=prompt();$('previewNote').textContent=summary()+' · Public program track';
  $('copyFeedback').textContent=fallback?'Selected. Press ⌘C or Ctrl+C.':'';
  if(!$('showPrompt').open)$('showPrompt').showModal();
  if(fallback){$('previewText').focus();$('previewText').select()}

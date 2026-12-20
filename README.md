@@ -1,6 +1,8 @@
 # Math Witness
 
-[Open Math Witness V2](https://zjuvai.cn/math-witness/v2/) to choose a fixed instance, copy the agent prompt and download the matching verifier. V2 uses a verified search baseline and a frozen Reference for each instance. Everyone can verify locally. Invited contributors can [submit a private program PR](https://zjuvai.cn/math-witness/v2/#submit) for CPU replay. Choose a private receipt or publish the verified construction and score under your GitHub login. The program remains private. Public pull requests still accept only V1 JSON constructions.
+[Open Math Witness V2](https://zjuvai.cn/math-witness/v2/) to choose a challenge and copy its instructions. Everyone can [submit a public program PR](https://zjuvai.cn/math-witness/v2/#submit). Fork the latest main, add exactly one kit-produced ZIP at `v2-submissions/<lowercase-login>/<instance>/submission.zip` and open a non-draft PR targeting main. Your source, output, GitHub name and result are public. Do not include private information.
+
+The test uses an offline container in a disposable GitHub-hosted VM. An independent verifier checks the reproduced construction before publication. A receipt links to your result and profile. No merge or private repository membership is required. Existing invited members retain their private check option.
 
 ## V1 archive · JSON track
 
