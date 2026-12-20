@@ -62,25 +62,31 @@ def run(p):
             bind('instance.json','/v2/instance.json',instance,True)
         (submission/'construction.json').touch()
         output=bind('output','/submission/construction.json',b'',False)
-        args=['docker','run','--name','mw-replay','--pull=never','--network=none',
+        bootstrap = '''
+import resource as r, os, runpy
+for kind, value in [(r.RLIMIT_NPROC,1),(r.RLIMIT_NOFILE,32),(r.RLIMIT_AS,1073741824)]:
+    r.setrlimit(kind,(value,value))
+if os.getuid()!=54027 or os.geteuid()!=54027:
+    raise RuntimeError('non-root identity required')
+runpy.run_path('src/solve.py',run_name='__main__')
+'''
+        args=['docker','create','--name','mw-replay','--pull=never','--network=none',
               '--user=54027:54027','--cap-drop=ALL','--security-opt=no-new-privileges',
-              '--read-only','--pids-limit=8','--ulimit=nproc=1:1','--cpus=1','--memory=1g','--memory-swap=1g',
+              '--read-only','--pids-limit=8','--cpus=1','--memory=1g','--memory-swap=1g',
               '--ulimit=cpu=300:300','--ulimit=core=0:0',
-              '--ulimit=fsize=1048576:1048576','--ulimit=nofile=32:32','--log-driver=none',
+              '--ulimit=fsize=1048576:1048576','--log-driver=none',
               '--ipc=none','--workdir=/submission',*mounts,IMAGE,'python3','-ISB','-c',
-              "import resource,os;resource.setrlimit(resource.RLIMIT_AS,(1073741824,1073741824));os.execv('/usr/local/bin/python3',['python3','-ISB','src/solve.py'])"]
-        # No output from a submission reaches the runner log. Only report Docker startup errors.
-        subprocess.run(['docker','create',*args[2:]],check=True,timeout=25)
+              bootstrap]
+        # Start detached. Do not expose program logs, environment or network to Actions.
+        subprocess.run(args,check=True,timeout=25)
+        subprocess.run(['docker','start','mw-replay'],check=True,timeout=20)
         try:
-            result=subprocess.run(['docker','start','--attach','mw-replay'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL,timeout=315)
-            if result.returncode:
-                subprocess.run(['docker','inspect','--format','{{.State.Error}}','mw-replay'],timeout=10)
-                raise RuntimeError('Replay exit '+str(result.returncode))
+            subprocess.run(['docker','wait','mw-replay'],check=True,timeout=315)
         except subprocess.TimeoutExpired:
             subprocess.run(['docker','kill','mw-replay'],timeout=15,check=False)
             raise
         state=json.loads(subprocess.check_output(['docker','inspect','--format','{{json .State}}','mw-replay']))
+        print('Container result',state['ExitCode'],'OOM',state['OOMKilled'])
         require(state['Status']=='exited' and state['ExitCode']==0 and not state['OOMKilled'])
         require(output.is_file() and 0 < output.stat().st_size <= M)
         require(digest(output.read_bytes())==p['expected'])
