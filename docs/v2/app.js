@@ -160,27 +160,138 @@ community();
 if(false)fetch('../atlas-data/profiles/index.json',{cache:'no-cache'}).then(res=>res.json()).then(data=>{
  if(Array.isArray(data.users)){atlas.archive=data.users;community()}
 }).catch(()=>{});
+function profileElement(tag,parent,cls,text=''){
+ const el=node(tag,text,parent);
+ el.className=cls;
+ return el;
+}
+function profileMetric(holder,title,value){
+ const box=profileElement('div',holder,'contribution');
+ node('dt',title,box);node('dd',value,box);
+}
+// Keep the position in objective units. Scores use a different, nonlinear scale.
+function objectivePosition(base,ref,value){
+ function parts(x){
+  const [n,d='1']=String(x).split('/');
+  return [BigInt(n),BigInt(d)];
+ }
+ try{
+  const [a,b]=parts(base),[c,d]=parts(ref),[e,f]=parts(value);
+  const num=(e*b-a*f)*d,den=(c*b-a*d)*f;
+  if(!den)return null;
+  if(den>0n ? num<0n||num>den : num>0n||num<den)return null;
+  return Number(num*100000n/den)/1000;
+ }catch{return null}
+}
+function comparison(container,t,f){
+ const graph=profileElement('div',container,'comparison');
+ const direction=t.dir==='min'?'lower is better':'higher is better';
+ profileElement('span',graph,'measure-caption','Objective · '+direction);
+ const pos=objectivePosition(t.l,t.s,f.value);
+ const scale=profileElement('div',graph,'objective-scale');
+ const labels=[['Search Base',t.l],['Result',f.value],['Reference',t.s]];
+ const display=labels.map(([,v])=>short(String(v)));
+ const distinct=labels.some(([,v],i)=>labels.some(([,w],j)=>v!==w&&display[i]===display[j]));
+ if(pos!==null&&!distinct&&display.every(v=>v.length<9)){
+  scale.style.setProperty('--result',pos+'%');
+  profileElement('div',scale,'objective-track').setAttribute('aria-hidden','true');
+ }else scale.classList.add('plain');
+ labels.forEach(([name,value],i)=>{
+  const item=profileElement('div',scale,['start-value','result-value','end-value'][i]);
+  node('span',name,item);
+  node('b',distinct?value:display[i],item).title=String(value);
+ });
+}
+function profileResults(user,root){
+ const stats=profileElement('dl',$('profileHeader'),'profile-stats');
+ profileMetric(stats,'Overall rank','#'+user.rank);
+ profileMetric(stats,'Leaderboard points',user.points);
+ profileMetric(stats,'Verified programs',user.verified);
+ const items=user.history.map(h=>{
+   const t=lookup(h.task);
+   return {h,t,f:t.frames.find(f=>f.key===h.key&&f.author===user.id)};
+ }).filter(r=>r.f);
+ // Rounded scores may carry a strict inequality at the reference or bound.
+ const byScore=({f})=>Number(String(f.points).replace(/^[<>]/,''))||0;
+ const side=({f})=>({'<':-1,'>':1})[String(f.points)[0]]||0;
+ items.sort((a,b)=>Number(b.h.best)-Number(a.h.best)||byScore(b)-byScore(a)||side(b)-side(a));
+ if(!items.length)return;
+ const stage=profileElement('section',root,'profile-feature');
+ const listing=items.length>1?profileElement('section',root,'profile-list'):null;
+ const buttons=[];
+ function select(index){
+  const {h,t,f}=items[index];
+  root.dataset.selected=h.key;
+  viewer.clear(stage);
+  const frame=profileElement('div',stage,'profile-art');
+  viewer.card(frame,t,h.key,h.rank);
+  const detail=profileElement('div',stage,'profile-details');
+  profileElement('div',detail,'result-field',t.id+' · '+t.field);
+  node('h3',t.title,detail);
+  const stats=profileElement('dl',detail,'result-stats');
+  profileMetric(stats,'Challenge score',f.points);
+  profileMetric(stats,'Community rank','#'+h.rank);
+  comparison(detail,t,f);
+  const link=node('a','View construction',detail);
+  link.href='#task='+t.id+'&entry='+h.key;
+  link.className='open-construction';
+  link.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();openTask(t,h.key);
+  };
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ }
+ if(listing){
+  node('h3','Verified submissions',listing);
+  const header=profileElement('div',listing,'submission-columns');
+  for(const label of ['Challenge','Objective','Rank','Score'])node('span',label,header);
+  items.forEach(({t,h,f},i)=>{
+    const btn=action('',()=>{
+      // Keep an explicitly selected history entry while new results arrive.
+      root.dataset.pinned=h.key;
+      select(i);$('people').scrollTop=0;
+      stage.querySelector('.open-construction').focus({preventScroll:true});
+    });
+    btn.className='submission-columns';
+    const title=node('span',t.title,btn);
+    node('small',t.id+(h.best?' · Personal best':''),title);
+    node('span',short(f.value),btn).title=f.value;
+    node('span','#'+h.rank,btn);
+    node('span',f.points,btn);
+    listing.append(btn);buttons.push(btn);
+  });
+ }
+ const saved=items.findIndex(r=>r.h.key===root.dataset.pinned);
+ select(Math.max(0,saved));
+ const note=profileElement('p',root,'contribution-rule');
+ note.append('For each challenge, only the part of the best score above 60 counts toward the leaderboard.');
+}
 function profile(id){
  const root=$('profilesContent'),user=atlas.users.find(u=>u.id===id);
+ const panel=$('people'),wasOpen=panel.open;
  if($('detail').open)$('detail').close();
- viewer.clear(root);$('personTitle').textContent=user?user.name:'Profiles';
- $('profileNote').textContent=user
-   ? '#'+user.rank+' overall · '+user.points+' leaderboard points · '+user.verified+' verified program'+(user.verified===1?'':'s')
-   : 'Select a contributor to view their verified constructions.';
- if(user)node('small','Only the portion of your best score above 60 on each challenge counts toward the leaderboard.',$('profilesContent'));
- if(user){
-  root.append(action('← All profiles',()=>profile('')));
-  const wall=node('div','',root);wall.className='profile-wall';
-  for(const item of user.history)viewer.card(wall,lookup(item.task),item.key,item.rank);
- }else{
+ if(!wasOpen||root.dataset.user!==user?.id)delete root.dataset.pinned;
+ delete root.dataset.selected;
+ root.dataset.user=user?.id||'';
+ panel.classList.toggle('contributor',!!user);
+ viewer.clear(root);
+ $('profileHeader').querySelector('.profile-stats')?.remove();
+ $('allProfiles').hidden=!user;
+ $('allProfiles').onclick=()=>profile('');
+ $('personTitle').textContent=user?user.name:'Profiles';
+ $('profileNote').hidden=!!user;
+ if(user)profileResults(user,root);
+ else{
+  $('profileNote').textContent='Select a contributor to view their verified constructions.';
   if(atlas.users.length)userTable(node('div','',root),atlas.users,false);
   node('h3','V1 archive',root);userTable(node('div','',root),atlas.archive,true);
  }
  history.replaceState(null,'','#profiles'+(user?'='+user.id:id&&/^[a-z0-9-]{1,39}$/.test(id)?'='+id:''));
- $('people').showModal();$('people').scrollTop=0;
+ if(!wasOpen)panel.showModal();
+ panel.scrollTop=0;
 }
 $('people').querySelector('.close').onclick=()=>$('people').close();
-$('people').onclose=()=>{if(location.hash.startsWith('#profiles'))history.replaceState(null,'',location.pathname+location.search)};
+$('people').onclose=()=>{if(!$('people').open&&location.hash.startsWith('#profiles'))history.replaceState(null,'',location.pathname+location.search)};
 let tourIndex=0,touring=false;
 function tour(step){
  touring=true;

@@ -69,7 +69,9 @@ const viewer=(()=>{
  function card(box,t,entry=null,rank=null,familyTitle=null){
   const b=node('button','',box);b.className='constellation';b.task=t;
   const canv=node('canvas','',b);canv.setAttribute('aria-hidden','true');
-  if(familyTitle){
+  if(entry){
+   b.setAttribute('aria-label','View construction for '+t.title+' ('+t.id+')');
+  }else if(familyTitle){
    b.dataset.family=t.f;
    const label=node('span','',b);label.className='s-label';
    node('b',t.f,label);label.append(familyTitle);
@@ -194,12 +196,7 @@ const viewer=(()=>{
     b.title=paint(b.firstChild,s,i,localTime());
     if(b.dataset.key!==r.key){
      b.dataset.key=r.key;
-     if(b.entry&&r.author&&b.rank){
-       b.lastChild.textContent='Community #'+b.rank+' · Score '+r.points;
-       node('small','Objective '+short(r.value),b.lastChild);
-     }else{
-       b.lastChild.textContent=(r.place?'#'+r.place+' · ':'')+r.who+' · '+short(r.value);
-     }
+     b.lastChild.textContent=b.entry?'':(r.place?'#'+r.place+' · ':'')+r.who+' · '+short(r.value);
     }
    }
  }
