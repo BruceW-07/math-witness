@@ -3,7 +3,7 @@ import sys,os,hashlib,io,json,zipfile,subprocess,base64,math,re
 from fractions import Fraction as F
 from rules import score,show
 D=Path(__file__).resolve().parent
-SITE=D.parents[1]/'docs/v2'
+SITE=D.parents[1]/'docs'
 tasks=json.loads((D/'tasks.json').read_bytes())
 def sha(b):return hashlib.sha256(b).hexdigest()
 class Invalid(Exception):pass
@@ -11,7 +11,7 @@ def require(condition,msg):
     if not condition: raise Invalid(msg)
 def encode(b):return base64.b64encode(b).decode()
 def kit(k):
-    b=(D.parents[1]/'docs/v2/kits'/(k+'.zip')).read_bytes()
+    b=(D.parents[1]/'docs/kits'/(k+'.zip')).read_bytes()
     if tasks[k]['sha']!=sha(b):raise RuntimeError('kit mismatch')
     return zipfile.ZipFile(io.BytesIO(b))
 def prepare(k,b):

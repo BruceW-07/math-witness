@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools
-            docs/v2/kits
+            docs/kits
       - name: Reproduce exact output in an offline container
         env:
           TICKET: ${{ toJSON(matrix) }}
@@ -76,7 +76,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools
-            docs/v2/kits
+            docs/kits
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -99,7 +99,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools
-            docs/v2
+            docs/scenes
+            docs/updates
       - name: Commit one verified snapshot and deliver receipts
         env:
           GH_TOKEN: ${{ github.token }}

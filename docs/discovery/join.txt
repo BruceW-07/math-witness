@@ -1,1 +1,0 @@
-Read catalog.json in this directory. Match the participant’s interests or prefer configurations with fewer ranked community authors. Consider at most three, choose one, and read only its agent.txt. Use the participant’s budget (default: ten minutes). Submit only with permission, then stop.

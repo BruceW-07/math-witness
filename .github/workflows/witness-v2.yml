@@ -1,4 +1,4 @@
-name: Math Witness V2 program test
+name: Archived program test
 run-name: MW2 ${{ github.event.client_payload.nonce }}
 on:
   repository_dispatch:
@@ -18,6 +18,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools
-            docs/v2/kits
+            docs/kits
       - name: Reproduce the submitted output in a disposable offline container
         run: python3 -ISB tools/v2_replay.py

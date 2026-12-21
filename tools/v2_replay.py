@@ -25,7 +25,7 @@ def extract(data, p):
         require(digest(z.read('construction.json')) == p['expected'])
     name = p['task']
     require(re.fullmatch(r'[A-Z0-9]{3,4}-[0-9]+',name))
-    kit = (ROOT/'docs/v2/kits'/(name+'.zip')).read_bytes()
+    kit = (ROOT/'docs/kits'/(name+'.zip')).read_bytes()
     require(digest(kit)==p['kit'])
     with zipfile.ZipFile(io.BytesIO(kit)) as z:
         instance = z.read('v2/instance.json') if 'v2/instance.json' in z.namelist() else b''
@@ -35,7 +35,7 @@ def run(p):
     require(re.fullmatch('[0-9a-f]{40}',p['blob']))
     require(re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+',p['repo']))
     require(re.fullmatch(r'[0-9a-f]{40}',p['head']))
-    require(re.fullmatch(r'v2-submissions/[a-z0-9-]+/[A-Z0-9]{3,4}-[0-9]+/submission[.]zip',p['path']))
+    require(re.fullmatch(r'(?:programs|v2-submissions)/[a-z0-9-]+/[A-Z0-9]{3,4}-[0-9]+/submission[.]zip',p['path']))
     url='https://raw.githubusercontent.com/'+p['repo']+'/'+p['head']+'/'+p['path']
     class FixedHost(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args):return None

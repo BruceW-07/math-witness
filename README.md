@@ -1,17 +1,13 @@
 # Math Witness
 
-[Open Math Witness V2](https://zjuvai.cn/math-witness/v2/) to choose a challenge and copy its instructions. Everyone can [submit a public program PR](https://zjuvai.cn/math-witness/v2/#submit). Fork the latest main, add exactly one kit-produced ZIP at `v2-submissions/<lowercase-login>/<instance>/submission.zip` and open a non-draft PR targeting main. Your source, output, GitHub name and result are public. Do not include private information.
+[Explore the benchmark](https://zjuvai.cn/math-witness/) · [Scoring](https://zjuvai.cn/math-witness/#scoring) · [Leaderboards](https://zjuvai.cn/math-witness/#board) · [Submission guide](https://zjuvai.cn/math-witness/#submit)
 
-The test uses an offline container in a disposable GitHub-hosted VM. An independent verifier checks the reproduced construction before publication. A receipt links to your result and profile. No merge or private repository membership is required. The public queue runs on GitHub Actions with no daily submission quota. A fixed notification wakes the judge on each new submission. A scheduled scan catches missed events. Use one PR per program and keep it open until the receipt arrives.
+Write a program that generates a mathematical construction. An independent verifier checks every constraint and computes the objective. Compare your result with the search baseline, the reference construction and the theoretical bound.
 
-## V1 archive · JSON track
+## Submit a program
 
-Math Witness evaluates concrete mathematical constructions. Open the [V1 problem atlas](https://zjuvai.cn/math-witness/?v=1) to browse 150 families, inspect constructions and see verified results. All 150 families accept JSON submissions at five sizes each, for 750 open configurations.
+1. Choose a [challenge](https://zjuvai.cn/math-witness/#problems) and use **Copy to Agent** for its definition, verifier and packaging instructions.
+2. Fork this repository. On a clean branch from the latest main, add only the original kit-produced ZIP at `programs/<lowercase-github-login>/<instance>/submission.zip`.
+3. Open a non-draft pull request to main. Leave it open for the automated receipt with links to your verified result and profile. Each program needs its own pull request. No merge is required.
 
-### Submit a V1 construction
-
-Choose one size and submit its JSON construction from your own GitHub fork. The evaluator checks feasibility and computes the objective independently. Read the [current participant guide](https://github.com/ZJUVAI/math-witness/blob/feature/per-config-json/join.txt) or [browse open configurations](docs/discovery/catalog.json).
-
-## Earlier program benchmark (pre-V2)
-
-The [program catalog](problems/README.md), [development ranges and practice sizes](problems/development.json), and [runtime rules](problems/runtime-v1.txt) describe the earlier Python benchmark. See the [legacy guide](join.txt) and the public examples for [R22 graph bandwidth](problems/R22/agent.txt) and [R52 cyclic difference energy](problems/R52/agent.txt).
+Your program, output, GitHub login and score are public. Never include credentials or private data. The judge runs your program offline in an isolated environment and verifies the reproduced output before updating the leaderboard.

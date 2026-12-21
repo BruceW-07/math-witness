@@ -3,7 +3,7 @@ on:
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['v2-submissions/**']
+    paths: ['programs/**', 'v2-submissions/**']
   workflow_dispatch:
 
 # Signal only. No checkout, inputs, caller-controlled shell variables or credentials.

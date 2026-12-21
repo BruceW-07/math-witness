@@ -21,14 +21,14 @@ from rendered_result import enrich
 REPO = 'ZJUVAI/math-witness'
 API = 'https://api.github.com/repos/' + REPO + '/'
 WEB = 'https://github.com/' + REPO
-URL = 'https://zjuvai.cn/math-witness/v2/'
+URL = 'https://zjuvai.cn/math-witness/'
 STATE = 'mw-v2-queue'
 FILE = 'contents/queue.json'
-CONTEXT = 'Math Witness / V2 hosted replay'
+CONTEXT = 'Math Witness / Program replay'
 RUN = os.getenv('GITHUB_RUN_ID', '')
 LINK = WEB + '/actions/runs/' + RUN
 MESSAGES = {
-    'format': 'Open a clean branch and add exactly one new submission.zip under v2-submissions/<lowercase-login>/<challenge-id>/.',
+    'format': 'Open a clean branch and add exactly one new submission.zip under programs/<lowercase-login>/<challenge-id>/.',
     'duplicate': 'This package is already scored for your account.',
     'replay': 'Program replay failed. Check the kit, runtime limits and byte-for-byte JSON output, then push a new commit.',
     'verify': 'The official verifier could not certify this result. Check the construction and push a new commit.',
@@ -47,7 +47,7 @@ def api(path, data=None, method=None):
     if path.startswith('/') or '..' in path:
         raise ValueError('Invalid repository API path')
     headers = {'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json',
-               'Content-Type':'application/json', 'User-Agent':'Math-Witness-V2'}
+               'Content-Type':'application/json', 'User-Agent':'Math-Witness'}
     req = urllib.request.Request(API+path, None if data is None else enc(data), headers, method=method)
     try:
         with urllib.request.build_opener(FixedHost).open(req,timeout=35) as resp:
@@ -116,12 +116,14 @@ def ticket(p):
 
 
 def intake(r, files):
-    if not any(x['filename'].startswith('v2-submissions/') for x in files):
+    # Honor already prepared packages while advertising only the current path.
+    folders = ('programs/', 'v2-submissions/')
+    if not any(x['filename'].startswith(folders) for x in files):
         return 'ignore'
     if len(files)!=1 or files[0]['status']!='added':
         return 'format'
     f = files[0]
-    prefix = 'v2-submissions/'+r['author'].lower()+'/'
+    prefix = next(p for p in folders if f['filename'].startswith(p))+r['author'].lower()+'/'
     m = re.fullmatch(re.escape(prefix)+r'([A-Z0-9]{3,4}-[0-9]+)/submission\.zip',f['filename'])
     if not (m and m[1] in tasks and re.fullmatch('[a-f0-9]{40}',f.get('sha') or '')):
         return 'format'
@@ -164,7 +166,7 @@ def receipt(r, result, recover=True):
     comments = api(path+'?per_page=100') if recover else []
     prev = next((c for c in comments if c['user']['id']==41898282 and tag in (c['body'] or '')),None)
     if 'error' in result:
-        title = 'V2 program test did not pass'
+        title = 'Program test did not pass'
         text = MESSAGES[result['error']]+'\n\n[Submission guide]('+URL+'#submit)'
     else:
         key = r['task']
@@ -277,7 +279,7 @@ def frame(row, result):
 def commit(feed, rows):
     parent = api('git/ref/heads/main')['object']['sha']
     def info(path):
-        return api('contents/docs/v2/'+path+'?ref='+parent)
+        return api('contents/docs/'+path+'?ref='+parent)
     for name in ['data.js','revision.json']:
         b = (SITE/name).read_bytes()
         check(hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()==info(name)['sha'])
@@ -287,9 +289,9 @@ def commit(feed, rows):
     changes = []
     for path,data in [('updates/'+rev+'.json',payload),('revision.json',enc({'revision':rev}))]:
         obj = api('git/blobs',dict(encoding='base64',content=base64.b64encode(data).decode()))
-        changes.append(dict(path='docs/v2/'+path,mode='100644',type='blob',sha=obj['sha']))
+        changes.append(dict(path='docs/'+path,mode='100644',type='blob',sha=obj['sha']))
     tree = api('git/trees',dict(base_tree=tree,tree=changes))['sha']
-    new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified V2 scores from run '+RUN))['sha']
+    new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified scores from run '+RUN))['sha']
     # Revalidate every selected PR immediately before the fast-forward.
     view = snapshot(rows)
     check(all(current(r,view) for r in rows))

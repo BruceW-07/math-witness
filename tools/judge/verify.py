@@ -6,7 +6,7 @@ D=Path(__file__).resolve().parent
 resource.setrlimit(resource.RLIMIT_CPU,(90,92))
 if sys.platform=='linux':resource.setrlimit(resource.RLIMIT_AS,(1073741824,1073741824))
 k=sys.argv[1];t=json.loads((D/'tasks.json').read_bytes())[k]
-p=D.parents[1]/'docs/v2/kits'/(k+'.zip')
+p=D.parents[1]/'docs/kits'/(k+'.zip')
 if hashlib.sha256(p.read_bytes()).hexdigest()!=t['sha']:raise RuntimeError('kit')
 import tempfile
 temp = tempfile.TemporaryDirectory()
