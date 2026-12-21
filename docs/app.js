@@ -103,6 +103,7 @@ async function copyTask(t,n=$('time').value){
 $('copy').onclick=()=>copyTask(selected);
 $('dCopy').onclick=()=>copyTask(active,Number($('cardMinutes').value));
 mountCatalogue();
+viewer.start();
 const count=rel=>challenge.filter(t=>t.result===rel).length;
 
 const {action,lineTable}=viewer;

@@ -5,7 +5,42 @@ const viewer=(()=>{
  let mount,seq=0,manual=null,stopped=0,cycleStart=performance.now()+1500,blob,last=0;
  function beat(){return Math.floor(Math.max(0,performance.now()-cycleStart)/2200)}
  function localTime(){return reduced.matches?0:Math.max(0,performance.now()-cycleStart)/1000}
- async function readScene(t){
+ // Bundles are optional. Each entry names the exact immutable base revision.
+ const packs=new Map(), downloaded=new Map();
+ const manifest=document.getElementById('scene-packs');
+ if(manifest&&location.protocol!=='file:'){
+  for(const [name,[hash,entries]] of Object.entries(JSON.parse(manifest.textContent))){
+   for(const [id,revision] of Object.entries(entries))packs.set(id,{name,hash,revision});
+  }
+ }
+ function bundle(t,priority){
+  const pack=packs.get(t.id);
+  if(!pack||pack.revision!==t.revision)return null;
+  const {name,hash}=pack;
+  if(!downloaded.has(name)){
+   const request=fetch('packs/'+name+'.json',{integrity:'sha256-'+hash,priority})
+    .then(r=>{if(!r.ok)throw Error('Bundle unavailable');return r.json()})
+    .catch(()=>null);
+   downloaded.set(name,request);
+  }
+  return downloaded.get(name);
+ }
+ function prefetch(t){
+  if(!t||navigator.connection?.saveData||window.renderUpdates?.[t.id])return;
+  if(!bundle(t,'low')&&location.protocol!=='file:'){
+   // Large, standalone frames also benefit from the same look-ahead.
+   load(t,'low').catch(()=>{});
+  }
+ }
+ // Fetch nearby data without creating or painting any offscreen scenes.
+ const ahead=new IntersectionObserver(es=>{
+  for(const {target,isIntersecting} of es){
+   if(!isIntersecting||!target.isConnected)continue;
+   ahead.unobserve(target);
+   prefetch(target.task);
+  }
+ },{rootMargin:'1100px 0px 1450px'});
+ async function readScene(t,priority){
   if(location.protocol==='file:')return new Promise((resolve,reject)=>{
     const tag=document.createElement('script');
     tag.onload=()=>{resolve(window.offlineScenes[t.id]); tag.remove()};
@@ -14,34 +49,42 @@ const viewer=(()=>{
   const url='scenes/'+t.id+'.json?v='+t.revision;
   for(let attempt=0;attempt<2;attempt++){
    let res;
-   try{res=await fetch(url)}
+   try{res=await fetch(url,{priority})}
    catch(error){if(attempt)throw error}
    if(res?.ok)return res.json();
    if(attempt||(res&&![502,503,504].includes(res.status)))throw Error(t.id);
    await new Promise(resolve=>setTimeout(resolve,450));
   }
  }
- function load(t){
+ function load(t,priority='high'){
   if(resources.has(t.id))return resources.get(t.id);
+  const task={...t};
   const pending=(async()=>{
-    const data=window.renderUpdates?.[t.id]||window.offlineScenes?.[t.id]||await readScene(t);
-    if(data.id!==t.id||data.frames.length!==t.frames.length||data.frames.some((v,i)=>v.key!==t.frames[i].key||v.value!==t.frames[i].value))throw Error('Revision mismatch');
-    const task={...t,instance:data.instance};
-    const frames=data.frames.map((f,i)=>({...f,...t.frames[i],object:f.links?{...JSON.parse(f.raw),links:f.links}:JSON.parse(f.raw)}));
+    let data=window.renderUpdates?.[task.id]||window.offlineScenes?.[task.id];
+    if(!data){
+     const batch=await bundle(task,priority);
+     data=batch?.[task.id]||await readScene(task,priority);
+    }
+    if(data.id!==task.id||data.frames.length!==task.frames.length||data.frames.some((v,i)=>v.key!==task.frames[i].key||v.value!==task.frames[i].value))throw Error('Revision mismatch');
+    task.instance=data.instance;
+    const frames=data.frames.map((f,i)=>({...f,...task.frames[i]}));
     return {task,frames};
   })();
   resources.set(t.id,pending);
   pending.catch(()=>{if(resources.get(t.id)===pending)resources.delete(t.id)});
-  if(resources.size>40)resources.delete(resources.keys().next().value);
+  if(resources.size>64)resources.delete(resources.keys().next().value);
   return pending;
  }
  function pick(scene){return reduced.matches?0:beat()%scene.frames.length}
  function draw(ctx,rect,scene,index,seconds){
    const row=scene.frames[index];
+   if(!row.object){
+    row.object=JSON.parse(row.raw);
+    if(row.links)row.object={...row.object,links:row.links};
+   }
    return drawWitness(ctx,rect,scene.task,row.object,seconds);
  }
- function paint(canvas,scene,i,seconds){
-   const w=canvas.clientWidth,h=canvas.clientHeight;
+ function paint(canvas,scene,i,seconds,w=canvas.clientWidth,h=canvas.clientHeight){
    if(!w||!h)return '';
    const key=scene.task.revision+'-'+i+'-'+w+'-'+h+'-'+seconds;
    if(canvas._lastPaint===key)return canvas._text;
@@ -53,17 +96,23 @@ const viewer=(()=>{
    canvas._lastPaint=key;
    return canvas._text=draw(ctx,{x:0,y:0,w,h},scene,i,seconds);
  }
+ function requestCard(el){
+  const revision=el.task.revision;
+  visible.set(el,null);
+  load(el.task).then(scene=>{
+   if(visible.has(el)&&scene.task.revision===el.task.revision)visible.set(el,scene);
+  }).catch(()=>{
+   if(visible.has(el)&&revision===el.task.revision&&!visible.get(el))el.lastChild.textContent='Unable to load · open to retry';
+  });
+ }
  const watch=new IntersectionObserver(es=>{
-  for(const e of es){
-   const el=e.target;
-   if(!e.isIntersecting||!el.isConnected){visible.delete(el);continue}
-   const task=el.task;
-   visible.set(el,null);
-   load(task).then(s=>{if(visible.has(el)&&s.task.revision===el.task.revision)visible.set(el,s)}).catch(()=>{if(!visible.get(el))el.lastChild.textContent='Unable to load · open to retry'});
+  for(const {target,isIntersecting} of es){
+   if(!isIntersecting||!target.isConnected){visible.delete(target);continue}
+   requestCard(target);
   }
- },{rootMargin:'100px'});
+ },{rootMargin:'45px 0px'});
  function clear(container){
-  for(const el of container.querySelectorAll('.constellation')){watch.unobserve(el);visible.delete(el)}
+  for(const el of container.querySelectorAll('.constellation')){watch.unobserve(el);ahead.unobserve(el);visible.delete(el)}
   container.replaceChildren();
  }
  function card(box,t,entry=null,rank=null,familyTitle=null){
@@ -82,6 +131,7 @@ const viewer=(()=>{
   node('span','Loading construction…',b).className='s-meta';
   b.entry=entry;b.rank=rank;
   b.onclick=()=>openTask(t,entry);
+  if(familyTitle)ahead.observe(b);
   watch.observe(b);
  }
  function lineTable(holder,headers,rows){
@@ -190,24 +240,33 @@ const viewer=(()=>{
     if(title!==$('legend').textContent)$('legend').textContent=title;
     return;
    }
+   // Read layout once for all cards before canvas or label writes.
+   const queue=[],people=$('people').open,seconds=localTime();
    for(const [b,s] of visible){
-    if(!s||!b.isConnected||($('people').open&&!b.closest('dialog')))continue;
+    if(!s||!b.isConnected||(people&&!b.closest('dialog')))continue;
+    queue.push([b,s,b.firstChild.clientWidth,b.firstChild.clientHeight]);
+   }
+   for(const [b,s,w,h] of queue){
     const i=b.entry?Math.max(0,s.frames.findIndex(r=>r.key===b.entry)):pick(s),r=s.frames[i];
-    b.title=paint(b.firstChild,s,i,localTime());
+    const label=paint(b.firstChild,s,i,seconds,w,h);
+    if(b.title!==label)b.title=label;
     if(b.dataset.key!==r.key){
      b.dataset.key=r.key;
      b.lastChild.textContent=b.entry?'':(r.place?'#'+r.place+' · ':'')+r.who+' · '+short(r.value);
     }
    }
  }
- // app.js supplies the page helpers and can finish downloading after this file.
- document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(paintVisible),{once:true});
+ function start(){
+  requestAnimationFrame(paintVisible);
+  // Warm just the first group for visitors entering from the landing page.
+  if(!location.hash)prefetch(document.querySelector('#gallery .constellation')?.task);
+ }
  function refresh(changed){
    for(const k of changed)resources.delete(k);
    for(const [el] of visible){
      if(!changed.has(el.task.id))continue;
-     visible.set(el,null);delete el.dataset.key;
-     load(el.task).then(s=>{if(visible.has(el)&&s.task.revision===el.task.revision)visible.set(el,s)});
+     delete el.dataset.key;
+     requestCard(el);
    }
    if($('detail').open&&active&&changed.has(active.id)){
      const key=new URLSearchParams(location.hash.slice(1)).get('entry')||(mount&&manual!==null?mount.scene.frames[manual].key:null);
@@ -215,5 +274,5 @@ const viewer=(()=>{
      open(active,key).then(()=>{$('detail').scrollTop=scroll});
    }
  }
- return{open,refresh,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
+ return{start,open,refresh,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
 })();
