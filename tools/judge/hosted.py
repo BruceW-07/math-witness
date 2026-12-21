@@ -1,0 +1,309 @@
+"""Trusted, serialized queue and release jobs. Only run on upstream main."""
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import hashlib
+import urllib.request
+import urllib.error
+import zipfile
+import io
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bench import output, points, download, FixedHost
+from core import SITE, sha, tasks
+from board import enc, check, emit
+from rendered_result import enrich
+
+REPO = 'ZJUVAI/math-witness'
+API = 'https://api.github.com/repos/' + REPO + '/'
+WEB = 'https://github.com/' + REPO
+URL = 'https://zjuvai.cn/math-witness/v2/'
+STATE = 'mw-v2-queue'
+FILE = 'contents/queue.json'
+CONTEXT = 'Math Witness / V2 hosted replay'
+RUN = os.getenv('GITHUB_RUN_ID', '')
+LINK = WEB + '/actions/runs/' + RUN
+MESSAGES = {
+    'format': 'Open a clean branch and add exactly one new submission.zip under v2-submissions/<lowercase-login>/<challenge-id>/.',
+    'duplicate': 'This package is already scored for your account.',
+    'replay': 'Program replay failed. Check the kit, runtime limits and byte-for-byte JSON output, then push a new commit.',
+    'verify': 'The official verifier could not certify this result. Check the construction and push a new commit.',
+}
+
+
+def api(path, data=None, method=None):
+    if path.startswith('/') or '..' in path:
+        raise ValueError('Invalid repository API path')
+    headers = {'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json',
+               'Content-Type':'application/json', 'User-Agent':'Math-Witness-V2'}
+    req = urllib.request.Request(API+path, None if data is None else enc(data), headers, method=method)
+    try:
+        with urllib.request.build_opener(FixedHost).open(req,timeout=35) as resp:
+            data = resp.read()
+            return json.loads(data) if data else None
+    except urllib.error.HTTPError as err:
+        print('GitHub API',err.code,req.get_method(),path.split('?')[0][:100],flush=True)
+        raise
+
+
+def load():
+    item = api(FILE+'?ref='+STATE)
+    if item['encoding']=='base64':
+        body = base64.b64decode(item['content'])
+    else:
+        body = base64.b64decode(api('git/blobs/'+item['sha'])['content'])
+    return json.loads(body), item['sha']
+
+
+def save(state, prior):
+    data = dict(message='Record public judge progress', branch=STATE,
+                content=base64.b64encode(enc(state)).decode(), sha=prior)
+    return api(FILE, data, 'PUT')['content']['sha']
+
+
+def eligible(p):
+    repo = p['head'].get('repo') or {}
+    return (p['state']=='open' and not p['draft'] and p['base']['ref']=='main'
+            and p['base']['repo']['id']==1491208995 and p['user']['type']=='User'
+            and re.fullmatch('[a-zA-Z0-9-]{1,39}',p['user']['login'])
+            and repo.get('private') is False
+            and re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+',repo['full_name'])
+            and '..' not in repo['full_name'] and re.fullmatch('[0-9a-f]{40}',p['head']['sha']))
+
+
+def current(r):
+    p = api('pulls/'+str(r['pr']))
+    return bool(eligible(p) and p['head']['sha']==r['head'] and p['user']['id']==r['uid']
+                and p['user']['login']==r['author'] and p['head']['repo']['full_name']==r['repo'])
+
+
+def ticket(p):
+    return dict(pr=p['number'], head=p['head']['sha'], author=p['user']['login'],
+                uid=p['user']['id'],repo=p['head']['repo']['full_name'],
+                key=str(p['number'])+'-'+p['head']['sha'])
+
+
+def intake(r, files):
+    if not any(x['filename'].startswith('v2-submissions/') for x in files):
+        return 'ignore'
+    if len(files)!=1 or files[0]['status']!='added':
+        return 'format'
+    f = files[0]
+    prefix = 'v2-submissions/'+r['author'].lower()+'/'
+    m = re.fullmatch(re.escape(prefix)+r'([A-Z0-9]{3,4}-[0-9]+)/submission\.zip',f['filename'])
+    if not (m and m[1] in tasks and re.fullmatch('[a-f0-9]{40}',f.get('sha') or '')):
+        return 'format'
+    r.update(task=m[1], path=f['filename'],blob=f['sha'])
+    return 'ok'
+
+
+def fair(candidates, last, limit=12):
+    # Interleave oldest submissions per account. Resume after the last account served.
+    groups = {}
+    for r in candidates:
+        groups.setdefault(r['uid'], []).append(r)
+    users = list(groups)
+    if last in users:
+        cut = users.index(last)+1
+        users = users[cut:]+users[:cut]
+    batch, seen = [], set()
+    while users:
+        for user in users:
+            r = groups[user].pop(0)
+            key = user, r['blob']
+            if key not in seen:
+                batch.append(r)
+                seen.add(key)
+            if len(batch)==limit:
+                return batch
+        users = [u for u in users if groups[u]]
+    return batch
+
+
+def status(r, state, msg, url=LINK):
+    api('statuses/'+r['head'],dict(state=state,context=CONTEXT,description=msg[:135],target_url=url))
+
+
+def receipt(r, result):
+    if not current(r):
+        return
+    tag = '<!-- mw-v2-replay:'+r['head']+' -->'
+    path = 'issues/'+str(r['pr'])+'/comments'
+    comments = api(path+'?per_page=100')
+    prev = next((c for c in comments if c['user']['id']==41898282 and tag in (c['body'] or '')),None)
+    if 'error' in result:
+        title = 'V2 program test did not pass'
+        text = MESSAGES[result['error']]+'\n\n[Submission guide]('+URL+'#submit)'
+    else:
+        key = r['task']
+        t = tasks[key]
+        title = key+' · '+result['points']+' points · verified'
+        text = ('Exact objective **'+result['objective']+'** · Search Base '+t['l']+' · Reference '+t['s']+
+                '\n\nAn isolated program reproduced the submitted JSON byte for byte. '
+                'A separate job checked the construction with the official verifier.\n\n'
+                '[View construction]('+URL+'#task='+key+'&entry='+result['entry']+') · '
+                '[View profile]('+URL+'#profiles='+r['author'].lower()+')\n\n'
+                'Output SHA-256 `'+result['digest']+'`. Pages may take a few minutes to refresh.')
+    body = ('### Math Witness · '+title+'\n\n'+text+'\n\n[Hosted test]('+result.get('run',LINK)+
+            ')\n\nSubmission `'+r['head']+'`\n\n'+tag)
+    comment = prev or api(path,dict(body=body))
+    status(r,'failure' if 'error' in result else 'success',title,comment['html_url'])
+
+
+def flush(state):
+    # Save before delivery. Repeating this phase must never add a second score.
+    if state.get('pages'):
+        latest = api('pages/builds/latest')
+        if latest.get('commit')!=state['pages'] or latest.get('status')=='errored':
+            api('pages/builds',{})
+        state.pop('pages')
+    for key,(row,result) in list(state['receipts'].items()):
+        receipt(row,result)
+        del state['receipts'][key]
+
+
+def scan():
+    state, prior = load()
+    old = enc(state)
+    if state.get('pages') or state['receipts']:
+        flush(state)
+    candidates = []
+    queries = 0
+    live = set()
+    page = 1
+    while True:
+        prs = api('pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page='+str(page))
+        for p in prs:
+            if not eligible(p):
+                continue
+            r = ticket(p)
+            key = r['key']
+            live.add(key)
+            if key in state['done']:
+                continue
+            if os.environ['MODE']!='all' and os.environ['MODE']!=r['head']:
+                continue
+            if key in state['waiting']:
+                r = state['waiting'][key]
+                if r['repo']!=p['head']['repo']['full_name'] or r['author']!=p['user']['login']:
+                    del state['waiting'][key]
+                    continue
+            else:
+                if queries>=16:
+                    continue
+                files = api('pulls/'+str(r['pr'])+'/files?per_page=100')
+                queries+=1
+                verdict = intake(r,files)
+                if not current(r):
+                    continue
+                if verdict=='ignore':
+                    state['done'][key]='ignored'
+                    continue
+                if verdict!='ok':
+                    receipt(r,dict(error=verdict))
+                    state['done'][key]=verdict
+                    continue
+                state['waiting'][key]=r
+                status(r,'pending','Waiting for the next public replay slot.')
+            if str(r['uid'])+'-'+r['blob'] in state['scored']:
+                receipt(r,dict(error='duplicate'))
+                state['done'][key]='duplicate'
+                del state['waiting'][key]
+                continue
+            candidates.append(r)
+        if len(prs)<100:
+            break
+        page += 1
+    state['waiting'] = {k:r for k,r in state['waiting'].items() if k in live}
+    batch = fair(candidates,state.get('cursor'))
+    if batch:
+        state['cursor']=batch[-1]['uid']
+        state['active'] = {'run':RUN,'batch':batch}
+    if enc(state)!=old:
+        save(state,prior)
+    print('Selected',len(batch),'waiting',len(candidates)-len(batch))
+    output('batch',batch)
+
+
+def frame(row, result):
+    data = download(row)
+    check(sha(data)==result['archive'])
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        raw = z.read('construction.json')
+    check(sha(raw)==result['digest'] and len(raw)<=1048576)
+    check(result['points']==points(row['task'],result['objective']))
+    key = 'result-'+sha(enc([row['head'],row['task'],result['digest']]))[:24]
+    f = dict(key=key,who=row['author'],author=row['author'].lower(),value=result['objective'],
+             points=result['points'],sha=result['digest'],raw=raw.decode(),run='GitHub Actions · verified replay')
+    enrich(row['task'],f)
+    return f
+
+
+def commit(feed, rows):
+    parent = api('git/ref/heads/main')['object']['sha']
+    def info(path):
+        return api('contents/docs/v2/'+path+'?ref='+parent)
+    for name in ['data.js','revision.json']:
+        b = (SITE/name).read_bytes()
+        check(hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()==info(name)['sha'])
+    payload = enc(feed)
+    rev = sha(payload)
+    tree = api('git/commits/'+parent)['tree']['sha']
+    changes = []
+    for path,data in [('updates/'+rev+'.json',payload),('revision.json',enc({'revision':rev}))]:
+        obj = api('git/blobs',dict(encoding='base64',content=base64.b64encode(data).decode()))
+        changes.append(dict(path='docs/v2/'+path,mode='100644',type='blob',sha=obj['sha']))
+    tree = api('git/trees',dict(base_tree=tree,tree=changes))['sha']
+    new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified V2 scores from run '+RUN))['sha']
+    check(all(current(r) for r in rows))
+    check(api('git/refs/heads/main',dict(sha=new,force=False),'PATCH')['object']['sha']==new)
+    return new
+
+
+def publish():
+    state,prior = load()
+    batch = json.loads(os.environ['BATCH'])
+    check(state['active']==dict(run=RUN,batch=batch))
+    results = json.loads(os.environ['RESULTS'])
+    rev = json.loads((SITE/'revision.json').read_bytes())['revision']
+    feed = None
+    if rev:
+        check(re.fullmatch('[a-f0-9]{64}',rev))
+        data = (SITE/'updates'/(rev+'.json')).read_bytes()
+        check(sha(data)==rev)
+        feed = json.loads(data)
+    rows = []
+    for r in batch:
+        key = r['key']
+        result = results[key]
+        if not current(r):
+            continue
+        if 'error' not in result:
+            f = frame(r,result)
+            feed = emit(SITE,feed,r['task'],f)
+            result['entry']=f['key']
+            rows.append(r)
+            state['scored'][str(r['uid'])+'-'+r['blob']]=f['key']
+        result['run']=LINK
+        state['receipts'][key]=[r,result]
+        state['done'][key]=result.get('entry') or result.get('error')
+        del state['waiting'][key]
+    if rows:
+        state['pages']=commit(feed,rows)
+    del state['active']
+    prior = save(state,prior)
+    flush(state)
+    save(state,prior)
+    print('Published',len(rows),'verified results')
+
+
+if __name__=='__main__':
+    check(os.environ['GITHUB_REPOSITORY']==REPO and os.environ['GITHUB_REF']=='refs/heads/main')
+    check(os.environ['GITHUB_EVENT_NAME'] in ('schedule','workflow_dispatch'))
+    if sys.argv[1]=='scan':
+        scan()
+    elif sys.argv[1]=='publish':
+        publish()
