@@ -1,37 +1,17 @@
 name: Wake the Math Witness judge
 on:
-  # Only notify. Never check out PR files, run contributor code, or interpolate
-  # any PR data into commands. The private judge validates immutable Git objects.
   pull_request_target:
-    branches: [feature/per-config-json]
+    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['submissions/**/construction.json']
-  # Maintainers can test the App connection without publishing any scores.
+    paths: ['v2-submissions/**']
   workflow_dispatch:
 
+# Signal only. No checkout, inputs, caller-controlled shell variables or credentials.
 permissions: {}
-
 jobs:
   notify:
-    if: >-
-      github.repository == 'ZJUVAI/math-witness' &&
-      ((github.event_name == 'pull_request_target' && !github.event.pull_request.draft) ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) &&
-      vars.MW_JUDGE_APP_ID != ''
+    if: github.repository == 'ZJUVAI/math-witness' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - name: Issue a short-lived token for the judge repository
-        id: app
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
-        with:
-          app-id: ${{ vars.MW_JUDGE_APP_ID }}
-          private-key: ${{ secrets.MW_JUDGE_APP_PRIVATE_KEY }}
-          owner: ZJUVAI
-          repositories: math-witness-platform
-          permission-actions: write
-      - name: Ask the trusted judge to scan open submissions
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          PREVIEW_ONLY: ${{ github.event_name == 'workflow_dispatch' }}
-        run: gh workflow run panel-poll.yml --repo ZJUVAI/math-witness-platform --ref main -f "preview_only=$PREVIEW_ONLY"
+      - run: echo "Check the public queue"

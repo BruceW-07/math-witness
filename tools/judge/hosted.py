@@ -1,5 +1,6 @@
 """Trusted, serialized queue and release jobs. Only run on upstream main."""
 import base64
+import time
 import json
 import os
 from pathlib import Path
@@ -34,7 +35,15 @@ MESSAGES = {
 }
 
 
+last_write = 0.0
+
+
 def api(path, data=None, method=None):
+    # Space mutations out separately from read-only queue inspection.
+    global last_write
+    if data is not None:
+        time.sleep(max(0, last_write+1.05-time.monotonic()))
+        last_write = time.monotonic()
     if path.startswith('/') or '..' in path:
         raise ValueError('Invalid repository API path')
     headers = {'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json',
@@ -74,8 +83,28 @@ def eligible(p):
             and '..' not in repo['full_name'] and re.fullmatch('[0-9a-f]{40}',p['head']['sha']))
 
 
-def current(r):
-    p = api('pulls/'+str(r['pr']))
+def snapshot(rows):
+    if len(rows)<4:
+        return None
+    todo = {r['pr'] for r in rows}
+    found = {}
+    page = 1
+    while todo:
+        prs = api('pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page='+str(page))
+        for p in prs:
+            if p['number'] in todo:
+                found[p['number']] = p
+                todo.discard(p['number'])
+        if len(prs)<100:
+            break
+        page += 1
+    return found
+
+
+def current(r, view=None):
+    p = api('pulls/'+str(r['pr'])) if view is None else view.get(r['pr'])
+    if p is None:
+        return False
     return bool(eligible(p) and p['head']['sha']==r['head'] and p['user']['id']==r['uid']
                 and p['user']['login']==r['author'] and p['head']['repo']['full_name']==r['repo'])
 
@@ -127,12 +156,12 @@ def status(r, state, msg, url=LINK):
     api('statuses/'+r['head'],dict(state=state,context=CONTEXT,description=msg[:135],target_url=url))
 
 
-def receipt(r, result):
+def receipt(r, result, recover=True):
     if not current(r):
         return
     tag = '<!-- mw-v2-replay:'+r['head']+' -->'
     path = 'issues/'+str(r['pr'])+'/comments'
-    comments = api(path+'?per_page=100')
+    comments = api(path+'?per_page=100') if recover else []
     prev = next((c for c in comments if c['user']['id']==41898282 and tag in (c['body'] or '')),None)
     if 'error' in result:
         title = 'V2 program test did not pass'
@@ -153,7 +182,7 @@ def receipt(r, result):
     status(r,'failure' if 'error' in result else 'success',title,comment['html_url'])
 
 
-def flush(state):
+def flush(state, recover=True):
     # Save before delivery. Repeating this phase must never add a second score.
     if state.get('pages'):
         latest = api('pages/builds/latest')
@@ -161,7 +190,7 @@ def flush(state):
             api('pages/builds',{})
         state.pop('pages')
     for key,(row,result) in list(state['receipts'].items()):
-        receipt(row,result)
+        receipt(row,result,recover)
         del state['receipts'][key]
 
 
@@ -209,7 +238,8 @@ def scan():
                     state['done'][key]=verdict
                     continue
                 state['waiting'][key]=r
-                status(r,'pending','Waiting for the next public replay slot.')
+                if queries<=12:
+                    status(r,'pending','Waiting for the next public replay slot.')
             if str(r['uid'])+'-'+r['blob'] in state['scored']:
                 receipt(r,dict(error='duplicate'))
                 state['done'][key]='duplicate'
@@ -261,7 +291,8 @@ def commit(feed, rows):
     tree = api('git/trees',dict(base_tree=tree,tree=changes))['sha']
     new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified V2 scores from run '+RUN))['sha']
     # Revalidate every selected PR immediately before the fast-forward.
-    check(all(current(r) for r in rows))
+    view = snapshot(rows)
+    check(all(current(r,view) for r in rows))
     check(api('git/refs/heads/main',dict(sha=new,force=False),'PATCH')['object']['sha']==new)
     return new
 
@@ -279,10 +310,11 @@ def publish():
         check(sha(data)==rev)
         feed = json.loads(data)
     rows = []
+    view = snapshot(batch)
     for r in batch:
         key = r['key']
         result = results[key]
-        if result is None or not current(r):
+        if result is None or not current(r,view):
             continue
         if 'error' not in result:
             f = frame(r,result)
@@ -298,14 +330,14 @@ def publish():
         state['pages']=commit(feed,rows)
     del state['active']
     prior = save(state,prior)
-    flush(state)
+    flush(state, recover=False)
     save(state,prior)
     print('Published',len(rows),'verified results')
 
 
 if __name__=='__main__':
     check(os.environ['GITHUB_REPOSITORY']==REPO and os.environ['GITHUB_REF']=='refs/heads/main')
-    check(os.environ['GITHUB_EVENT_NAME'] in ('schedule','workflow_dispatch'))
+    check(os.environ['GITHUB_EVENT_NAME'] in ('schedule','workflow_dispatch','workflow_run'))
     if sys.argv[1]=='scan':
         scan()
     elif sys.argv[1]=='publish':
