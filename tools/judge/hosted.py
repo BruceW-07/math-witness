@@ -100,7 +100,7 @@ def intake(r, files):
     return 'ok'
 
 
-def fair(candidates, last, limit=12):
+def fair(candidates, last, limit=100):
     # Interleave oldest submissions per account. Resume after the last account served.
     groups = {}
     for r in candidates:
@@ -170,6 +170,8 @@ def scan():
     old = enc(state)
     if state.get('pages') or state['receipts']:
         flush(state)
+        prior = save(state, prior)
+        old = enc(state)
     candidates = []
     queries = 0
     live = set()
@@ -192,7 +194,7 @@ def scan():
                     del state['waiting'][key]
                     continue
             else:
-                if queries>=16:
+                if queries>=100:
                     continue
                 files = api('pulls/'+str(r['pr'])+'/files?per_page=100')
                 queries+=1
@@ -258,6 +260,7 @@ def commit(feed, rows):
         changes.append(dict(path='docs/v2/'+path,mode='100644',type='blob',sha=obj['sha']))
     tree = api('git/trees',dict(base_tree=tree,tree=changes))['sha']
     new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified V2 scores from run '+RUN))['sha']
+    # Revalidate every selected PR immediately before the fast-forward.
     check(all(current(r) for r in rows))
     check(api('git/refs/heads/main',dict(sha=new,force=False),'PATCH')['object']['sha']==new)
     return new
@@ -279,7 +282,7 @@ def publish():
     for r in batch:
         key = r['key']
         result = results[key]
-        if not current(r):
+        if result is None or not current(r):
             continue
         if 'error' not in result:
             f = frame(r,result)

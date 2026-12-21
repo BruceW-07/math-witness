@@ -18,7 +18,7 @@ jobs:
       statuses: write
       pages: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 15
     outputs:
       batch: ${{ steps.queue.outputs.batch }}
     steps:
@@ -64,7 +64,7 @@ jobs:
       actions: read
       contents: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 32
+    timeout-minutes: 70
     outputs:
       results: ${{ steps.check.outputs.results }}
     steps:
@@ -89,7 +89,7 @@ jobs:
       statuses: write
       pages: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

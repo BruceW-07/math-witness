@@ -69,24 +69,33 @@ if __name__ == '__main__':
         endpoint = ('https://api.github.com/repos/ZJUVAI/math-witness/actions/runs/'
                     + os.environ['GITHUB_RUN_ID'] + '/attempts/'
                     + os.environ['GITHUB_RUN_ATTEMPT'] + '/jobs?per_page=100')
-        req = urllib.request.Request(endpoint,headers={'Authorization':'Bearer '+token,
-                                                       'User-Agent':'Math-Witness-V2'})
+        headers = {'Authorization':'Bearer '+token,'User-Agent':'Math-Witness-V2'}
         for _ in range(6):
-            with urllib.request.build_opener(FixedHost).open(req,timeout=25) as response:
-                jobs = json.load(response)['jobs']
+            jobs = []
+            for page in range(1, 4):
+                req = urllib.request.Request(endpoint + '&page='+str(page), headers=headers)
+                with urllib.request.build_opener(FixedHost).open(req,timeout=25) as response:
+                    part = json.load(response)
+                jobs.extend(part['jobs'])
+                if len(jobs)>=part['total_count']:
+                    break
             outcomes = {job['name']:job['conclusion'] for job in jobs}
             if all(outcomes.get('Replay '+row['key']) for row in batch):
                 break
             time.sleep(4)
         else:
             raise RuntimeError('Missing hosted replay outcomes. Keep submissions queued.')
-        results = {}
-        for row in batch:
+        # A failed entry must not invalidate other authors' independent results.
+        from concurrent.futures import ThreadPoolExecutor
+        def evaluate(row):
             if outcomes['Replay '+row['key']] != 'success':
-                results[row['key']] = {'error':'replay'}
-                continue
+                return {'error':'replay'}
             try:
-                results[row['key']] = verify(row, download(row))
+                return verify(row, download(row))
             except (Invalid, ArithmeticError, ValueError, TypeError, subprocess.TimeoutExpired):
-                results[row['key']] = {'error':'verify'}
+                return {'error':'verify'}
+            except OSError:
+                return None  # Transient network failure. Leave this item in the queue.
+        with ThreadPoolExecutor(max_workers=4) as workers:
+            results = {r['key']:v for r,v in zip(batch,workers.map(evaluate,batch))}
         output('results',results)
