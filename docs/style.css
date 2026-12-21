@@ -341,3 +341,21 @@ button.submission-columns:hover,button.submission-columns[aria-pressed=true]{bac
  #people .profile-stats .contribution{flex:1;min-width:0}
  #people .profile-stats dt{text-wrap:balance}
 }
+
+.community-table{font-variant-numeric:tabular-nums}
+.community-table :is(th,td):first-child{min-width:120px;overflow-wrap:anywhere}
+.community-table td:nth-child(3){font-weight:600;color:var(--blue)}
+#people .result-stats .contribution{flex:1;padding-inline:12px;text-align:left}
+#people .result-stats .contribution:first-child{padding-left:0;flex:.78}
+#people .result-stats .contribution:last-child{padding-right:0}
+#people .result-stats dt{text-wrap:balance}
+@media(max-width:680px){
+ .community-table,.community-table :is(thead,tbody){display:block}
+ .community-table tr{display:grid;grid-template-columns:minmax(0,1fr) 20% 27%;border-bottom:1px solid var(--line)}
+ .community-table :is(th,td){padding:10px 8px;font-size:14px;border:0}
+ .community-table :is(th,td):first-child{min-width:0}
+ .community-table :is(th,td):nth-child(n+4){display:none}
+ .community-table td{padding-bottom:3px}
+ .community-table tbody tr:after{content:attr(data-summary);grid-column:1/-1;text-align:left;color:var(--ink2);padding:0 8px 10px;white-space:normal;font-size:12px}
+ #people .result-stats .contribution{padding-inline:8px}
+}

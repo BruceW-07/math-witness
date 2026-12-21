@@ -138,15 +138,23 @@ function models(view){
 }
 for(const b of $('board-tabs').children)b.onclick=()=>models(b.dataset.view);
 models('overall');
+const communityRule='Your highest challenge score in each family counts once. Each point above 60 counts twice.';
 function userTable(holder,users){
- lineTable(holder,['Contributor','Rank','Verified','Instances','Breakthroughs','Points'],users.map(u=>{
+ const rows=lineTable(holder,['Contributor','Rank','Points','Families','Matched','Breakthroughs','Verified'],users.map(u=>{
   const name=document.createElement('a');name.textContent=u.name+' ↗';name.href='#profiles='+u.id;
   name.onclick=e=>{e.preventDefault();profile(u.id)};
-  return [name,u.rank?'#'+u.rank:'—',u.verified,u.sizes,u.breakthroughs,u.points];
+  return [name,u.rank?'#'+u.rank:'—',u.points,u.families,u.matched,u.breakthroughs,u.verified];
  }));
+ rows.closest('table').className='community-table';
+ users.forEach((u,i)=>{
+  rows.children[i].dataset.summary=[
+   u.families+(u.families===1?' family':' families'),u.matched+' matched',
+   u.breakthroughs+' above',u.verified+' verified'
+  ].join(' · ');
+ });
 }
 function community(){
- $('communityNote').textContent=atlas.users.length?'Each challenge counts once. Only points above 60 contribute to the total.':'No verified community submissions yet.';
+ $('communityNote').textContent=atlas.users.length?communityRule:'No verified community submissions yet.';
  userTable($('users'),atlas.users);
 }
 community();
@@ -204,7 +212,7 @@ function profileResults(user,root){
  // Rounded scores may carry a strict inequality at the reference or bound.
  const byScore=({f})=>Number(String(f.points).replace(/^[<>]/,''))||0;
  const side=({f})=>({'<':-1,'>':1})[String(f.points)[0]]||0;
- items.sort((a,b)=>Number(b.h.best)-Number(a.h.best)||byScore(b)-byScore(a)||side(b)-side(a));
+ items.sort((a,b)=>Number(b.h.familyPoints!=null)-Number(a.h.familyPoints!=null)||Number(b.h.best)-Number(a.h.best)||byScore(b)-byScore(a)||side(b)-side(a));
  if(!items.length)return;
  const stage=profileElement('section',root,'profile-feature');
  const listing=items.length>1?profileElement('section',root,'profile-list'):null;
@@ -219,7 +227,8 @@ function profileResults(user,root){
   profileElement('div',detail,'result-field',t.id+' · '+t.field);
   node('h3',t.title,detail);
   const stats=profileElement('dl',detail,'result-stats');
-  profileMetric(stats,'Challenge score',f.points);
+  profileMetric(stats,'Score',f.points);
+  profileMetric(stats,'Points earned',h.familyPoints??'—');
   profileMetric(stats,'Community rank','#'+h.rank);
   comparison(detail,t,f);
   const link=node('a','View construction',detail);
@@ -244,7 +253,8 @@ function profileResults(user,root){
     });
     btn.className='submission-columns';
     const title=node('span',t.title,btn);
-    node('small',t.id+(h.best?' · Personal best':''),title);
+    const credit=h.familyPoints!=null?'+'+h.familyPoints+' pts':'Not counted';
+    node('small',t.id+' · '+credit,title);
     node('span',short(f.value),btn).title=f.value;
     node('span','#'+h.rank,btn);
     node('span',f.points,btn);
@@ -254,7 +264,7 @@ function profileResults(user,root){
  const saved=items.findIndex(r=>r.h.key===root.dataset.pinned);
  select(Math.max(0,saved));
  const note=profileElement('p',root,'contribution-rule');
- note.append('For each challenge, only the part of the best score above 60 counts toward the leaderboard.');
+ note.append(communityRule+' Totals use unrounded scores.');
 }
 function profile(id){
  const root=$('profilesContent'),user=atlas.users.find(u=>u.id===id);

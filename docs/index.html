@@ -8,9 +8,9 @@
 <link rel="canonical" href="https://zjuvai.cn/math-witness/">
 <title>Math Witness · Mathematical Constructions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230c1a3d'/%3E%3Cpath d='M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z' fill='%23f3c96b'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?rev=d6071998065b51d7">
+<link rel="stylesheet" href="style.css?rev=7908674530d382ab">
 <link rel="stylesheet" href="catalogue.css?rev=8c9f1bdbde1ece14">
-<script defer src="data.js?rev=64dd8d52bd1fdd4e"></script><script defer src="witness.js?rev=43a4caf1d79e18e4"></script><script defer src="viewer.js?rev=dcd9a765138b2a4c"></script><script defer src="catalogue.js?rev=6711e22ae724544a"></script><script defer src="briefs.js?rev=35e560b9a0a111dd"></script><script defer src="definitions.js?rev=a98e1c446e26721c"></script><script defer src="curation.js?rev=546cbcadc3773109"></script><script defer src="app.js?rev=9269bfd54b6744ef"></script><link rel="stylesheet" href="opening.css?rev=4b22104b59c82727">
+<script defer src="data.js?rev=64dd8d52bd1fdd4e"></script><script defer src="witness.js?rev=43a4caf1d79e18e4"></script><script defer src="viewer.js?rev=dcd9a765138b2a4c"></script><script defer src="catalogue.js?rev=6711e22ae724544a"></script><script defer src="briefs.js?rev=35e560b9a0a111dd"></script><script defer src="definitions.js?rev=a98e1c446e26721c"></script><script defer src="curation.js?rev=546cbcadc3773109"></script><script defer src="app.js?rev=7edf2c646dc097bb"></script><link rel="stylesheet" href="opening.css?rev=4b22104b59c82727">
 <script defer src="traces.js?rev=2f9aabdfdad62d6f"></script><script defer src="opening.js?rev=33d32862badc57f7"></script>
 <link rel="stylesheet" href="card.css?rev=3fea94a2bf500aca">
 
@@ -77,7 +77,10 @@
 <div class="formula">60 × (x − L) / (S − L) × (T − S) / (T − x)</div>
 <p>From the reference to the bound, the score measures the share of the remaining interval closed.</p>
 <div class="formula">60 + 40 × (x − S) / (T − S)</div>
-<p>Closing half the interval earns 80 points. A result beyond the bound calls for review. Comparisons use exact objectives before rounding. The snapshot averages sizes within each family, then averages all families. Only full coverage qualifies for an overall score.</p>
+<p>Closing half the interval earns 80 points. A result beyond the bound calls for review. Comparisons use exact objectives before rounding. The model leaderboard averages sizes within each family, then averages all families. Only full coverage qualifies for an overall model score.</p>
+<p>For the <a class="link" href="#community">community leaderboard</a>, take your highest verified challenge score S in each problem family. Add the points from those families to get your total.</p>
+<div class="formula">Family points = S + max(0, S − 60)</div>
+<p>A score of 45 earns 45 points. A score of 70 earns 80 points, including a 10-point bonus for beating the Reference. A perfect score earns 140 points.</p>
 <p>Sol results come from the original 10-minute trials. Time here refers to research and coding. A downloaded kit verifies the output and packages the source. It does not run your program or post scores online. Keep your archive and receipt.</p>
 </details>
 </section>
@@ -85,7 +88,10 @@
 <div class="line"><h2>Model leaderboard</h2><div class="mode" id="board-tabs"><button data-view="overall" aria-pressed="true">Overall</button><button data-view="family">By family</button><button data-view="paired">Head to head</button></div></div>
 <p id="boardNote"></p><div id="modelRows" class="scroll"></div></section>
 <section id="community"><div class="line"><h2>Community leaderboard</h2><a href="#profiles" class="link">Browse profiles ↗</a></div><p id="communityNote"></p><div id="users" class="scroll"></div>
-<details><summary>How community ranks work</summary><p>One best result per participant and instance. Higher or lower exact objectives win as specified. Equal objectives share a rank. The overall total adds points above 60 on Challenge instances, with the number of breakthroughs breaking ties. Models are separate.</p></details></section>
+<details><summary>How community ranks work</summary>
+<p>Your total is the sum of your family points. Only scored challenges qualify. If you score 45 and 70 on two sizes in one family, the 70 earns 80 points for that family. Repeated submissions cannot add extra points. All verified programs remain on your profile.</p>
+<p>We rank by unrounded total points, then by families above the Reference (Breakthroughs), then by families exactly at the Reference (Matched). Remaining ties share a rank.</p>
+<p>Each challenge has a separate ranking based on the exact objective. Equal objectives share a rank. Community bonuses do not affect model scores.</p></details></section>
 </main><div class="atlas"><div class="shell"><section id="problems">
 <div class="atlas-head"><h2>Problem atlas</h2><span id="totals"></span></div>
 <p class="atlas-guide">Open a family to explore sizes and compare verified results. Animations show finished constructions.</p>
