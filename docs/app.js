@@ -114,8 +114,10 @@ function models(view){
  const rows=$('modelRows');rows.scrollTop=0;
  if(view==='overall'){
   $('boardNote').textContent='Only models with results on all '+challenge.length+' challenges receive an overall score. Each problem family has equal weight.';
+  const leader=document.createElement('span');
+  leader.append(rankBadge(1),'  Sol 6.2 high');
   lineTable(rows,['Model','Track','Budget','Coverage','Above','Tied','Below','Score'],[
-   ['#1   Sol 6.2 high','Program','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),pilotScore.toFixed(2)],
+   [leader,'Program','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),pilotScore.toFixed(2)],
    [action('Astra 6.3 high ↗',()=>models('paired')),'Archived JSON','30 min',challenge.filter(t=>resultsFor(t,'astra')).length+' / '+challenge.length,'—','—','—','—']
   ]);
  }else if(view==='family'){
@@ -144,7 +146,7 @@ function userTable(holder,users){
  const rows=lineTable(holder,['Contributor','Rank','Points','Families','Matched','Breakthroughs','Verified'],users.map(u=>{
   const name=document.createElement('a');name.textContent=u.name+' ↗';name.href='#profiles='+u.id;
   name.onclick=e=>{e.preventDefault();profile(u.id)};
-  return [name,u.rank?'#'+u.rank:'—',u.points,u.families,u.matched,u.breakthroughs,u.verified];
+  return [name,u.rank?rankBadge(u.rank):'—',u.points,u.families,u.matched,u.breakthroughs,u.verified];
  }));
  rows.closest('table').className='community-table';
  users.forEach((u,i)=>{
@@ -166,7 +168,7 @@ function profileElement(tag,parent,cls,text=''){
 }
 function profileMetric(holder,title,value){
  const box=profileElement('div',holder,'contribution');
- node('dt',title,box);node('dd',value,box);
+ node('dt',title,box);node('dd','',box).append(value);
 }
 // Keep the position in objective units. Scores use a different, nonlinear scale.
 function objectivePosition(base,ref,value){
@@ -203,7 +205,7 @@ function comparison(container,t,f){
 }
 function profileResults(user,root){
  const stats=profileElement('dl',$('profileHeader'),'profile-stats');
- profileMetric(stats,'Overall rank','#'+user.rank);
+ profileMetric(stats,'Overall rank',rankBadge(user.rank,'#'));
  profileMetric(stats,'Leaderboard points',user.points);
  profileMetric(stats,'Verified programs',user.verified);
  const items=user.history.map(h=>{
@@ -230,7 +232,7 @@ function profileResults(user,root){
   const stats=profileElement('dl',detail,'result-stats');
   profileMetric(stats,'Score',f.points);
   profileMetric(stats,'Points earned',h.familyPoints??'—');
-  profileMetric(stats,'Community rank','#'+h.rank);
+  profileMetric(stats,'Community rank',rankBadge(h.rank,'#'));
   comparison(detail,t,f);
   const link=node('a','View construction',detail);
   link.href='#task='+t.id+'&entry='+h.key;
@@ -257,7 +259,7 @@ function profileResults(user,root){
     const credit=h.familyPoints!=null?'+'+h.familyPoints+' pts':'Not counted';
     node('small',t.id+' · '+credit,title);
     node('span',short(f.value),btn).title=f.value;
-    node('span','#'+h.rank,btn);
+    btn.append(rankBadge(h.rank));
     node('span',f.points,btn);
     listing.append(btn);buttons.push(btn);
   });

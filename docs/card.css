@@ -22,8 +22,8 @@
 #entries table{table-layout:fixed;white-space:normal}
 #entries th,#entries td{padding:14px 7px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;vertical-align:middle}
 #entries th{background:transparent;color:#66789b;font-weight:400;font-size:13px;padding-top:5px;padding-bottom:10px}
-#entries :is(th,td):first-child{width:9%;text-align:center}
-#entries :is(th,td):nth-child(2){width:39%;text-align:left}
+#entries :is(th,td):first-child{width:50px;min-width:0;text-align:center;padding-inline:2px}
+#entries :is(th,td):nth-child(2){width:36%;text-align:left}
 #entries :is(th,td):nth-child(3){width:31%}
 #entries tbody tr{cursor:pointer}
 #entries tbody tr:hover,#entries tbody tr.current{background:#ecf2ff}
@@ -31,7 +31,7 @@
 #entries td:last-child{font-weight:600}
 #entries td button{color:var(--ink);text-align:left}
 #entries td small{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
-#entries td small button{color:#295aab}
+#entries td small button{color:#295aab;font-size:12px;line-height:1.4}
 #detail .actions{gap:12px;margin:28px 0 21px}
 #detail .actions>*{font-size:14px;height:43px;border-radius:24px}
 #detail details{margin:0;border-top:1px solid var(--line);padding:14px 0;font-size:14px}

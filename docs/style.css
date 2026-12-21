@@ -359,3 +359,9 @@ button.submission-columns:hover,button.submission-columns[aria-pressed=true]{bac
  .community-table tbody tr:after{content:attr(data-summary);grid-column:1/-1;text-align:left;color:var(--ink2);padding:0 8px 10px;white-space:normal;font-size:12px}
  #people .result-stats .contribution{padding-inline:8px}
 }
+
+.rank-badge{display:inline-flex;align-items:center;justify-content:flex-end;gap:.28em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank-badge [data-medal]{display:inline-flex;align-items:center}
+.rank-badge [data-medal]::before{content:attr(data-medal);display:block;font:normal min(1.08em,23px)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#modelRows .rank-badge{margin-right:.35em}
+.submission-columns .rank-badge{align-self:center}

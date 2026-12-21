@@ -1,4 +1,18 @@
 'use strict';
+// A tie receives the same medal everywhere, regardless of row order.
+function rankBadge(place, prefix=''){
+ const badge=document.createElement('span');
+ badge.className='rank-badge';
+ const medal=['🥇','🥈','🥉'][place-1];
+ if(medal){
+  const icon=document.createElement('span');
+  icon.setAttribute('aria-hidden','true');
+  icon.dataset.medal=medal;
+  badge.append(icon);
+ }
+ badge.append(prefix+place);
+ return badge;
+}
 // The 2.2 s clock belongs to the page, not to a particular card or dialog.
 const viewer=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), resources=new Map(), visible=new Map();
@@ -209,7 +223,7 @@ const viewer=(()=>{
        link.addEventListener('click',e=>e.stopPropagation());
        node('small','',who).append(link);
      }else node('small',f.key==='sol'?'10 min · High':'Model',who);
-     return [f.place,who,short(f.value),f.points];
+     return [rankBadge(f.place),who,short(f.value),f.points];
    }));
    [...rows.children].forEach((row,j)=>{
      const f=top[j];row.dataset.key=f.key;row.cells[2].title=f.value;
@@ -252,7 +266,12 @@ const viewer=(()=>{
     if(b.title!==label)b.title=label;
     if(b.dataset.key!==r.key){
      b.dataset.key=r.key;
-     b.lastChild.textContent=b.entry?'':(r.place?'#'+r.place+' · ':'')+r.who+' · '+short(r.value);
+     const meta=b.lastChild;
+     meta.replaceChildren();
+     if(!b.entry){
+      if(r.place)meta.append(rankBadge(r.place,'#'),' · ');
+      meta.append(r.who+' · '+short(r.value));
+     }
     }
    }
  }
