@@ -1,5 +1,6 @@
 """Trusted, serialized queue and release jobs. Only run on upstream main."""
 import base64
+from fractions import Fraction
 import time
 import json
 import os
@@ -180,6 +181,11 @@ def receipt(r, result, recover=True):
                 '[View construction]('+URL+'#task='+key+'&entry='+result['entry']+') · '
                 '[View profile]('+URL+'#profiles='+r['author'].lower()+')\n\n'
                 'Output SHA-256 `'+result['digest']+'`. Pages may take a few minutes to refresh.')
+        delta = Fraction(result['objective']) - Fraction(t['s'])
+        if t.get('group') == 'Challenge' and (delta > 0 if t['dir'] == 'max' else delta < 0):
+            text += ('\n\n**Above Reference** · Eligible for research review. '
+                     'If an independent verification package becomes available, '
+                     'you can download it from your result page.')
     body = ('### Math Witness · '+title+'\n\n'+text+'\n\n[Hosted test]('+result.get('run',LINK)+
             ')\n\nSubmission `'+r['head']+'`\n\n'+tag)
     comment = prev or api(path,dict(body=body))

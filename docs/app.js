@@ -211,6 +211,7 @@ function profileResults(user,root){
  const side=({f})=>({'<':-1,'>':1})[String(f.points)[0]]||0;
  items.sort((a,b)=>Number(b.h.familyPoints!=null)-Number(a.h.familyPoints!=null)||Number(b.h.best)-Number(a.h.best)||byScore(b)-byScore(a)||side(b)-side(a));
  if(!items.length)return;
+ let review;
  const stage=profileElement('section',root,'profile-feature');
  const listing=items.length>1?profileElement('section',root,'profile-list'):null;
  const buttons=[];
@@ -236,6 +237,7 @@ function profileResults(user,root){
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
    e.preventDefault();openTask(t,h.key);
   };
+  review?.show(t,f,detail);
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  }
  if(listing){
@@ -262,6 +264,14 @@ function profileResults(user,root){
  }
  const saved=items.findIndex(r=>r.h.key===root.dataset.pinned);
  select(Math.max(0,saved));
+ researchFor('profiles/'+user.id).then(data=>{
+  if(!data||!stage.isConnected)return;
+  review=data;
+  review.downloads(items,stage);
+  buttons.forEach((b,i)=>review.label(items[i].t,items[i].f,b.firstElementChild));
+  const selected=items.find(item=>item.h.key===root.dataset.selected);
+  if(selected)review.show(selected.t,selected.f,stage.querySelector('.profile-details'));
+ });
  const note=profileElement('p',root,'contribution-rule');
  note.append(communityRule+' Totals use unrounded scores.');
 }

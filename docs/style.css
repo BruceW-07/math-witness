@@ -371,3 +371,16 @@ small.above-reference,#entries td small.above-reference,.submission-columns smal
 }
 .result-field small.above-reference{display:inline-block;margin-left:10px}
 #origin .above-reference{color:inherit;margin:0}
+
+/* Research verification belongs to one construction, independent of current rank. */
+.submission-columns small.research-mark{color:#12604e;font-weight:600}
+.research-result{margin-top:16px;padding:14px 16px;background:#eef7f5;border-left:3px solid #24846d;color:var(--ink2);font:14px/1.5 var(--sans);text-align:left}
+.research-result strong{display:block;color:#125844;margin-bottom:4px}
+.research-result>div:last-child{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:9px}
+.research-result a{color:var(--blue);font-weight:600}
+.research-result a[download]{color:#125844;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:540px){.research-result{padding:12px;font-size:13px}}
+.research-downloads{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;margin:0 0 16px}
+.research-downloads a{font-weight:600;color:var(--blue)}
+@media(max-width:540px){.research-downloads strong{width:100%}}
+.research-downloads .research-guide{flex-basis:100%;color:var(--ink2);font-size:13px;line-height:1.5}

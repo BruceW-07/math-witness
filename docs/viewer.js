@@ -20,6 +20,12 @@ function aboveReference(t,f){
  const [s,d=1n]=t.s.split('/').map(BigInt);
  return t.dir==='max'?x*d>s*y:x*d<s*y;
 }
+async function researchFor(scope){
+ try{
+  const index=await import('./research.js?rev=af94463740666d8d');
+  return await index.load(scope);
+ }catch(error){console.warn('Verification packages unavailable',error.message)}
+}
 function referenceMark(parent){
  const mark=node('small','Above Reference',parent);
  mark.className='above-reference';
@@ -141,6 +147,14 @@ const viewer=(()=>{
    $('readout').title=frame.value;
    $('origin').textContent=frame.who==='CPU demo'?frame.points+' points · Verified demo · Unranked':'';
    if(aboveReference(scene.task,frame))referenceMark($('origin'));
+   $('researchResult').replaceChildren();
+   if(frame.author){
+    const active=mount;
+    researchFor('tasks/'+scene.task.id).then(review=>{
+     if(mount===active&&active.index===i&&$('researchResult').childElementCount===0)
+      review?.show(scene.task,frame,$('researchResult'));
+    });
+   }
    if(blob)URL.revokeObjectURL(blob);
    blob=URL.createObjectURL(new Blob([frame.raw],{type:'application/json'}));
    $('json').href=blob;$('json').download=scene.task.id+'-'+frame.key+'.json';
@@ -162,7 +176,7 @@ const viewer=(()=>{
   hide();const token=seq;
   delete $('stage').dataset.record;$('stage')._lastPaint='';$('stage').width=1;$('readout').textContent='Loading…';
   $('atlasActions').replaceChildren();
-  for(const id of ['entries','legend','choices','origin'])$(id).replaceChildren();
+  for(const id of ['entries','legend','choices','origin','researchResult'])$(id).replaceChildren();
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
   for(const sibling of tasks.filter(u=>u.f===t.f)){
@@ -190,7 +204,11 @@ const viewer=(()=>{
   if(key==='leader')history.replaceState(null,'','#task='+t.id+'&entry='+frames[idx].key);
   manual=idx>=0?idx:reduced.matches?0:null;stopped=localTime();
   $('playback').hidden=frames.length<2;
-  frames.forEach((r,i)=>$('choices').append(action(r.who,()=>choose(i))));
+  frames.forEach((r,i)=>{
+   const repeated=r.author&&frames.some(q=>q.author===r.author&&q.key!==r.key);
+   const label=repeated?r.who+' · '+short(r.value):r.who;
+   $('choices').append(action(label,()=>choose(i)));
+  });
   const top=t.frames.filter(f=>f.place && f.place<=5).sort((a,b)=>a.place-b.place).slice(0,5);
   if(!top.length)node('p',t.id==='OR04-684'?'CPU replay exceeded the time budget. No score awarded.':t.trial||'Awaiting the first verified program.',$('entries'));
   else{
