@@ -287,7 +287,7 @@ function compare(scene){
  menu.hidden=true;
  get('.lab-top span').textContent=task.id+' · Verified constructions';
  trace={frames:set,comparison:true};
- info=[task.title,'Objective comparison','Objective '+(task.dir==='min'?'↓':'↑'),'Compare the search base, available program outputs and reference. Each point represents a separate construction.','',(c,row)=>viewer.draw(c,{x:-260,y:-260,w:520,h:520},scene,row.slot,0)];
+ info=[task.title,'Record comparison','Record '+(task.dir==='min'?'↓':'↑'),'Compare the search base, available program outputs and reference. Each point represents a separate construction.','',(c,row)=>viewer.draw(c,{x:-260,y:-260,w:520,h:520},scene,row.slot,0)];
  prepare();
 }
 window.searchTools={attach(scene){

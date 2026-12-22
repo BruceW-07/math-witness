@@ -181,7 +181,7 @@ function objectivePosition(base,ref,value){
 function comparison(container,t,f){
  const graph=profileElement('div',container,'comparison');
  const direction=t.dir==='min'?'lower is better':'higher is better';
- profileElement('span',graph,'measure-caption','Objective · '+direction);
+ profileElement('span',graph,'measure-caption','Record · '+direction);
  const pos=objectivePosition(t.l,t.s,f.value);
  const scale=profileElement('div',graph,'objective-scale');
  const labels=[['Search Base',t.l],['Result',f.value],['Reference',t.s]];
@@ -241,7 +241,7 @@ function profileResults(user,root){
  if(listing){
   node('h3','Verified submissions',listing);
   const header=profileElement('div',listing,'submission-columns');
-  for(const label of ['Challenge','Objective','Rank','Score'])node('span',label,header);
+  for(const label of ['Challenge','Record','Rank','Score'])node('span',label,header);
   items.forEach(({t,h,f},i)=>{
     const btn=action('',()=>{
       // Keep an explicitly selected history entry while new results arrive.

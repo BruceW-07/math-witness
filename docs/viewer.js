@@ -194,7 +194,7 @@ const viewer=(()=>{
   const top=t.frames.filter(f=>f.place && f.place<=5).sort((a,b)=>a.place-b.place).slice(0,5);
   if(!top.length)node('p',t.id==='OR04-684'?'CPU replay exceeded the time budget. No score awarded.':t.trial||'Awaiting the first verified program.',$('entries'));
   else{
-   const rows=lineTable($('entries'),['#','Constructor',t.dir==='min'?'Objective ↓':'Objective ↑','Score'],top.map(f=>{
+   const rows=lineTable($('entries'),['#','Constructor',t.dir==='min'?'Record ↓':'Record ↑','Score'],top.map(f=>{
      const who=document.createElement('div');
      who.append(action(f.who,()=>choose(frames.findIndex(r=>r.key===f.key))));
      if(f.author){
