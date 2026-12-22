@@ -31,6 +31,17 @@
    for(const u of feed.users){
      if(!Array.isArray(u.history)||!u.history.every(e=>staged.some(([t,item])=>t.id===e.task&&item.frames.some(f=>f.author===u.id&&f.key===e.key))))throw Error('Orphan result');
    }
+   // A lagging CDN or an out-of-order response must never erase accepted results.
+   for(const id of previous){
+     const incoming=changed.has(id)&&staged.find(([task])=>task.id===id)[1];
+     const retained=new Map(incoming?incoming.scene.frames.map(f=>[f.key,f]):[]);
+     for(const f of window.renderUpdates[id].frames){
+       if(!f.author)continue;
+       const next=retained.get(f.key);
+       if(!next||next.sha!==f.sha||next.author!==f.author||next.value!==f.value)
+         return false;
+     }
+   }
    const affected=new Set([...previous,...changed]);
    window.renderUpdates??={};
    for(const id of previous)if(!changed.has(id)){
@@ -48,6 +59,7 @@
      profile(new URLSearchParams(location.hash.slice(1)).get('profiles')||'');$('people').scrollTop=top
    }
    document.documentElement.dataset.synced='true';
+   return true;
  }
  if(window.initialFeed)apply(window.initialFeed).catch(e=>console.warn('Keeping the original panel',e.message));
  if(location.protocol==='file:'){
@@ -80,26 +92,54 @@
     ?'Showing the last verified standings. Retrying the update…'
     :'Verified standings are temporarily unavailable. Retrying…';
  }
+ // The repository publishes immutable snapshots independently of Pages.
+ // Public reads are infrequent, credential-free and optional. Pages stays usable
+ // on networks that block GitHub or share a rate-limited public address.
+ const repository='https://raw.githubusercontent.com/ZJUVAI/math-witness/main/docs/';
+ let probeAfter=0,lastPages=null;
+ async function read(path,remote,pointer){
+   const url=(remote?repository:'')+path+(pointer?'?generation='+Math.floor(Date.now()/30000):'');
+   const options={credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(pointer?5000:60000)};
+   if(pointer)options.cache='no-store';
+
+   const response=await fetch(url,options);
+   if(!response.ok)throw Error('Snapshot request failed: '+response.status);
+   return response;
+ }
+ async function pointer(remote){
+   const next=(await (await read('revision.json',remote,true)).json()).revision;
+   if(typeof next!=='string'||!/^[0-9a-f]{64}$/.test(next))throw Error('Invalid leaderboard revision');
+   return next;
+ }
+ async function install(next,remote){
+   if(next===revision)return true;
+   const bytes=await (await read('updates/'+next+'.json',remote,false)).arrayBuffer();
+   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+   if(Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('')!==next)throw Error('Stale snapshot');
+   if(!await apply(JSON.parse(new TextDecoder().decode(bytes))))return false;
+   revision=next;
+   document.documentElement.dataset.standingsRevision=next;
+   return true;
+ }
  async function refresh(){
    if(document.hidden||busy)return;
    busy=true;
    try{
-     const response=await fetch('revision.json?generation='+Math.floor(Date.now()/30000),{cache:'no-store'});
-     if(!response.ok)throw Error('Leaderboard request failed');
-     const next=(await response.json()).revision;
-     if(!/^[0-9a-f]{64}$/.test(next))throw Error('Invalid leaderboard revision');
-     if(next===revision){
-       if($('communityNote').dataset.retry){community(true);delete $('communityNote').dataset.retry}
-       return;
+     const probe=Date.now()>=probeAfter;
+     if(probe)probeAfter=Date.now()+60000;
+     const [site,live]=await Promise.all([pointer(false).catch(()=>null),
+       probe?pointer(true).catch(()=>null):null]);
+     if(live&&live!==site){
+       try{
+         if(await install(live,true)&&site&&!lastPages)lastPages=site;
+       }catch(e){console.warn('Repository update deferred',e.message)}
      }
-     const bytes=await (await fetch('updates/'+next+'.json')).arrayBuffer();
-     if(!crypto.subtle)throw Error('Verification requires a secure origin');
-     {
-       const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-       if(Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('')!==next)throw Error('Stale snapshot');
+     if(site&&site!==lastPages){
+       await install(site,false);
+       lastPages=site;
      }
-     await apply(JSON.parse(new TextDecoder().decode(bytes)));revision=next;
-     delete $('communityNote').dataset.retry;
+     if(!revision||(!site&&!live))throw Error('No reachable snapshot');
+     if($('communityNote').dataset.retry){community(true);delete $('communityNote').dataset.retry}
    }catch(e){unavailable();console.warn('Keeping the previous verified revision',e.message)}
    finally{busy=false}
  }
