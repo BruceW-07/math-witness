@@ -15,7 +15,7 @@ import io
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bench import output, points, download, FixedHost
 from core import SITE, sha, tasks
-from board import enc, check, emit
+from board import enc, check, emit, validated_atlas
 from rendered_result import enrich
 
 REPO = 'ZJUVAI/math-witness'
@@ -277,6 +277,7 @@ def frame(row, result):
 
 
 def commit(feed, rows):
+    validated_atlas(SITE, feed)
     parent = api('git/ref/heads/main')['object']['sha']
     def info(path):
         return api('contents/docs/'+path+'?ref='+parent)

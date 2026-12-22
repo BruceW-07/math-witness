@@ -107,7 +107,6 @@ viewer.start();
 const count=rel=>challenge.filter(t=>t.result===rel).length;
 
 const {action,lineTable}=viewer;
-const resultsFor=(t,k)=>t.frames.find(f=>f.key===k);
 const jump=(t,k,label)=>action(label,()=>openTask(t,k));
 function models(view){
  for(const b of $('board-tabs').children)b.setAttribute('aria-pressed',b.dataset.view===view);
@@ -117,26 +116,17 @@ function models(view){
   const leader=document.createElement('span');
   leader.append(rankBadge(1),'  Sol 6.2 high');
   lineTable(rows,['Model','Track','Budget','Coverage','Above','Tied','Below','Score'],[
-   [leader,'Program','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),pilotScore.toFixed(2)],
-   [action('Astra 6.3 high ↗',()=>models('paired')),'Archived JSON','30 min',challenge.filter(t=>resultsFor(t,'astra')).length+' / '+challenge.length,'—','—','—','—']
+   [leader,'Program','10 min',challenge.filter(t=>t.x).length+' / '+challenge.length,count('Above'),count('Tie'),count('Below'),pilotScore.toFixed(2)]
   ]);
  }else if(view==='family'){
   $('boardNote').textContent='Select a family to inspect each size and jump to a result.';
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
   for(const f of [...new Set(tasks.map(t=>t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>t.f===f).title,f));
   const div=node('div','',rows);select.value='DS03';
-  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points','Astra · JSON'],tasks.filter(t=>t.f===select.value).map(t=>{
-   const a=resultsFor(t,'astra');
-   return [jump(t,null,t.id),coreIds.has(t.id)?'Core':t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points,a?jump(t,'astra',short(a.value)):'—'];
+  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points'],tasks.filter(t=>t.f===select.value).map(t=>{
+   return [jump(t,null,t.id),coreIds.has(t.id)?'Core':t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',t.points];
   }));
   select.onchange();
- }else{
-  const stats=[1,0,-1].map(v=>atlas.paired.filter(p=>p[1]===v).length);
-  $('boardNote').textContent='Historical comparison only. Across '+atlas.paired.length+' shared instances, Astra leads on '+stats[0]+', ties on '+stats[1]+' and trails on '+stats[2]+'. The budgets and submission protocols differ.';
-  lineTable(rows,['Instance','Track','Sol · 10 min','Astra · 30 min','Exact comparison'],atlas.paired.map(([id,d])=>{
-   const t=lookup(id);
-   return [jump(t,null,id),t.group,jump(t,'sol',short(t.x)),jump(t,'astra',short(resultsFor(t,'astra').value)),d>0?'Astra ahead':d<0?'Sol ahead':'Tie'];
-  }));
  }
 }
 for(const b of $('board-tabs').children)b.onclick=()=>models(b.dataset.view);
@@ -156,8 +146,8 @@ function userTable(holder,users){
   ].join(' · ');
  });
 }
-function community(){
- $('communityNote').textContent=atlas.users.length?communityRule:'No verified community submissions yet.';
+function community(ready=false){
+ $('communityNote').textContent=atlas.users.length?communityRule:ready?'No verified community submissions yet.':'Loading verified results…';
  userTable($('users'),atlas.users);
 }
 community();

@@ -13,7 +13,8 @@
      const {id,prior,scene,frames}=item;
      if(changed.has(id)||initial.get(id)?.revision!==prior||id!==scene.id||scene.frames.length!==frames.length)throw Error('Scene version mismatch');
      scene.frames.forEach((f,j)=>{
-       if(['key','value','points','who','author'].some(key=>f[key]!==frames[j][key]))throw Error('Result mismatch');
+       const mismatch=['key','value','points','who','author'].find(key=>f[key]!==frames[j][key]);
+       if(mismatch)throw Error('Result mismatch on '+id+' / '+f.key+' / '+mismatch);
        JSON.parse(f.raw);
      });
      const t=lookup(id),keys=new Set(frames.map(f=>f.key));
@@ -40,7 +41,7 @@
      t.w=item.best??initial.get(t.id).w;t.room=item.room??initial.get(t.id).room;
      window.renderUpdates[t.id]=item.scene;
    }
-   previous=changed;atlas.users=feed.users;community();viewer.refresh(affected);
+   previous=changed;atlas.users=feed.users;community(true);viewer.refresh(affected);
    for(const row of document.querySelectorAll('#atlasTable tbody tr'))row.refreshResult?.();
    if($('people').open){
      const top=$('people').scrollTop;
@@ -73,12 +74,24 @@
    setInterval(check,15000);document.addEventListener('visibilitychange',check);
    return
  }
+ function unavailable(){
+   $('communityNote').dataset.retry='true';
+   $('communityNote').textContent=revision
+    ?'Showing the last verified standings. Retrying the update…'
+    :'Verified standings are temporarily unavailable. Retrying…';
+ }
  async function refresh(){
    if(document.hidden||busy)return;
    busy=true;
    try{
-     const next=(await (await fetch('revision.json?generation='+Math.floor(Date.now()/30000),{cache:'no-store'})).json()).revision;
-     if(!next||next===revision||!/^[0-9a-f]{64}$/.test(next))return;
+     const response=await fetch('revision.json?generation='+Math.floor(Date.now()/30000),{cache:'no-store'});
+     if(!response.ok)throw Error('Leaderboard request failed');
+     const next=(await response.json()).revision;
+     if(!/^[0-9a-f]{64}$/.test(next))throw Error('Invalid leaderboard revision');
+     if(next===revision){
+       if($('communityNote').dataset.retry){community(true);delete $('communityNote').dataset.retry}
+       return;
+     }
      const bytes=await (await fetch('updates/'+next+'.json')).arrayBuffer();
      if(!crypto.subtle)throw Error('Verification requires a secure origin');
      {
@@ -86,7 +99,8 @@
        if(Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('')!==next)throw Error('Stale snapshot');
      }
      await apply(JSON.parse(new TextDecoder().decode(bytes)));revision=next;
-   }catch(e){console.warn('Keeping the previous verified revision',e.message)}
+     delete $('communityNote').dataset.retry;
+   }catch(e){unavailable();console.warn('Keeping the previous verified revision',e.message)}
    finally{busy=false}
  }
  setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);refresh()
