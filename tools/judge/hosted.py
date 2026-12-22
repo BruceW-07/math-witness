@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
 import hashlib
 import urllib.request
 import urllib.error
@@ -276,28 +277,98 @@ def frame(row, result):
     return f
 
 
-def commit(feed, rows):
+def main_head():
+    return api('git/ref/heads/main')['object']['sha']
+
+
+def tree_entries(tree):
+    listing = api('git/trees/'+tree)
+    check(not listing['truncated'])
+    return {entry['path']:entry['sha'] for entry in listing['tree']}
+
+
+def checkout_id(path):
+    return subprocess.check_output(
+        ['git', 'rev-parse', 'HEAD:'+path], cwd=SITE.parent, text=True).strip()
+
+
+def blob_bytes(blob):
+    obj = api('git/blobs/'+blob)
+    check(obj['encoding']=='base64' and obj['sha']==blob)
+    return base64.b64decode(obj['content'])
+
+
+def latest_feed(parent):
+    # Pin every read to one immutable parent. Only the leaderboard may be stale.
+    tree = api('git/commits/'+parent)['tree']['sha']
+    root = tree_entries(tree)
+    docs = tree_entries(root['docs'])
+    for path, remote in [('tools',root['tools']), ('docs/data.js',docs['data.js']),
+                         ('docs/scenes',docs['scenes']), ('docs/kits',docs['kits'])]:
+        if checkout_id(path)!=remote:
+            raise RuntimeError('Judge inputs changed: '+path+'; fresh verification required')
+    rev = json.loads(blob_bytes(docs['revision.json']))['revision']
+    if not rev:
+        # Never bootstrap an empty leaderboard over an existing one.
+        check(not json.loads((SITE/'revision.json').read_bytes())['revision'])
+        return tree, None
+    check(re.fullmatch('[a-f0-9]{64}',rev))
+    name = rev+'.json'
+    local = SITE/'updates'/name
+    if local.is_file():
+        data = local.read_bytes()
+    else:
+        info = api('contents/docs/updates/'+name+'?ref='+parent)
+        data = blob_bytes(info['sha'])
+    check(sha(data)==rev)
+    feed = json.loads(data)
     validated_atlas(SITE, feed)
-    parent = api('git/ref/heads/main')['object']['sha']
-    def info(path):
-        return api('contents/docs/'+path+'?ref='+parent)
-    for name in ['data.js','revision.json']:
-        b = (SITE/name).read_bytes()
-        check(hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()==info(name)['sha'])
+    return tree, feed
+
+
+def commit(entries):
+    # Reuse only verified frames, never rankings computed on a stale revision.
+    rows = [row for row, _ in entries]
+    for attempt in range(5):
+        parent = main_head()
+        tree, feed = latest_feed(parent)
+        for row, verified in entries:
+            feed = emit(SITE,feed,row['task'],verified)
+        validated_atlas(SITE, feed)
+        view = snapshot(rows)
+        check(all(current(r,view) for r in rows))
+        if main_head()!=parent:
+            print('Main advanced during ranking; refreshing snapshot',flush=True)
+            continue
+        new = stage_snapshot(parent,tree,feed)
+        view = snapshot(rows)
+        check(all(current(r,view) for r in rows))
+        try:
+            result = api('git/refs/heads/main',dict(sha=new,force=False),'PATCH')
+        except urllib.error.HTTPError as err:
+            if err.code not in (409,422):
+                raise
+            head = main_head()
+            if head==new:
+                return new
+            if head==parent:
+                raise
+            print('Main advanced before publication; recomputing ranks',flush=True)
+            continue
+        check(result['object']['sha']==new)
+        return new
+    raise RuntimeError('Main changed repeatedly; leaving batch queued')
+
+
+def stage_snapshot(parent,tree,feed):
     payload = enc(feed)
     rev = sha(payload)
-    tree = api('git/commits/'+parent)['tree']['sha']
     changes = []
     for path,data in [('updates/'+rev+'.json',payload),('revision.json',enc({'revision':rev}))]:
         obj = api('git/blobs',dict(encoding='base64',content=base64.b64encode(data).decode()))
         changes.append(dict(path='docs/'+path,mode='100644',type='blob',sha=obj['sha']))
     tree = api('git/trees',dict(base_tree=tree,tree=changes))['sha']
-    new = api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified scores from run '+RUN))['sha']
-    # Revalidate every selected PR immediately before the fast-forward.
-    view = snapshot(rows)
-    check(all(current(r,view) for r in rows))
-    check(api('git/refs/heads/main',dict(sha=new,force=False),'PATCH')['object']['sha']==new)
-    return new
+    return api('git/commits',dict(tree=tree,parents=[parent],message='Publish verified scores from run '+RUN))['sha']
 
 
 def publish():
@@ -305,14 +376,7 @@ def publish():
     batch = json.loads(os.environ['BATCH'])
     check(state['active']==dict(run=RUN,batch=batch))
     results = json.loads(os.environ['RESULTS'])
-    rev = json.loads((SITE/'revision.json').read_bytes())['revision']
-    feed = None
-    if rev:
-        check(re.fullmatch('[a-f0-9]{64}',rev))
-        data = (SITE/'updates'/(rev+'.json')).read_bytes()
-        check(sha(data)==rev)
-        feed = json.loads(data)
-    rows = []
+    entries = []
     view = snapshot(batch)
     for r in batch:
         key = r['key']
@@ -321,21 +385,20 @@ def publish():
             continue
         if 'error' not in result:
             f = frame(r,result)
-            feed = emit(SITE,feed,r['task'],f)
             result['entry']=f['key']
-            rows.append(r)
+            entries.append((r,f))
             state['scored'][str(r['uid'])+'-'+r['blob']]=f['key']
         result['run']=LINK
         state['receipts'][key]=[r,result]
         state['done'][key]=result.get('entry') or result.get('error')
         del state['waiting'][key]
-    if rows:
-        state['pages']=commit(feed,rows)
+    if entries:
+        state['pages']=commit(entries)
     del state['active']
     prior = save(state,prior)
     flush(state, recover=False)
     save(state,prior)
-    print('Published',len(rows),'verified results')
+    print('Published',len(entries),'verified results')
 
 
 if __name__=='__main__':
