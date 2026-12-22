@@ -98,6 +98,11 @@ function mountCatalogue(){
     node('b',groups.size,counts);
     const total=[...groups.values()].flat().length;
     counts.append(groups.size===1?' family · ':' families · ',total+(total===1?' instance':' instances'));
+    const demo=[...groups.values()].flat().find(t=>['DG01-47','AC12-24','OR04-335','GO03-29','PK22-55','PK24-106'].includes(t.id));
+    if(demo){
+      const play=node('button','▶  '+demo.id+' · Watch search',side);
+      play.className='watch-search';play.dataset.demo=demo.id;
+    }
     const grid=node('ul','',box);grid.className='r-stars';grid.id='stars-'+a.id;
     const draw=(all)=>{
       viewer.clear(grid);

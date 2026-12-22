@@ -144,7 +144,7 @@ const viewer=(()=>{
   }
   node('span','Loading construction…',b).className='s-meta';
   b.entry=entry;b.rank=rank;
-  b.onclick=()=>openTask(t,entry);
+  b.onclick=()=>openTask(t,entry||(familyTitle?t.frames[atlasLeader(t.frames)]?.key:null));
   if(familyTitle)ahead.observe(b);
   watch.observe(b);
  }
@@ -193,6 +193,7 @@ const viewer=(()=>{
  async function open(t,key){
   hide();const token=seq;
   delete $('stage').dataset.record;$('stage')._lastPaint='';$('stage').width=1;$('readout').textContent='Loading…';
+  $('atlasActions').replaceChildren();
   for(const id of ['entries','legend','choices','origin'])$(id).replaceChildren();
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
@@ -207,6 +208,7 @@ const viewer=(()=>{
   }
   if(token!==seq)return;
   mount={scene,index:-1};
+  window.searchTools?.attach(scene);
   const frames=scene.frames;
   const idx=frames.findIndex(r=>r.key===key);
   manual=idx>=0?idx:reduced.matches?0:null;stopped=localTime();
@@ -245,7 +247,7 @@ const viewer=(()=>{
  }
  function paintVisible(now){
    requestAnimationFrame(paintVisible);
-   if(document.hidden||now-last<30)return;last=now;
+   if(document.hidden||document.getElementById('searchLab')?.open||now-last<30)return;last=now;
    if($('detail').open){
     if(!mount)return;
     const {scene}=mount,i=manual??pick(scene);
@@ -261,7 +263,7 @@ const viewer=(()=>{
     queue.push([b,s,b.firstChild.clientWidth,b.firstChild.clientHeight]);
    }
    for(const [b,s,w,h] of queue){
-    const i=b.entry?Math.max(0,s.frames.findIndex(r=>r.key===b.entry)):pick(s),r=s.frames[i];
+    const i=b.entry?Math.max(0,s.frames.findIndex(r=>r.key===b.entry)):b.dataset.family?atlasLeader(s.frames):pick(s),r=s.frames[i];
     const label=paint(b.firstChild,s,i,seconds,w,h);
     if(b.title!==label)b.title=label;
     if(b.dataset.key!==r.key){
@@ -269,7 +271,7 @@ const viewer=(()=>{
      const meta=b.lastChild;
      meta.replaceChildren();
      if(!b.entry){
-      if(r.place)meta.append(rankBadge(r.place,'#'),' · ');
+      if(r.place)meta.append(rankBadge(r.place,'#'),b.dataset.family?'':' · ');
       meta.append(r.who+' · '+short(r.value));
      }
     }
@@ -295,3 +297,11 @@ const viewer=(()=>{
  }
  return{start,open,refresh,hide,clear,card,load,pick,draw,localTime,lineTable,action,restart(){cycleStart=performance.now()+1500}};
 })();
+
+// The publisher appends accepted programs in order. Respect its exact ranks.
+function atlasLeader(frames){
+ const user=frames.findIndex(f=>f.place===1&&f.author);
+ if(user>=0)return user;
+ const ranked=frames.findIndex(f=>f.place===1);
+ return ranked>=0?ranked:Math.max(0,frames.findIndex(f=>f.key==='ref'));
+}
