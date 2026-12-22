@@ -365,3 +365,9 @@ button.submission-columns:hover,button.submission-columns[aria-pressed=true]{bac
 .rank-badge [data-medal]::before{content:attr(data-medal);display:block;font:normal min(1.08em,23px)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 #modelRows .rank-badge{margin-right:.35em}
 .submission-columns .rank-badge{align-self:center}
+
+small.above-reference,#entries td small.above-reference,.submission-columns small.above-reference{
+ display:block;color:#116859;font-size:12px;font-weight:500;line-height:1.4;margin-top:3px
+}
+.result-field small.above-reference{display:inline-block;margin-left:10px}
+#origin .above-reference{color:inherit;margin:0}

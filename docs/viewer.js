@@ -13,6 +13,19 @@ function rankBadge(place, prefix=''){
  badge.append(prefix+place);
  return badge;
 }
+// The verifier supplies exact rational objectives, including sub-display improvements.
+function aboveReference(t,f){
+ if(t.group!=='Challenge'||!(f.key==='sol'||f.author||f.kind==='verified-program'))return false;
+ const [x,y=1n]=f.value.split('/').map(BigInt);
+ const [s,d=1n]=t.s.split('/').map(BigInt);
+ return t.dir==='max'?x*d>s*y:x*d<s*y;
+}
+function referenceMark(parent){
+ const mark=node('small','Above Reference',parent);
+ mark.className='above-reference';
+ mark.title='Verified against the current scoring reference using exact objectives.';
+ return mark;
+}
 // The 2.2 s clock belongs to the page, not to a particular card or dialog.
 const viewer=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), resources=new Map(), visible=new Map();
@@ -173,6 +186,7 @@ const viewer=(()=>{
    $('readout').textContent=frame.who+' · '+short(frame.value);
    $('readout').title=frame.value;
    $('origin').textContent=frame.who==='CPU demo'?frame.points+' points · Verified demo · Unranked':'';
+   if(aboveReference(scene.task,frame))referenceMark($('origin'));
    if(blob)URL.revokeObjectURL(blob);
    blob=URL.createObjectURL(new Blob([frame.raw],{type:'application/json'}));
    $('json').href=blob;$('json').download=scene.task.id+'-'+frame.key+'.json';
@@ -225,6 +239,7 @@ const viewer=(()=>{
        link.addEventListener('click',e=>e.stopPropagation());
        node('small','',who).append(link);
      }else node('small',f.key==='sol'?'10 min · High':'Model',who);
+     if(aboveReference(t,f))referenceMark(who);
      return [rankBadge(f.place),who,short(f.value),f.points];
    }));
    [...rows.children].forEach((row,j)=>{

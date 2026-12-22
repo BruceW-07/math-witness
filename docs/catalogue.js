@@ -151,7 +151,8 @@ function mountCatalogue(){
         meta.textContent=(coreIds.has(t.id)?'Core':t.group)+' · '+t.dir;
         while(row.cells.length>2)row.deleteCell(-1);
         for(const v of [t.grade,short(t.l),t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
-        if(t.result==='Above'||t.result==='Below')node('small',t.result+' ref.',row.cells[8]);
+        if(t.group==='Challenge'&&t.result==='Above')referenceMark(row.cells[8]);
+        else if(t.result==='Below')node('small','Below ref.',row.cells[8]);
       }
       row.refreshResult=()=>{if(row.isConnected)update()};
       update();
