@@ -173,6 +173,7 @@ function mountCatalogue(){
     $('note').textContent=notes[group];
     viewer.clear(gallery);table.replaceChildren();index.replaceChildren();
     gallery.hidden=!cards;table.hidden=cards;
+    if(!cards)standings.catalog().catch(standings.catalogError);
     $('cards-mode').hidden=cards;$('table-mode').hidden=!cards;
     $('totals').textContent=summary(rows);
     $('range').textContent=rows.length?'':'No matches. Try another area, group or search.';

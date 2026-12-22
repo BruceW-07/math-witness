@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from board import check, enc, validated_atlas
 from core import SITE, sha
 from standings import board
+from public_views import write_views
 
 
 def recalculate(site):
@@ -26,6 +27,7 @@ def recalculate(site):
     feed['users'] = users
     data = enc(feed)
     revision = sha(data)
+    write_views(site,feed,revision)
     if revision != previous:
         (site / 'updates' / (revision + '.json')).write_bytes(data)
         check(json.loads(pointer.read_bytes())['revision'] == previous)

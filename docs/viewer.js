@@ -28,79 +28,34 @@ function referenceMark(parent){
 }
 // The 2.2 s clock belongs to the page, not to a particular card or dialog.
 const viewer=(()=>{
- const reduced=matchMedia('(prefers-reduced-motion: reduce)'), resources=new Map(), visible=new Map();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'), visible=new Map();
  let mount,seq=0,manual=null,stopped=0,cycleStart=performance.now()+1500,blob,last=0;
  function beat(){return Math.floor(Math.max(0,performance.now()-cycleStart)/2200)}
  function localTime(){return reduced.matches?0:Math.max(0,performance.now()-cycleStart)/1000}
- // Bundles are optional. Each entry names the exact immutable base revision.
- const packs=new Map(), downloaded=new Map();
- const manifest=document.getElementById('scene-packs');
- if(manifest&&location.protocol!=='file:'){
-  for(const [name,[hash,entries]] of Object.entries(JSON.parse(manifest.textContent))){
-   for(const [id,revision] of Object.entries(entries))packs.set(id,{name,hash,revision});
-  }
- }
- function bundle(t,priority){
-  const pack=packs.get(t.id);
-  if(!pack||pack.revision!==t.revision)return null;
-  const {name,hash}=pack;
-  if(!downloaded.has(name)){
-   const request=fetch('packs/'+name+'.json',{integrity:'sha256-'+hash,priority})
-    .then(r=>{if(!r.ok)throw Error('Bundle unavailable');return r.json()})
-    .catch(()=>null);
-   downloaded.set(name,request);
-  }
-  return downloaded.get(name);
- }
- function prefetch(t){
-  if(!t||navigator.connection?.saveData||window.renderUpdates?.[t.id])return;
-  if(!bundle(t,'low')&&location.protocol!=='file:'){
-   // Large, standalone frames also benefit from the same look-ahead.
-   load(t,'low').catch(()=>{});
-  }
- }
- // Fetch nearby data without creating or painting any offscreen scenes.
- const ahead=new IntersectionObserver(es=>{
-  for(const {target,isIntersecting} of es){
-   if(!isIntersecting||!target.isConnected)continue;
-   ahead.unobserve(target);
-   prefetch(target.task);
-  }
- },{rootMargin:'1100px 0px 1450px'});
- async function readScene(t,priority){
-  if(location.protocol==='file:')return new Promise((resolve,reject)=>{
+ async function load(t,selection=null){
+  if(location.protocol==='file:'){
+   let data=window.renderUpdates?.[t.id]||window.offlineScenes?.[t.id];
+   if(!data)data=await new Promise((resolve,reject)=>{
     const tag=document.createElement('script');
-    tag.onload=()=>{resolve(window.offlineScenes[t.id]); tag.remove()};
-    tag.onerror=reject; tag.src='offline/'+t.id+'.js';document.head.appendChild(tag);
-  });
-  const url='scenes/'+t.id+'.json?v='+t.revision;
-  for(let attempt=0;attempt<2;attempt++){
-   let res;
-   try{res=await fetch(url,{priority})}
-   catch(error){if(attempt)throw error}
-   if(res?.ok)return res.json();
-   if(attempt||(res&&![502,503,504].includes(res.status)))throw Error(t.id);
-   await new Promise(resolve=>setTimeout(resolve,450));
+    tag.onload=()=>{resolve(window.offlineScenes[t.id]);tag.remove()};
+    tag.onerror=reject;tag.src='offline/'+t.id+'.js';document.head.appendChild(tag);
+   });
+   return {task:{...t,instance:data.instance},frames:data.frames.map((f,i)=>({...f,...t.frames[i]}))};
   }
- }
- function load(t,priority='high'){
-  if(resources.has(t.id))return resources.get(t.id);
+  await standings.catalog();
   const task={...t};
-  const pending=(async()=>{
-    let data=window.renderUpdates?.[task.id]||window.offlineScenes?.[task.id];
-    if(!data){
-     const batch=await bundle(task,priority);
-     data=batch?.[task.id]||await readScene(task,priority);
-    }
-    if(data.id!==task.id||data.frames.length!==task.frames.length||data.frames.some((v,i)=>v.key!==task.frames[i].key||v.value!==task.frames[i].value))throw Error('Revision mismatch');
-    task.instance=data.instance;
-    const frames=data.frames.map((f,i)=>({...f,...task.frames[i]}));
-    return {task,frames};
-  })();
-  resources.set(t.id,pending);
-  pending.catch(()=>{if(resources.get(t.id)===pending)resources.delete(t.id)});
-  if(resources.size>64)resources.delete(resources.keys().next().value);
-  return pending;
+  const selected=selection===null?task.frames:[selection==='leader'
+    ?task.frames[atlasLeader(task.frames)]:task.frames.find(f=>f.key===selection)];
+  const [instance,...frames]=await Promise.all([
+   task.view.instance?standings.asset(task.view.instance,task.source):undefined,
+   ...selected.map(async meta=>{
+    const f=await standings.asset(meta.asset,task.source);
+    if(f.key!==meta.key||f.author!==meta.author||f.value!==meta.value)throw Error('Result mismatch');
+    return {...f,...meta,object:undefined};
+   })
+  ]);
+  task.instance=instance;
+  return {task,frames};
  }
  function pick(scene){return reduced.matches?0:beat()%scene.frames.length}
  function draw(ctx,rect,scene,index,seconds){
@@ -124,12 +79,11 @@ const viewer=(()=>{
    return canvas._text=draw(ctx,{x:0,y:0,w,h},scene,i,seconds);
  }
  function requestCard(el){
-  const revision=el.task.revision;
   visible.set(el,null);
-  load(el.task).then(scene=>{
+  load(el.task,el.entry||'leader').then(scene=>{
    if(visible.has(el)&&scene.task.revision===el.task.revision)visible.set(el,scene);
   }).catch(()=>{
-   if(visible.has(el)&&revision===el.task.revision&&!visible.get(el))el.lastChild.textContent='Unable to load · open to retry';
+   if(visible.has(el)&&!visible.get(el))el.lastChild.textContent='Unable to load · open to retry';
   });
  }
  const watch=new IntersectionObserver(es=>{
@@ -137,9 +91,9 @@ const viewer=(()=>{
    if(!isIntersecting||!target.isConnected){visible.delete(target);continue}
    requestCard(target);
   }
- },{rootMargin:'45px 0px'});
+ });
  function clear(container){
-  for(const el of container.querySelectorAll('.constellation')){watch.unobserve(el);ahead.unobserve(el);visible.delete(el)}
+  for(const el of container.querySelectorAll('.constellation')){watch.unobserve(el);visible.delete(el)}
   container.replaceChildren();
  }
  function card(box,t,entry=null,rank=null,familyTitle=null){
@@ -157,8 +111,8 @@ const viewer=(()=>{
   }
   node('span','Loading construction…',b).className='s-meta';
   b.entry=entry;b.rank=rank;
-  b.onclick=()=>openTask(t,entry||(familyTitle?t.frames[atlasLeader(t.frames)]?.key:null));
-  if(familyTitle)ahead.observe(b);
+  b.onclick=()=>openTask(t,entry||(familyTitle?(b.dataset.key||'leader'):null));
+
   watch.observe(b);
  }
  function lineTable(holder,headers,rows){
@@ -221,10 +175,19 @@ const viewer=(()=>{
    return;
   }
   if(token!==seq)return;
+  const frames=scene.frames;
+  const idx=key==='leader'?atlasLeader(frames):frames.findIndex(r=>r.key===key);
+  if(key&&idx<0){
+   $('readout').textContent='This result is unavailable in the current standings.';
+   $('choices').append(action('Retry',async()=>{
+    await window.standings?.refresh();
+    if(seq===token&&$('detail').open)open(t,key);
+   }));
+   return;
+  }
   mount={scene,index:-1};
   window.searchTools?.attach(scene);
-  const frames=scene.frames;
-  const idx=frames.findIndex(r=>r.key===key);
+  if(key==='leader')history.replaceState(null,'','#task='+t.id+'&entry='+frames[idx].key);
   manual=idx>=0?idx:reduced.matches?0:null;stopped=localTime();
   $('playback').hidden=frames.length<2;
   frames.forEach((r,i)=>$('choices').append(action(r.who,()=>choose(i))));
@@ -294,11 +257,9 @@ const viewer=(()=>{
  }
  function start(){
   requestAnimationFrame(paintVisible);
-  // Warm just the first group for visitors entering from the landing page.
-  if(!location.hash)prefetch(document.querySelector('#gallery .constellation')?.task);
  }
  function refresh(changed){
-   for(const k of changed)resources.delete(k);
+
    for(const [el] of visible){
      if(!changed.has(el.task.id))continue;
      delete el.dataset.key;

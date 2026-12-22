@@ -153,6 +153,8 @@ function community(ready=false){
  userTable($('users'),atlas.users);
 }
 community();
+if(window.standings)standings.start();
+else $('communityNote').textContent='Standings unavailable. Reload this page to retry.';
 function profileElement(tag,parent,cls,text=''){
  const el=node(tag,text,parent);
  el.className=cls;
@@ -263,7 +265,9 @@ function profileResults(user,root){
  const note=profileElement('p',root,'contribution-rule');
  note.append(communityRule+' Totals use unrounded scores.');
 }
+let profileRequest=0;
 function profile(id){
+ const request=++profileRequest;
  const root=$('profilesContent'),user=atlas.users.find(u=>u.id===id);
  const panel=$('people'),wasOpen=panel.open;
  if($('detail').open)$('detail').close();
@@ -277,7 +281,16 @@ function profile(id){
  $('allProfiles').onclick=()=>profile('');
  $('personTitle').textContent=user?user.name:'Profiles';
  $('profileNote').hidden=!!user;
- if(user)profileResults(user,root);
+ if(user&&user.history)profileResults(user,root);
+ else if(user){
+  root.textContent='Loading submissions…';
+  standings.historyFor(user).then(history=>{
+   if(request!==profileRequest||!panel.open)return;
+   user.history=history;root.replaceChildren();profileResults(user,root);
+  }).catch(()=>{
+   if(request===profileRequest)standings.retry(root,'Submissions unavailable.',()=>profile(id));
+  });
+ }
  else{
   $('profileNote').textContent='Select a contributor to view their verified constructions.';
   if(atlas.users.length)userTable(node('div','',root),atlas.users);

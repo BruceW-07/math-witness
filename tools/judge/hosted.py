@@ -18,6 +18,7 @@ from bench import output, points, download, FixedHost
 from core import SITE, sha, tasks
 from board import enc, check, emit, validated_atlas
 from rendered_result import enrich
+from public_views import project
 
 REPO = 'ZJUVAI/math-witness'
 API = 'https://api.github.com/repos/' + REPO + '/'
@@ -392,7 +393,16 @@ def commit(entries):
 def stage_snapshot(parent,tree,feed):
     payload = enc(feed)
     rev = sha(payload)
+    # Read tracked names, not checked-out files: Actions uses sparse checkout.
+    # Immutable objects missing in a stale checkout may safely be staged again.
+    present = set(subprocess.check_output(
+        ['git','ls-tree','-r','--name-only','HEAD','--','docs/views'],
+        cwd=SITE.parent,text=True).splitlines())
     changes = []
+    for path,body in project(SITE,feed,rev).items():
+        name = 'docs/'+path
+        if name not in present:
+            changes.append(dict(path=name,mode='100644',type='blob',content=body.decode()))
     for path,data in [('updates/'+rev+'.json',payload),('revision.json',enc({'revision':rev}))]:
         obj = api('git/blobs',dict(encoding='base64',content=base64.b64encode(data).decode()))
         changes.append(dict(path='docs/'+path,mode='100644',type='blob',sha=obj['sha']))
