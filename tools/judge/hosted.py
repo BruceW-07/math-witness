@@ -187,20 +187,47 @@ def receipt(r, result, recover=True):
 
 def flush(state, recover=True):
     # Save before delivery. Repeating this phase must never add a second score.
-    if state.get('pages'):
-        latest = api('pages/builds/latest')
-        if latest.get('commit')!=state['pages'] or latest.get('status')=='errored':
-            api('pages/builds',{})
-        state.pop('pages')
     for key,(row,result) in list(state['receipts'].items()):
         receipt(row,result,recover)
         del state['receipts'][key]
 
 
+def refresh_site():
+    """Coalesce updates. The main ref is the durable desired release.
+
+    Check only after queue and receipt writes. Pages builds run independently.
+    A later scan (even an empty one) or publication retries missed requests.
+    """
+    try:
+        latest = api('pages/builds/latest')
+        status = latest.get('status')
+        if status not in ('built','errored'):
+            print('Pages already active; leaving the newest main for the next refresh')
+            return
+        head = main_head()
+        if status=='built' and latest['commit']==head:
+            return
+        # A superseded Pages build may briefly be reported as errored
+        # while the replacement is queued. Do not cancel that replacement.
+        if status=='errored':
+            from datetime import datetime
+            updated = datetime.fromisoformat(latest['updated_at'].replace('Z','+00:00'))
+            if time.time()-updated.timestamp()<180:
+                print('Pages recently interrupted; deferring retry')
+                return
+        api('pages/builds',{})
+        print('Requested asynchronous Pages refresh for',head)
+    except Exception as error:
+        # Never turn a deployment or API outage into a failed submission.
+        print('::warning::Pages refresh deferred: '+type(error).__name__)
+
+
 def scan():
     state, prior = load()
     old = enc(state)
-    if state.get('pages') or state['receipts']:
+    # Migrate the old hint only. main already contains its full snapshot.
+    state.pop('pages',None)
+    if state['receipts']:
         flush(state)
         prior = save(state, prior)
         old = enc(state)
@@ -261,6 +288,8 @@ def scan():
         save(state,prior)
     print('Selected',len(batch),'waiting',len(candidates)-len(batch))
     output('batch',batch)
+    if not batch:
+        refresh_site()
 
 
 def frame(row, result):
@@ -393,12 +422,13 @@ def publish():
         state['done'][key]=result.get('entry') or result.get('error')
         del state['waiting'][key]
     if entries:
-        state['pages']=commit(entries)
+        commit(entries)
     del state['active']
     prior = save(state,prior)
     flush(state, recover=False)
     save(state,prior)
     print('Published',len(entries),'verified results')
+    refresh_site()
 
 
 if __name__=='__main__':
