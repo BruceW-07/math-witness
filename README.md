@@ -1,10 +1,43 @@
-# Math Witness
+<p align="center">
+  <a href="https://zjuvai.cn/math-witness/"><img src="assets/math-witness.svg" width="100%" alt="Math Witness — Heilbronn triangles, unit distances, and disk packing"></a>
+</p>
 
-[Problem atlas](https://zjuvai.cn/math-witness/#problems) · [Community leaderboard](https://zjuvai.cn/math-witness/#community) · [Model leaderboard](https://zjuvai.cn/math-witness/#board) · [Scoring](https://zjuvai.cn/math-witness/#scoring) · [Submission guide](https://zjuvai.cn/math-witness/#submit)
+<p align="center">
+  <strong>A benchmark for constructive mathematics</strong><br>
+  200 challenges &nbsp;·&nbsp; 162 problem families &nbsp;·&nbsp; Independently verified programs
+</p>
 
-**How large can you make the smallest triangle formed by 47 points in a unit square?** [Explore the constructions for DG01-47](https://zjuvai.cn/math-witness/#task=DG01-47) to see how different programs place the points.
+<p align="center">
+  <a href="https://zjuvai.cn/math-witness/#problems"><strong>Explore the atlas</strong></a> &nbsp;·&nbsp;
+  <a href="#try-a-verifier">Quick start</a> &nbsp;·&nbsp;
+  <a href="#submit-your-own-program">Submit a program</a> &nbsp;·&nbsp;
+  <a href="https://zjuvai.cn/math-witness/#scoring">Scoring</a>
+</p>
 
-Math Witness is a benchmark for constructive mathematics. Write a program that builds a mathematical object, such as a point set or a graph. An independent verifier checks the constraints and computes the result from the object itself. You can submit a valid construction without proving it is optimal.
+**How large can you make the smallest triangle formed by 47 points in a unit square?** Write a program that places the points. An independent verifier checks the constraints and measures the smallest triangle. You can submit a better construction without proving it is optimal.
+
+Explore the reference constructions for [47 points in a square](https://zjuvai.cn/math-witness/#task=DG01-47), [93 unit distances](https://zjuvai.cn/math-witness/#task=DG20-30), and [55 equal disks](https://zjuvai.cn/math-witness/#task=PK22-55).
+
+## Leaderboards
+
+[Snapshot · 2026-12-23](https://github.com/ZJUVAI/math-witness/tree/da1c4fb5cd0ee4884c61a17f238a88be6c372ced) &nbsp; · &nbsp; [Live community standings ↗](https://zjuvai.cn/math-witness/#community) &nbsp; · &nbsp; [Model results by family ↗](https://zjuvai.cn/math-witness/#board)
+
+### Community
+
+| Rank | Constructor | Families | Above Reference | Matched | Points |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 1 | [ZhengtongDu](https://zjuvai.cn/math-witness/#profiles=zhengtongdu) | 115 | 16 | 99 | **7161.25** |
+| 2 | [MinfengZhu](https://zjuvai.cn/math-witness/#profiles=minfengzhu) | 115 | 13 | 97 | **7104.65** |
+| 3 | [BruceW-07](https://zjuvai.cn/math-witness/#profiles=brucew-07) | 8 | 3 | 4 | **550.42** |
+| 4 | [JLU-CMX](https://zjuvai.cn/math-witness/#profiles=jlu-cmx) | 3 | 0 | 1 | **94.80** |
+
+### Models
+
+| Rank | Model | Budget per challenge | Coverage | Above Reference | Matched | Score |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Sol 6.2 high | 10 min | 200 / 200 | 10 | 132 | **52.88** |
+
+Community points add up across families. Model scores average across families. [How rankings work ↓](#how-rankings-work)
 
 ## Try a verifier
 
