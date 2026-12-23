@@ -123,7 +123,7 @@ window.standings=(()=>{
     }
     for(const t of tasks){
      const row=index[t.id];
-     Object.assign(t,{view:row,source:current.source,frames:row.frames,revision:row.revision,w:row.best,room:row.room});
+     Object.assign(t,{view:row,viewOrigin:current.source,frames:row.frames,revision:row.revision,w:row.best,room:row.room});
     }
     for(const row of document.querySelectorAll('#atlasTable tbody tr'))row.refreshResult?.();
     if(changed.size)viewer.refresh(changed);

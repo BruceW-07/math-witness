@@ -29,7 +29,7 @@ def compact(task, scene):
     ins = scene.get("instance")
     if ins is None:
         return
-    if family in OBJECT_ONLY:
+    if family in OBJECT_ONLY or task.get('objectOnly'):
         del scene["instance"]
     elif family == "CT18":
         # Only planes of selected subspaces are looked up by the renderer.

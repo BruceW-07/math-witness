@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const tasks = atlas.tasks.map(t=>({...t,original:t.original,group:selection[t.id]}));
-const families = group => new Set(group.map(t => t.f)).size;
+const families = group => new Set(group.map(t => t.family||t.f)).size;
 const challenge = tasks.filter(t => t.group === 'Challenge');
 const lookup = id => tasks.find(t => t.id === id);
 const notes = { Core:'A curated subset of the main challenges. These scores count once.',
@@ -45,6 +45,9 @@ function openTask(t,key=null){
   active=t;
   $('tourline').hidden=!touring;
   if($('people').open)$('people').close();
+  const eligible=t.group==='Challenge';
+  $('dCopy').closest('.actions').hidden=!eligible;
+  $('prompt').parentNode.hidden=!eligible;
   $('meta').textContent=[t.id,coreIds.has(t.id)?'Core challenge':t.group,t.field,t.n].join(' · ');
   $('name').textContent=t.title;
   $('brief').textContent=({ 'DS03-8':'Use as few test rows as possible. Each of the 70 groups of four columns must show all 81 patterns.', 'DS03-12':'Cover all 81 patterns in each of the 495 groups of four columns with as few test rows as possible.' })[t.id]||t.goal||shortGoals[t.f];
@@ -121,9 +124,9 @@ function models(view){
  }else if(view==='family'){
   $('boardNote').textContent='Select a family to inspect each size and jump to a result.';
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
-  for(const f of [...new Set(tasks.map(t=>t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>t.f===f).title,f));
+  for(const f of [...new Set(tasks.map(t=>t.family||t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>(t.family||t.f)===f).title,f));
   const div=node('div','',rows);select.value='DS03';
-  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points'],tasks.filter(t=>t.f===select.value).map(t=>{
+  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points'],tasks.filter(t=>(t.family||t.f)===select.value).map(t=>{
    const points=node('span',t.points,document.createDocumentFragment());
    if(t.group==='Challenge'&&t.result==='Above')referenceMark(points);
    return [jump(t,null,t.id),coreIds.has(t.id)?'Core':t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',points];
@@ -253,7 +256,7 @@ function profileResults(user,root){
     });
     btn.className='submission-columns';
     const title=node('span',t.title,btn);
-    const credit=h.familyPoints!=null?'+'+h.familyPoints+' pts':'Not counted';
+    const credit=t.group!=='Challenge'?'Archived':h.familyPoints!=null?'+'+h.familyPoints+' pts':'Not counted';
     node('small',t.id+' · '+credit,title);
     if(aboveReference(t,f))referenceMark(title);
     node('span',short(f.value),btn).title=f.value;

@@ -884,7 +884,609 @@ function constraintView(task,o){
  }
 }
 
+function viewA(task,o){
+ const id=task.id;
+ if(id==='YA01-30'){
+  const d=2/o.m, w=3/o.end;
+  return scene('Machine rows · gold follows the operations in progress',g=>{
+   for(const [m,j,t,l] of o.bars)g.box(-1.5+t*w,-1+d*(m+.08),l*w*.96,d*.84,t<=g.phase*o.end&&g.phase*o.end<t+l?gold:tint(j),.82);
+   const x=3*g.phase-1.5;g.line([x,-1],[x,1],ice,.95,1.36)
+  },1.5)
+ }
+ if(id==='YA02-256'){
+  const a=new Set(o.pixels);
+  return scene('One periodic tile · gold marks the selected pixels in a moving column',g=>{
+   const j=floor(g.phase*16);
+   for(let t=0;t<256;t++)g.box((t%16-7.94)/8,(floor(t/16)-7.94)/8,.11,.11,a.has(t)?(t%16===j?gold:aqua):blue,a.has(t)?.95:t%16===j?.4:.13)
+  })
+ }
+ if(id==='YA03-100000'){
+  const lines=o.lines.map(l=>[[l[0]/850,l[1]/850],[l[2]/850,l[3]/850]]);
+  return scene('Tour detail · all route segments in the central 1,700 by 1,700 window',g=>{
+   const x=2*g.phase-1;
+   for(const [p,q] of lines){const on=min(p[0],q[0])<=x+.08&&max(p[0],q[0])>=x-.08;g.line(p,q,on?gold:blue,on?.99:.73,on?1.7:.92)}
+   g.border(-1,-1,2,2,blue)
+  })
+ }
+ if(id==='YA04-60'){
+  const P=seq(60,j=>[sin(tau*j/60),-cos(tau*j/60)]);
+  return scene('Rotation system · gold follows one face boundary in a circular schematic',g=>{
+   const k=floor(g.phase*o.faces.length);
+   const walk=(a,c,v,w)=>a.forEach((x,i)=>g.line(P[x],P[a[(i+1)%a.length]],c,v,w));
+   o.faces.forEach(a=>walk(a,blue,.13,.78));
+   P.forEach(([x,y])=>g.dot(x,y,ice,1.1));
+   const f=o.faces[k];walk(f,gold,.98,1.8);f.forEach(i=>g.dot(...P[i],gold,2.2))
+  })
+ }
+ if(id==='YA05-548'){
+  const a=o.throughput,b=o.load,s=max(...a)||1;
+  return scene('Account turnover above · fraction of each resource used below',g=>{
+   const draw=(v,y,d)=>v.forEach((h,i)=>{
+    const x=-1.5+3*i/v.length,u=d<0?sqrt(h/s):h;
+    g.line([x,y],[x,y+d*u],abs(i/v.length-g.phase)<.045?gold:d<0?aqua:blue,.85,.94)
+   });
+   draw(a,-.04,-.94);draw(b,.04,.94);
+   g.line([-1.5,0],[1.5,0],ice,.6);
+   const x=3*g.phase-1.5;g.line([x,-.99],[x,.99],gold,.67)
+  },1.5)
+ }
+ if(id==='YA06-1000'){
+  const p=fit(o.points);
+  return scene('Time-window routes · one complete depot round trip in gold',g=>{
+   const j=floor(g.phase*o.routes.length);
+   o.routes.forEach((l,k)=>g.path([0,...l,0].map(v=>p[v]),tint(k),.39,.77));
+   g.path([0,...o.routes[j],0].map(v=>p[v]),gold,1,1.75);
+   o.routes[j].forEach(v=>g.dot(...p[v],ice,2.06));g.dot(...p[0],gold,3.65)
+  })
+ }
+ if(id==='YA07-40'){
+  const p=fit(o.points);
+  return scene('Complete straight-line graph · gold highlights incident edges',g=>{
+   const j=floor(g.phase*p.length);
+   p.forEach((u,i)=>p.slice(i+1).forEach(v=>g.line(u,v,blue,.08,.62)));
+   p.forEach(v=>g.line(v,p[j],gold,.7,1.15));dotPlot(g,p,[],1.44)
+  })
+ }
+ if(id==='YA08-18'){
+  return scene('One row per team · home in aqua, away in blue, gold marks repeated venues',g=>{
+   const j=floor(g.phase*34);
+   o.calendar.forEach((a,t)=>a.forEach((h,v)=>{
+    const x=(v-17)/10.5,y=(t-9)/9;
+    g.box(x,y,.085,.1,v===j?ice:h?aqua:blue,v===j?1:h?.88:.43);
+    if(v&&a[v-1]===h)g.box(x+.018,y+.027,.049,.045,gold,.96)
+   }))
+  },1.63)
+ }
+ if(id==='YA09-40'){
+  const data=o.polys.flat(),a=fit(data),c=seq(40,j=>a.slice(4*j,4*j+4));
+  return scene('Unit square orientations · gold follows one tile at a time',g=>{
+   c.forEach((p,i)=>{
+    const on=i===floor(40*g.phase);
+    g.squareFace(p,on?gold:abs(p[1][0]-p[0][0])>.002&&abs(p[1][1]-p[0][1])>.002?aqua:blue);
+    g.path([...p,p[0]],'#13293d',.96,1.23)
+   });g.border(-1,-1,2,2,ice)
+  })
+ }
+ return null;
+}
+
+function viewB(task,o){
+ const k=task.id;
+ if(k==='CD06-11'){
+  const n=11,u=2/n;
+  return scene('Latin square · outlined corners form a two-symbol subsquare',g=>{
+   const c=o.cycles[floor(g.phase*o.cycles.length)];
+   o.a.forEach((row,i)=>row.forEach((x,j)=>{
+    const hot=c&&(c[0]===i||c[1]===i)&&(c[2]===j||c[3]===j);
+    g.box(-1+(j+.05)*u,-1+(i+.05)*u,.9*u,.9*u,x===10?'#c5eda4':tint(x),hot?1:c?.47:.8)
+   }));
+   if(c){
+    const [a,b,x,y]=c;
+    g.border(-1+(x+.5)*u,-1+(a+.5)*u,(y-x)*u,(b-a)*u,ice);
+    for(const i of [a,b])for(const j of [x,y])g.border(-1+j*u,-1+i*u,u,u,gold)
+   }
+  })
+ }
+ if(k==='YB01-453'||k==='EG23-336'){
+  const hyper=k==='YB01-453',u=2/o.m;
+  return scene(hyper?'Triple colors · each frame fixes one vertex and maps the remaining pairs':'A vertex and its incident edges · colors follow the submitted coloring',g=>{
+   const a=o.links[floor(g.phase*o.links.length)];
+   if(!hyper){const z=-1+floor(g.phase*o.m)*u;g.border(z,-1,u,2,ice);g.border(-1,z,2,u,ice)}
+   for(let i=0,t=0;i<o.m;i++){
+    g.box(-1+i*u,-1+i*u,.86*u,.86*u,ice,.23);
+    for(let j=i+1;j<o.m;j++){
+     const x=a[t++];if(x<0)continue;
+     const hue=[peach,aqua,blue][x],alpha=hyper?(x===2?.5:.96):(i===floor(o.m*g.phase)||j===floor(o.m*g.phase)?1:x===2?.27:.45);
+     for(const [p,q]of [[i,j],[j,i]])g.box(-1+p*u,-1+q*u,.91*u,.91*u,hue,alpha)
+    }
+   }
+  })
+ }
+ if(k==='YB02-7'||k==='YB02-11'){
+  return scene('Cube sums · log-scaled endpoints. Gold adds and coral subtracts to the common line',g=>{
+   const unit=max(1e-14,o.sum*.1),x=r=>-1.34+2.68*Math.log1p(r/unit)/Math.log1p(1/unit),h=2/o.y.length;
+   g.line([x(o.sum),-1],[x(o.sum),1],ice,.83,1);
+   o.y.forEach((b,j)=>{
+    const y=-1+(j+.5)*h,hot=floor(g.phase*o.y.length)===j;
+    g.line([x(0),y-.09*h],[x(b),y-.09*h],blue,hot?1:.7,3.9);
+    g.line([x(b),y-.09*h],[x(b),y+.09*h],ice,.8);
+    g.line([x(b),y+.09*h],[x(o.sum),y+.09*h],b>o.sum?peach:gold,hot?1:.88,3.4);
+    g.dot(x(o.sum),y+.09*h,ice,1.9,j/o.y.length)
+   })
+  },1.45)
+ }
+ if(k==='YB03-75'){
+  return scene('Queen cover · gold traces the row, column and diagonals of one queen',g=>{
+   const p=t=>(t-37)/37.5,[r,c]=o.queens[floor(g.phase*o.queens.length)];
+   for(const i of seq(16,j=>j*2/15-1)){
+    g.line([i,-1],[i,1],blue,.15);g.line([-1,i],[1,i],blue,.15)
+   }
+   for(const [x,y]of [[1,0],[0,1],[1,1],[1,-1]]){
+    const end=s=>{let i=c,j=r;while(i+s*x>=0&&i+s*x<=74&&j+s*y>=0&&j+s*y<=74){i+=s*x;j+=s*y}return [p(i),p(j)]};
+    g.line(end(-1),end(1),gold,.78,1.2)
+   }
+   o.queens.forEach(([i,j],t)=>g.dot(p(j),p(i),r===i&&c===j?gold:ice,2,t/o.queens.length))
+  })
+ }
+ if(k==='CT24-12'||k==='YB04-1056'){
+  const tern=k==='YB04-1056',w=tern?10:12,banks=ceil(o.words.length/54),rows=ceil(o.words.length/banks),sx=2.94/banks,dx=sx/(w+2),dy=2/rows;
+  return scene(tern?'Each stripe is a codeword · bright cells distinguish the two nonzero symbols':'One string per stripe · blank tails show shorter words, gold marks the empty string',g=>{
+   o.words.forEach((s,i)=>{
+    const x=-1.47+floor(i/rows)*sx,y=-1+i%rows*dy+dy*.08,h=floor(g.phase*o.words.length)===i;
+    if(!s.length)g.box(x,y,dx*.8,dy*.8,gold,.98);
+    for(let j=0;j<s.length;j++)g.box(x+j*dx,y,dx*.9,dy*.84,s[j]==='2'?peach:s[j]==='1'?aqua:blue,h?1:s[j]==='0'?.27:.92);
+    if(h)g.border(x-.01,y-.01,w*dx+.02,.84*dy+.02,ice)
+   })
+  },1.51)
+ }
+ if(k==='YB05-9'){
+  return scene('Letter-count triangle · each corner is a constant word, larger dots show fuller layers',g=>{
+   const point=(x,y)=>[(x-y)/8,1.65*(x+y)/9-.9];
+   for(let x=0;x<=9;x++){
+    g.line(point(x,0),point(x,9-x),blue,.23);
+    g.line(point(0,x),point(9-x,x),blue,.23);
+    g.line(point(x,0),point(0,x),blue,.23)
+   }
+   o.layers.forEach(([x,y,f],i)=>g.dot(...point(x,y),f===1?gold:f?aqua:blue,1+4.2*sqrt(f),i/o.layers.length,f?.99:.44))
+  },1.2)
+ }
+ if(k==='YB06-11'){
+  const pos=seq(66,i=>{const r=floor((sqrt(8*i+1)-1)/2),c=i-r*(r+1)/2;return [(2*c-r)/9,(r-5)*sqrt(3)/9]});
+  const state=new Set(seq(66));state.delete(o.vacancy);
+  const frames=[];
+  o.moves.forEach((path,j)=>{
+   const trail=[path[0]];
+   for(const b of path.slice(1)){
+    const a=trail[trail.length-1],mid=pos.findIndex(([x,y])=>abs(2*x-pos[a][0]-pos[b][0])+abs(2*y-pos[a][1]-pos[b][1])<1e-7);
+    frames.push({occupied:[...state],trail:[...trail],a,b,mid});
+    state.delete(a);state.delete(mid);state.add(b);trail.push(b)
+   }
+  });
+  return scene('One peg per move · gold follows the current sweep, coral marks the next capture',g=>{
+   const time=g.phase*(frames.length+3),f=frames[floor(time)];
+   pos.forEach(([x,y])=>g.ring(x,y,.047,blue,.31));
+   if(!f){for(const i of state)g.dot(...pos[i],gold,4.2);return}
+   const t=time%1;
+   if(f.trail.length>1)g.path(f.trail.map(i=>pos[i]),gold,.74,1.6);
+   f.occupied.forEach(i=>{if(i!==f.a)g.dot(...pos[i],i===f.mid?peach:aqua,2.8,.5,i===f.mid&&t>.5?.34:.83)});
+   const v=pos[f.a].map((x,i)=>x+(pos[f.b][i]-x)*t);
+   g.line(pos[f.a],v,gold,.9,1.5);g.dot(...v,gold,4.1)
+  },1.25)
+ }
+ return null
+}
+
+function viewC(task,o){
+ const key=task.id;
+ if(key==='EE08-128'){
+  const m=max(...o.levels),cols=seq(m+1,()=>[]),P=[];
+  o.levels.forEach((d,j)=>cols[d].push(j));
+  cols.forEach((group,d)=>group.forEach((a,i)=>P[a]=[2.82*(d/m-.5),1.96*((i+.5)/group.length-.5)]));
+  const outputs=new Set(o.outputs);
+  return scene('Priority circuit · columns by logic depth, output gates in gold',g=>{
+   const u=1+floor(g.phase*m);
+   o.edges.forEach(([a,b])=>g.line(P[a],P[b],o.levels[b]===u?aqua:blue,o.levels[b]===u?.89:.18,.78));
+   o.levels.forEach((d,i)=>g.dot(...P[i],outputs.has(i)?gold:d===u?aqua:d?ice:blue,d===0?.55:outputs.has(i)?2.2:min(1.8,55/cols[d].length),d/m))
+  },1.52)
+ }
+ if(key==='YC07-28'){
+  const P=seq(28,j=>[.95*cos(tau*j/28),.95*sin(tau*j/28)]);
+  return scene('Halving graph in index order · gold endpoints leave 13 blue and 13 coral points',g=>{
+   const [u,v,s]=o.cuts[floor(g.phase*o.cuts.length)];
+   for(const [a,b]of o.cuts)g.line(P[a],P[b],ice,.19,.8);
+   g.line(P[u],P[v],gold,1,1.9);
+   P.forEach(([x,y],i)=>g.dot(x,y,i===u||i===v?gold:(s>>i)&1?blue:peach,i===u||i===v?3.6:2.7,i/28));
+  })
+ }
+ if(key==='DX30-11'){
+  const [a,b]=extent(o.frames.flat().map(p=>p[0])),[c,d]=extent(o.frames.flat().map(p=>p[1]));
+  const h=1.94/max(b-a+1,d-c+1);
+  return scene('All eleven Life phases · newly live cells in gold',g=>{
+   const j=floor((g.t*3)%11),past=new Set(o.frames[(j+10)%11].map(String));
+   o.frames[j].forEach(([x,y])=>g.box((x-(a+b)/2-.46)*h,(y-(c+d)/2-.46)*h,.92*h,.92*h,past.has(String([x,y]))?aqua:gold,.95))
+  })
+ }
+ if(key==='YC05-10'){
+  const P=(i,j)=>[2.84*(j/(o.rows.length-1)-.5),.21*(i-4.5)];
+  return scene('One worst input · '+o.total+' swaps · each color follows one value',g=>{
+   const u=g.phase*(o.rows.length-1),at=floor(u),frac=u-at;
+   for(let i=0;i<10;i++)g.line(P(i,0),P(i,o.rows.length-1),ice,.1);
+   for(let j=0;j<o.rows.length-1;j++)o.rows[j].forEach((n,i)=>{
+    const a=P(i,j),b=P(o.rows[j+1].indexOf(n),j+1);
+    g.line(a,b,tint(n),j===at?1:.56,j===at?1.8:1);
+    if(j===at)g.dot(a[0]+frac*(b[0]-a[0]),a[1]+frac*(b[1]-a[1]),tint(n),3.3);
+   })
+  },1.52)
+ }
+ if(key==='AC30-12'){
+  const h=max(...o.rulers.flat());
+  return scene('Twelve rulers · a highlighted pair marks one unique distance',g=>{
+   const k=floor(g.phase*336),id=floor(k/28);
+   o.rulers.forEach((row,j)=>{
+    const y=(j-5.5)*.17,X=v=>-1.4+2.8*v/h;
+    g.line([X(0),y],[X(row[7]),y],blue,.35);
+    row.forEach(x=>g.line([X(x),y-.043],[X(x),y+.043],j===id?ice:aqua,.95,1.6));
+    if(j===id){
+     let r=0;
+     for(let a=0;a<8;a++)for(let b=0;b<a;b++)if(r++===k%28){
+      g.line([X(row[a]),y],[X(row[b]),y],gold,1,2.7);
+      for(const i of [a,b])g.dot(X(row[i]),y,gold,3);
+     }
+    }
+   })
+  },1.5)
+ }
+ if(key==='DX31-10'){
+  return scene('The same cell across AB, AC and BC · blue once, gold repeated, dark missing',g=>{
+   const s=.101;
+   o.hits.forEach((T,j)=>T.forEach((v,i)=>{
+    const x=1.1*(j-1)+s*(i%10-5),y=s*(floor(i/10)-5);
+    g.box(x,y,s*.9,s*.9,v===1?blue:v?gold:ice,v===1?.74:v?.99:.12)
+   }))
+   const pts=o.walk[floor(g.phase*100)].map((i,j)=>[1.1*(j-1)+s*(i%10-4.55),s*(floor(i/10)-4.55)]);
+   g.path(pts,ice,.8,1.1);pts.forEach(([x,y])=>g.ring(x,y,.08,ice,1))
+  },1.68)
+ }
+ if(['YC01-15','YC02-10','ZS03-13'].includes(key)){
+  const n=o.rows.length,m=o.rows[0].length;
+  return scene('Tests by row · selected columns at left, pattern frequencies at right',g=>{
+   const a=floor(g.phase*m),counts=Array(o.q**o.t).fill(0);
+   const step=1.32/m,dy=1.94/n;
+   o.rows.forEach((row,i)=>{
+    let h=0;
+    for(let j=0;j<o.t;j++)h=h*o.q+Number(row[(j+a)%m]);
+    counts[h]++;
+    for(let j=0;j<m;j++)g.box(-1.46+j*step,i*dy-.97,step*.92,dy*.83,tint(+row[j]),(j-a+m)%m<o.t?1:.25)
+   });
+   const w=ceil(sqrt(counts.length)),s=1.29/w,z=max(...counts);
+   counts.forEach((v,i)=>g.box(.12+(i%w)*s,(floor(i/w)-w/2)*s,s*.86,s*.86,v===1?gold:aqua,.42+.58*v/z))
+  },1.52)
+ }
+ if(key==='YC04-78')return cloud('Morse cluster · links at 90–110% of equilibrium separation',o.points,o.edges,o.points.map(()=>peach));
+ if(key==='YC03-743'||key==='YC06-31'){
+  const cap=key==='YC06-31',P=o.points,loops=[];
+  function cross([a,b,c],[x,y,z]){return [b*z-c*y,c*x-a*z,a*y-b*x]}
+  if(cap)for(const p of P){
+   const u=norm(cross(p,abs(p[2])>.9?[0,1,0]:[0,0,1])),v=cross(p,u),r=sqrt(max(0,1-o.h**2));
+   loops.push(seq(37,j=>p.map((x,i)=>o.h*x+r*(cos(tau*j/36)*u[i]+sin(tau*j/36)*v[i]))))
+  }
+  return scene(cap?'Equal caps at the covering radius · front-facing arcs':'743 repelling charges · front hemisphere',g=>{
+   const a=.29*g.t,rot=([x,y,z])=>[cos(a)*x+sin(a)*z,y,z*cos(a)-x*sin(a)];
+   g.ring(0,0,1,blue,.65);
+   for(const L of loops){
+    const R=L.map(rot);
+    for(let j=1;j<R.length;j++)if(R[j-1][2]+R[j][2]>0)g.line(R[j-1],R[j],aqua,.66,.83)
+   }
+   P.forEach((p,i)=>{
+    const [x,y,z]=rot(p);
+    if(z>=0)g.dot(x,y,cap?gold:ice,cap?2.6:1.24,i/P.length,.48+.5*z)
+   })
+  })
+ }
+ return null
+}
+
+function viewD(task,o){
+ const f=task.f;
+ const loop=(n)=>seq(n,i=>[cos(tau*i/n-PI/2),sin(tau*i/n-PI/2)]);
+ if(f==='YD01')return scene('The disks use the verified separation. Gold follows the rows of centers.',g=>{
+  g.border(-1,-1,2,2);o.p.forEach(([x,y],i)=>{const hit=abs(y+1-2*g.phase)<.18;
+   g.ring(x,y,o.r,hit?gold:blue,hit?1:.88);g.dot(x,y,hit?gold:aqua,1.3,i/o.p.length);
+  })
+ });
+ if(f==='DT13')return scene('A moving window through the word. Gold marks a full permutation of seven symbols.',g=>{
+  const n=o.word.length,offset=floor((n-120)*g.phase),a=o.word.slice(offset,offset+120);
+  for(let j=0;j<120;j++){
+   let x=-1.02+(j%15)*.145,y=-.84+floor(j/15)*.24;
+   g.box(x-.057,y-.09,.114,.18,tint(+a[j]-1),.94);
+   if(new Set(o.word.slice(offset+j,offset+j+7)).size===7)g.line([x-.053,y+.111],[x+.053,y+.111],gold,.95,1.5)
+  }
+ });
+ if(f==='DG10'){
+  const p=fit(o.points);
+  return scene('A crossing in the point set · magnified at right',g=>{
+   const [u,v,w,z]=o.c[floor(g.t*1.65)%o.c.length],ids=[u,v,w,z];
+   const whole=p.map(([x,y])=>[x*.69-.86,y*.69]);
+   const zoom=fit(ids.map(j=>o.points[j])).map(([x,y])=>[x*.72+.86,y*.72]);
+   dotPlot(g,whole,[],1.55);
+   g.border(.1,-.76,1.52,1.52,blue);
+   for(const q of [ids.map(j=>whole[j]),zoom]){
+    for(const [a,b,c] of [[0,1,gold],[2,3,aqua]]){
+     g.line(q[a],q[b],c,1,1.9);
+     for(const j of [a,b])g.dot(...q[j],c,2.7,j/4);
+    }
+   }
+  },1.67)
+ }
+ if(f==='DG12')return scene('Occupied grid cells. The wave scans the 75 columns.',g=>{
+  g.border(-1,-1,2,2);const x=g.phase*2-1;g.line([x,-1],[x,1],blue,.52);
+  o.points.forEach(([a,b])=>g.dot(a/37-1,b/37-1,abs(a/74-g.phase)<.065?gold:ice,1.45,a/74))
+ });
+ if(f==='PR02')return scene('All 2,048 hat patterns · wins in blue, losses in coral',g=>{
+  o.win.forEach((v,j)=>{let u=(j%64)/64;g.box(-1.28+u*2.56,-.64+.04*floor(j/64),.035,.035,v?blue:peach,abs(u-g.phase)<.045?1:v?.48:.96)})
+ },1.29);
+ if(f==='EG10'||f==='GX10'){
+  let p=loop(f==='EG10'?27:32);
+  return scene(f==='EG10'?'Triples through a highlighted vertex':'An induced four-vertex path in the graph',g=>{
+    if(f==='EG10'){
+     let h=floor(g.t*2)%27;
+     p=seq(27,j=>j===h?[0,0]:[cos(tau*((j-h+26)%27)/26),sin(tau*((j-h+26)%27)/26)]);
+
+     for(const e of o.edges)if(e.includes(h)){
+      const [a,b]=e.filter(j=>j!==h);g.line(p[a],p[b],blue,.39);g.line(p[h],p[b],aqua,.12)
+     }
+     dotPlot(g,p);g.dot(...p[h],gold,4)
+    }else{
+     o.edges.forEach(([a,b])=>g.line(p[a],p[b],blue,.19,.75));dotPlot(g,p);
+     if(o.paths.length){let a=o.paths[floor(o.paths.length*g.phase)];g.path(a.map(j=>p[j]),gold,1,2);a.forEach(j=>g.dot(...p[j],gold,3))}
+    }
+  })
+ }
+ if(f==='CS01')return scene('Earned reward in 40 consecutive groups · gaps in coral',g=>{
+   const n=o.v.length,cap=max(...o.potential);
+   for(let j=0;j<n;j++){const x=-1.14+2.28*j/n,h=o.v[j]*1.6/cap,m=o.potential[j]*1.6/cap;
+    g.box(x,.82-m,.046,m,peach,.8);g.box(x,.82-h,.046,h,j===floor(g.phase*n)?gold:aqua,.95)
+   }
+   const h=floor(g.phase*n);g.line([-1.12+2.28*h/n,-.94],[-1.12+2.28*h/n,.91],ice,.9)
+ },1.18);
+ if(f==='OR11')return scene('Each column of ten dots shows ten assignments. Color marks the selected agent.',g=>{
+   o.agent.forEach((a,j)=>{const h=abs(a/20-g.phase)<.046;g.dot((floor(j/10)-9.5)*.119,(j%10-4.5)*.19,h?ice:tint(a),h?3.7:2.5,a/20)})
+ },1.22);
+ if(f==='OR12'||f==='EC01')return scene(f==='OR12'?'Selected mining blocks per period · relative to the busiest period':'Harvest volumes for six periods · relative to the largest volume',g=>{
+  const n=o.v.length,scale=max(...o.v,1);g.line([-1,.85],[1,.85],ice);
+  o.v.forEach((v,j)=>{const x=-1+2*(j+.5)/n,h=1.6*v/scale;g.box(x-.62/n,.85-h,1.24/n,h,j===floor(n*g.phase)?gold:j%2?aqua:blue,.92);g.dot(x,.85-h,ice,2.2,j/n)})
+ });
+ if(f==='EG08')return scene('Occupied entries · a pair of rows highlights their common ones',g=>{
+  const j=floor(28*g.phase),l=(j+1)%28;
+  o.matrix.forEach((r,i)=>r.forEach((b,q)=>{if(b)g.box(q/14-1,i/14-1,.062,.062,i===j||i===l?o.matrix[j][q]&&o.matrix[l][q]?gold:aqua:blue,.97)}))
+ });
+ return null;
+}
+
+function local10(task,o){
+ const f=task.f;
+ if(f==='GX08'){
+  const m=o.schedules.length,rounds=o.schedules[0],seen=[0],level=Array(m).fill(0),p=[];
+  p[0]=[-1.39,0];
+  rounds.forEach((calls,i)=>{calls.forEach(([a,b],j)=>{level[b]=i+1;seen.push(b);p[b]=[-1.39+2.78*(i+1)/rounds.length,2*((j+.5)/calls.length-.5)]})});
+  return scene('Six-round broadcast from vertex zero · columns show when each vertex first hears',g=>{
+   const active=1+floor(g.phase*rounds.length);
+   rounds.forEach((calls,i)=>calls.forEach(([a,b])=>g.line(p[a],p[b],i+1===active?gold:blue,i+1<=active?.83:.22,1.22)));
+   seen.forEach(j=>g.dot(...p[j],level[j]===active?gold:level[j]<=active?ice:blue,2.5,level[j]/7))
+  },1.55)
+ }
+ if(f==='DG31')return cloud('Rotating cube · colors distinguish the eight original z layers',o.points,[],o.points.map(p=>tint(p[2])));
+ if(f==='EG22'){
+  // Center column is an independent set because a triangle is forbidden.
+  const n=o.rows.length;
+  const slices=seq(n,i=>{
+   const near=[],far=[];
+   for(let j=0;j<n;j++)if(j!==i)(+o.rows[i][j]?near:far).push(j);
+   const points=[];points[i]=[-1.22,0];
+   for(const [rows,x] of [[near,-.42],[far,.7]]){
+    const cols=max(1,Math.ceil(rows.length/15)),height=Math.ceil(rows.length/cols);
+    rows.forEach((v,k)=>{points[v]=[x+.26*(floor(k/height)-(cols-1)/2),1.92*((k%height)/max(1,height-1)-.5)]});
+   }
+   return {points,near,far};
+  });
+  return scene('Triangle-free graph · the gold vertex has no edges between its turquoise neighbors',g=>{
+   const i=floor(g.t*1.5)%n,{points,near,far}=slices[i];
+   for(const a of near){
+    g.line(points[i],points[a],gold,.9,1.2);
+    for(const b of far)if(+o.rows[a][b])g.line(points[a],points[b],blue,.23,.7);
+   }
+   for(const b of far)g.dot(...points[b],ice,1.65,b/n);
+   for(const a of near)g.dot(...points[a],aqua,2.65,a/n);
+   g.dot(...points[i],gold,4.2);
+  },1.36);
+ }
+ if(f==='GO08'){
+  const xy=[[1,0],[0,1],[1,1],[1,-1]],dots=[];
+  [0,1,2,3,4,5,6,7,8,9].forEach(i=>{for(let j=0;j<10;j++)if(((i===3||i===6)&&(j<=3||j>=6))||((j===3||j===6)&&(i<=3||i>=6))||((i===0||i===9)&&j>=3&&j<=6)||((j===0||j===9)&&i>=3&&i<=6))dots.push([i,j])});
+  const strips=o.moves.map(([x,y,d])=>seq(5,j=>[x+j*xy[d][0],y+j*xy[d][1]]));
+  const pts=fit([...dots,...strips.flat()]);
+  return scene('5T · follow the submitted moves from the 36 starting dots',g=>{
+   const count=min(strips.length,1+floor(g.phase*strips.length*1.22));
+   for(let i=0;i<count;i++){const at=dots.length+5*i;g.line(pts[at],pts[at+4],i===count-1?gold:blue,i===count-1?1:.52,i===count-1?2:1)}
+   for(let j=0;j<dots.length+5*count;j++)g.dot(...pts[j],j<dots.length?aqua:j>=dots.length+5*(count-1)?gold:ice,1.6);
+  });
+ }
+ if(f==='ZS01'){
+  const pos=i=>1.92*(i/23-.5);
+  return scene('Sorting network · gold marks one simultaneous layer',g=>{
+   for(let j=0;j<24;j++)g.line([-1.5,pos(j)],[1.5,pos(j)],blue,.33);
+   o.layers.forEach((v,i)=>v.forEach(([a,b],j)=>{
+    const x=3*((i+.17+.66*(j+.5)/v.length)/o.layers.length-.5),lit=i===floor(g.phase*o.layers.length);
+    g.line([x,pos(a)],[x,pos(b)],lit?gold:blue,lit?1:.47,lit?1.4:.7);
+    for(const h of [a,b])g.dot(x,pos(h),lit?gold:ice,lit?1.8:1.04,i/o.layers.length)
+   }))
+  },1.55)
+ }
+ if(f==='ZS02'){
+  const dis=2/9;
+  return scene('Each dot marks an indispensable clue · matching digits share a color',g=>{
+   for(let j=0;j<=9;j++){const x=-1+j*dis;for(let i of [0,1])g.line(i?[x,-1]:[-1,x],i?[x,1]:[1,x],blue,j%3?.32:.85,j%3?.6:1.3)}
+   o.cells.forEach((n,j)=>{if(n)g.dot(-1+(j%9+.5)*dis,-1+(floor(j/9)+.5)*dis,n===floor(g.phase*9)+1?gold:tint(n-1),5,(n-1)/9)})
+  })
+ }
+ if(f==='ZO03'){
+  const boxes=o.corners.map(([r,c],i)=>[c/31-1,r/31-1,o.size[i][1]/31,o.size[i][0]/31]);
+  const mid=boxes.map(([x,y,w,h])=>[x+w/2,y+h/2]);
+  return scene('Rectangle contacts and dependencies · highlights follow the graph',g=>{
+   const hot=floor(g.phase*boxes.length);
+   boxes.forEach(([x,y,w,h],i)=>{g.box(x,y,w,h,i===hot?gold:tint(i),i===hot?.95:.48);g.border(x,y,w,h,ice)});
+   for(let [a,b] of o.edges)g.line(mid[a],mid[b],a===hot||b===hot?gold:ice,a===hot||b===hot?1:.18);
+  })
+ }
+ if(f==='ZO01'){
+  const s=2/45;
+  return scene('One square per requirement · brightness tracks coverage multiplicity',g=>{
+   o.hits.forEach((v,i)=>g.box(i%45*s-1,floor(i/45)*s-1,s*.86,s*.86,abs(i%45/45-g.phase)<.03?gold:v>1?aqua:blue,min(.98,.5+v*.12)))
+  })
+ }
+ if(f==='ZO02'){
+  const a=o.trips.slice().sort((a,b)=>a.length-b.length),d=2/a.length;
+  const h=1.9/max(...a.map(x=>x.length));
+  return scene('One column per selected service plan · one cell per passenger request',g=>{
+   a.forEach((p,i)=>p.forEach((id,j)=>g.box(-1+i*d,.94-(j+1)*h,.9*d,.95*h,abs(i/a.length-g.phase)<.028?gold:tint(id),.85)))
+  })
+ }
+ if(f==='ZO04'){
+  const levels=o.levels,m=levels.length,step=2/(m+1);
+  return scene('Routes through vertex zero · columns are topological layers after removing the hub',g=>{
+   const a=floor(g.phase*m);
+   levels.forEach((n,i)=>{const y=1.72*Math.sqrt(n/max(...levels));g.line([(i+1)*step-1,y/2],[(i+1)*step-1,-y/2],a===i?gold:blue,.87,min(5,step*65))});
+   for(let j of o.start)g.dot((j+1)*step-1,-.96,aqua,1.75,j/m);
+   for(let j of o.end)g.dot((j+1)*step-1,.96,peach,1.75,j/m)
+  })
+ }
+ if(f==='GX30'){
+  const {steps,order}=o;let level=Array(order).fill(-1),q=[0];level[0]=0;
+  for(const j of q)for(let s of steps)for(let v of [(j+s)%order,(j-s+order)%order])if(level[v]<0){level[v]=level[j]+1;q.push(v)}
+  return scene('Three-hop coverage · every point is one residue, grouped by distance',g=>{
+   const v=floor(g.phase*3)+1;
+   level.forEach((a,j)=>{const b=j*tau/order;g.dot(a*cos(b)/3,a*sin(b)/3,a===v?gold:tint(a),a===1?2:1.25,j/order)})
+  })
+ }
+ if(f==='DS30'||f==='DS15'){
+  const a=f==='DS30'?o.edges.map(e=>seq(16,i=>+e.includes(i))):o.array;
+  const s=2/a.length;
+  return scene(f==='DS30'?'Incidence view · five highlighted vertices in each row':'Each row is a test · blue and white represent the two settings',g=>{
+   a.forEach((v,j)=>v.forEach((b,i)=>g.box(i/8-1,s*j-1,.111,s*.87,abs(j/a.length-g.phase)<.012&&b?gold:b?ice:blue,b?.9:.16)))
+  })
+ }
+ if(f==='ZD01'){
+  const a=[o.left,o.right].map(b=>b.map(Number).sort((x,y)=>y-x)),scale=max(...a.flat());
+  return scene('Equal eleventh-power sums · mirrored bars show the bases before exponentiation',g=>{
+   g.line([-1,0],[1,0],ice,.53);
+   a.forEach((v,j)=>v.forEach((n,i)=>{const h=n/scale*.93;g.box(i*2/v.length-1,j?0:-h,1.86/v.length,h,i===floor(v.length*g.phase)?gold:j?aqua:blue,.88)}))
+  })
+ }
+ if(f==='AC16'||f==='ZD02'){
+  const a=o.colors,N=max(...a)+1;
+  return scene(f==='AC16'?'Sum-free coloring · each column corresponds to an integer':'Twelve Sidon sets · horizontal marks in each row have distinct positive differences',g=>{
+   for(let i=0;i<N;i++)g.line([-1.28,2*(i+.5)/N-1],[1.28,2*(i+.5)/N-1],blue,.24);
+   a.forEach((v,i)=>{const x=(i/a.length-.5)*2.56,y=2*(v+.5)/N-1;g.line([x,y-.56/N],[x,y+.56/N],v===floor(g.phase*N)?gold:tint(v),.93,f==='AC16'?1.1:1.8)})
+  },1.32)
+ }
+}
+
+function local8(task,o){
+ const f=task.f;
+ if(f==='DG18'){
+  const m=new Map;
+  for(const w of o.points){
+   const a=w.split('0').length-1,c=w.split('2').length-1;
+   const k=11*a+c; m.set(k,(m.get(k)||0)+1)
+  }
+  return scene('Ten-coordinate layers · bubble area follows population',g=>{
+   for(let i=0;i<=10;i++)for(let j=0;j<=10-i;j++){
+    const n=m.get(i*11+j)||0, x=(j-i)*.106,y=(i+j)*.18-.9;
+    if(!n)g.dot(x,y,blue,1,0,.37);
+    else g.dot(x,y,n<=12?gold:ice,Math.max(2.2,Math.sqrt(n)*.19),(10-i-j)/11);
+   }
+  })
+ }
+ if(f==='DX32'){
+  const a=o.stages,all=a.flat(),[x0,x1]=extent(all.map(p=>p[0])),[y0,y1]=extent(all.map(p=>p[1])),s=2/Math.max(x1-x0+2,y1-y0+2);
+  return scene('Life · six verified updates shift the pattern up one cell',g=>{
+   const i=floor(g.phase*7)%7;
+   for(const [x,y] of a[i])g.box((x-(x0+x1+1)/2)*s,(y-(y0+y1+1)/2)*s,.92*s,.92*s,i===6?gold:ice,.95)
+  })
+ }
+ if(f==='OR36'){
+  const w=o.finish,span=max(...w,20000),v=w.map((y,i)=>[(i/799)*2.2-1.1,.9-1.8*y/span]);
+  return scene('Completion times · gold marks the common due date',g=>{
+   const y=.9-18000/span;g.line([-1.1,y],[1.1,y],gold,.9,1.5);g.path(v,ice,.9,2);
+   g.dot(...v[floor(g.phase*v.length)%v.length],gold,3)
+  })
+ }
+ return null;
+}
+const currentViews = {
+ 'AC06-212': viewD,
+ 'AC16-6': local10,
+ 'AC30-12': viewC,
+ 'CD06-11': viewB,
+ 'CS01-25124': viewD,
+ 'CT24-12': viewB,
+ 'DG10-69': viewD,
+ 'DG12-75': viewD,
+ 'DG18-10': local8,
+ 'DG31-8': local10,
+ 'DS15-16': local10,
+ 'DS30-16': local10,
+ 'DT13-7': viewD,
+ 'DX30-11': viewC,
+ 'DX31-10': viewC,
+ 'DX32-6': local8,
+ 'EC01-6': viewD,
+ 'EE08-128': viewC,
+ 'EG08-28': viewD,
+ 'EG10-27': viewD,
+ 'EG22-312': local10,
+ 'EG23-336': viewB,
+ 'GO08-51': local10,
+ 'GX08-37': local10,
+ 'GX10-32': viewD,
+ 'GX30-16': local10,
+ 'OR12-11': viewD,
+ 'OR36-800': local8,
+ 'PR02-11': viewD,
+ 'YA01-30': viewA,
+ 'YA02-256': viewA,
+ 'YA03-100000': viewA,
+ 'YA04-60': viewA,
+ 'YA06-1000': viewA,
+ 'YA08-18': viewA,
+ 'YA09-40': viewA,
+ 'YB01-453': viewB,
+ 'YB02-11': viewB,
+ 'YB02-7': viewB,
+ 'YB03-75': viewB,
+ 'YB04-1056': viewB,
+ 'YB05-9': viewB,
+ 'YB06-11': viewB,
+ 'YC02-10': viewC,
+ 'YC03-743': viewC,
+ 'YC04-78': viewC,
+ 'YC05-10': viewC,
+ 'YC06-31': viewC,
+ 'YC07-28': viewC,
+ 'YD01-92': viewD,
+ 'ZD01-11': local10,
+ 'ZD02-12': local10,
+ 'ZO01-2000': local10,
+ 'ZO02-551': local10,
+ 'ZO03-31': local10,
+ 'ZO04-358': local10,
+ 'ZS01-24': local10,
+ 'ZS02-9': local10,
+ 'ZS03-13': viewC,
+};
 function make(task,o){
+ const specific=currentViews[task.id]?.(task,o);
+ if(specific)return specific;
  const view=constraintView(task,o);
  if(view)return view;
 

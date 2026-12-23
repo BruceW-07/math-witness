@@ -55,9 +55,9 @@ def board(tasks):
             s = score(t['dir'], t['l'], t['s'], t['t'], r['value'])
             if s is None:
                 continue
-            prev = families[user].get(t['f'])
+            prev = families[user].get(t.get('family',t['f']))
             if prev is None or s > prev[0] or (s == prev[0] and t['id'] < prev[1]['task']):
-                families[user][t['f']] = s, entry
+                families[user][t.get('family',t['f'])] = s, entry
 
     for user, stats in users.items():
         scores = families[user]

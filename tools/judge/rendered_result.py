@@ -3,6 +3,14 @@ from fractions import Fraction as F
 import json
 
 def enrich(k,frame):
+ from projections import PROJECTIONS
+ if k in PROJECTIONS:
+  from core import SITE
+  scene=json.loads((SITE/'scenes'/(k+'.json')).read_bytes())
+  raw=json.loads(frame['raw'])
+  view=PROJECTIONS[k](k,raw,scene.get('instance',{}),F(frame['value']))
+  if view is not None and view is not raw:frame['drawing']=json.loads(json.dumps(view,allow_nan=False))
+  return
  if k!='DG20-30':return
  # Squared norm in Q(sqrt(3),sqrt(11)), retaining all four exact coefficients.
  o=json.loads(frame['raw'])

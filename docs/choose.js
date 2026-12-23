@@ -9,7 +9,7 @@ const explain={
 };
 const candidates=['DG16-12','GO03-29','OR04-335'].map(lookup).filter(t=>t?.group==='Challenge');
 const pool=[...new Set([...candidates,...challenge])];
-const brief=t=>explain[t.id]?.[1]||shortGoals[t.f]||t.title;
+const brief=t=>explain[t.id]?.[1]||t.goal||shortGoals[t.f]||t.title;
 const label=t=>explain[t.id]?.[0]||t.title;
 const budget=()=>Number($('time').value);
 let fixed=[],draft=[];
@@ -35,7 +35,7 @@ function updateTime(name){
    if(n){$('time').value=String(n);display()}
    else $('cost').textContent='Time per problem';
  }else if(name==='card'){
-   $('dCopy').disabled=!n;
+   $('dCopy').disabled=!n||active?.group!=='Challenge';
    $('prompt').textContent=n&&active?promptFor(active,n):'';
  }else updateTotal();
 }

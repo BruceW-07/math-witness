@@ -38,7 +38,7 @@ def project(site, feed, revision):
                   for summary, frame in zip(summaries, scene['frames'])]
         catalog[key] = dict(frames=frames,
                             revision=change['revision'] if change else task['revision'],
-                            instance=asset(scene['instance']) if 'instance' in scene else None,
+                            instance=asset(scene['instance']) if 'instance' in scene and not task.get('objectOnly') else None,
                             best=(change or {}).get('best', task.get('w')),
                             room=(change or {}).get('room', task.get('room')))
     users = []

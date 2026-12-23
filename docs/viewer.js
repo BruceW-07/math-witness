@@ -53,9 +53,9 @@ const viewer=(()=>{
   const selected=selection===null?task.frames:[selection==='leader'
     ?task.frames[atlasLeader(task.frames)]:task.frames.find(f=>f.key===selection)];
   const [instance,...frames]=await Promise.all([
-   task.view.instance?standings.asset(task.view.instance,task.source):undefined,
+   task.view.instance?standings.asset(task.view.instance,task.viewOrigin):undefined,
    ...selected.map(async meta=>{
-    const f=await standings.asset(meta.asset,task.source);
+    const f=await standings.asset(meta.asset,task.viewOrigin);
     if(f.key!==meta.key||f.author!==meta.author||f.value!==meta.value)throw Error('Result mismatch');
     return {...f,...meta,object:undefined};
    })
@@ -67,7 +67,7 @@ const viewer=(()=>{
  function draw(ctx,rect,scene,index,seconds){
    const row=scene.frames[index];
    if(!row.object){
-    row.object=JSON.parse(row.raw);
+    row.object=row.drawing??JSON.parse(row.raw);
     if(row.links)row.object={...row.object,links:row.links};
    }
    return drawWitness(ctx,rect,scene.task,row.object,seconds);
@@ -179,7 +179,7 @@ const viewer=(()=>{
   for(const id of ['entries','legend','choices','origin','researchResult'])$(id).replaceChildren();
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
-  for(const sibling of tasks.filter(u=>u.f===t.f)){
+  for(const sibling of tasks.filter(u=>(u.family||u.f)===(t.family||t.f))){
    const b=action(sibling.id+(coreIds.has(sibling.id)?' · Core':sibling.group==='Challenge'?' · Challenge':''),()=>openTask(sibling));b.setAttribute('aria-pressed',sibling.id===t.id);$('sizes').append(b);
   }
   $('sizes').hidden=$('sizes').childElementCount<2;

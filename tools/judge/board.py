@@ -31,7 +31,9 @@ def validated_atlas(site, feed):
     for change in feed['changes']:
         key = change['id']
         task = by_id[key]
-        check(key not in seen and task['group'] == 'Challenge' and task['revision'] == change['prior'])
+        check(key not in seen and (task['group'] == 'Challenge' or
+              (task['group'] == 'Archive' and task.get('historyRevision') == change['revision']))
+              and task['revision'] == change['prior'])
         seen.add(key)
         scene, frames = change['scene'], change['frames']
         validate_frames(key, scene, frames)
@@ -56,6 +58,7 @@ def emit(site,old,k,f):
  existing={c['id']:c for c in feed['changes']}
  if k not in existing:
   z=json.loads((site/'scenes'/(k+'.json')).read_bytes())
+  if byid[k].get('objectOnly'):z.pop('instance',None)
   existing[k]=dict(id=k,prior=byid[k]['revision'],scene=z)
   feed['changes'].append(existing[k])
  for c in feed['changes']:
@@ -66,7 +69,7 @@ def emit(site,old,k,f):
  if found:check(found==f)
  else:
   c['scene']['frames'].append(f)
-  byid[k]['frames'].append({x:y for x,y in f.items() if x not in ('sha','raw','links')})
+  byid[k]['frames'].append({x:y for x,y in f.items() if x not in ('sha','raw','links','drawing')})
  rank(a);feed['users']=a['users']
  for c in feed['changes']:
   c['revision']=sha(enc(c['scene']))[:16];c['frames']=byid[c['id']]['frames']

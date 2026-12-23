@@ -18,10 +18,10 @@
        JSON.parse(f.raw);
      });
      const t=lookup(id),keys=new Set(frames.map(f=>f.key));
-     if(!t||t.group!=='Challenge'||keys.size!==frames.length||initial.get(id).frames.some((f,i)=>f.key!==frames[i]?.key||f.value!==frames[i]?.value))throw Error('Wrong panel');
+     if(!t||(t.group!=='Challenge'&&!(t.group==='Archive'&&t.historyRevision===item.revision))||keys.size!==frames.length||initial.get(id).frames.some((f,i)=>f.key!==frames[i]?.key||f.value!==frames[i]?.value))throw Error('Wrong panel');
      await Promise.all(scene.frames.map(async f=>{
        if(await digest(f.raw)!==f.sha)throw Error('Invalid construction');
-       const object=JSON.parse(f.raw);
+       const object=f.drawing??JSON.parse(f.raw);
        const ctx=document.createElement('canvas').getContext('2d');
        const label=drawWitness(ctx,{x:0,y:0,w:140,h:120},{...t,instance:scene.instance},f.links?{...object,links:f.links}:object,0);
        if(!label||/awaiting|no reviewed/i.test(label))throw Error('Unsupported construction');

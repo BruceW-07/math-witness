@@ -73,3 +73,5 @@
  #detail .actions .minutes{width:99px}
  #detail #dCopy{padding:0 6px}
 }
+
+#detail [hidden]{display:none!important}

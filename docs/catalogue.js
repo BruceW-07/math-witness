@@ -2,29 +2,30 @@
 
 // Families stay together even when two instances have different subject tags.
 const atlasRegions = [
-  ['DG R42', 'Discrete geometry', 'Place points in space or on a grid subject to distance, incidence and general-position constraints.'],
-  ['EG', 'Extremal graphs', 'Construct graphs that optimize an objective while avoiding a forbidden subgraph or coloring pattern.'],
-  ['CT', 'Codes and designs', 'Choose codewords to balance code size, separation and covering radius.'],
-  ['NT', 'Number theory', 'Choose integers while leaving at least one residue class free for every prime.'],
-  ['AC NX', 'Additive combinatorics', 'Construct sets with prescribed sums, differences or arithmetic progressions.'],
+  ['DG R42 YA09 YC07', 'Discrete geometry', 'Place points in space or on a grid subject to distance, incidence and general-position constraints.'],
+  ['EG YB01', 'Extremal graphs', 'Construct graphs that optimize an objective while avoiding a forbidden subgraph or coloring pattern.'],
+  ['CT YB04', 'Codes and designs', 'Choose codewords to balance code size, separation and covering radius.'],
+  ['NT YB02 ZD01', 'Number theory', 'Choose integers while leaving at least one residue class free for every prime.'],
+  ['AC NX ZD02', 'Additive combinatorics', 'Construct sets with prescribed sums, differences or arithmetic progressions.'],
   ['AN FA', 'Analysis', 'Control peaks, correlations and inequalities using measures, polynomials and discrete functions.'],
   ['NA', 'Numerical analysis', 'Choose nodes and weights for integration or interpolation, or find a shorter formula for matrix multiplication.'],
   ['GO', 'Boards and graphs', 'Arrange pieces and trace paths on a board subject to attack and adjacency rules.'],
-  ['GX GD', 'Graph theory', 'Design sparse networks, color vertices and study how paths and cycles fit inside graphs.'],
+  ['GX GD YA04 YB03 ZO03 ZO04', 'Graph theory', 'Design sparse networks, color vertices and study how paths and cycles fit inside graphs.'],
   ['SQ AX', 'Sequences', 'Choose signs to control autocorrelation, sidelobes or the order of a polynomial zero.'],
-  ['BC CN CS ML', 'Algorithms and complexity', 'Construct Boolean functions, networks, short programs or classifiers under size and accuracy constraints.'],
-  ['DS CD', 'Combinatorial designs', 'Arrange blocks, groups or matrices to control intersections and balance coverage.'],
-  ['SP', 'Spheres and lines', 'Place points in high-dimensional space to maximize separation or control coverage.'],
-  ['PK CG', 'Packing and covering', 'Fit disks, squares, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
+  ['BC CN CS ML YA02', 'Algorithms and complexity', 'Construct Boolean functions, networks, short programs or classifiers under size and accuracy constraints.'],
+  ['DS CD DX31 YC02 ZS02 ZS03', 'Combinatorial designs', 'Arrange blocks, groups or matrices to control intersections and balance coverage.'],
+  ['SP YC06', 'Spheres and lines', 'Place points in high-dimensional space to maximize separation or control coverage.'],
+  ['PK CG YD01', 'Packing and covering', 'Fit disks, squares, cubes and tetrahedra into containers or periodic cells as tightly as possible.'],
   ['SC', 'Social choice', 'Design preference systems and two-sided markets.'],
-  ['PR', 'Probability and games', 'Choose distributions and coordinate strategies when players have limited information.'],
+  ['PR YB06', 'Probability and games', 'Choose distributions and coordinate strategies when players have limited information.'],
   ['DC EC02', 'Discrepancy', 'Color elements or place points to minimize imbalance across specified subsets.'],
   ['DT', 'Orders and permutations', 'Write a short word that contains every permutation in the prescribed way.'],
   ['FG', 'Finite geometry', 'Arrange points over finite fields under restrictions on collinearity and completeness.'],
   ['PH03 PH04 PH05', 'Quantum information', 'Design measurements, quantum codes and configurations of directions with constrained overlaps.'],
-  ['OR EC ET', 'Operations research', 'Plan routes, assignments and schedules under capacity, cost and timing constraints.'],
-  ['CH PH', 'Chemical and physical systems', 'Place atoms or assign spins to minimize energy or maximize contacts.'],
-  ['EE EL', 'Electrical engineering', 'Design logic circuits, signal constellations and communication networks with limited resources.'],
+  ['OR EC ET YA01 YA03 YA06 YA08 ZO01 ZO02', 'Operations research', 'Plan routes, assignments and schedules under capacity, cost and timing constraints.'],
+  ['CH PH YC03 YC04', 'Chemical and physical systems', 'Place atoms or assign spins to minimize energy or maximize contacts.'],
+  ['EE EL YC05 ZS01', 'Electrical engineering', 'Design logic circuits, signal constellations and communication networks with limited resources.'],
+  ['DX', 'Discrete dynamics', 'Construct periodic and moving patterns under local rules on an infinite grid.'],
   ['EN ME', 'Energy and mechanics', 'Distribute loads and place turbines or supports to improve efficiency and stability.']
 ];
 
@@ -63,10 +64,10 @@ function mountCatalogue(){
     for(const code of [id,...others])byCode.set(code,id);
   }
   for(const t of tasks){
-    if(owners.has(t.f))continue;
+    if(owners.has(t.family||t.f))continue;
     const id=byCode.get(t.f)||byCode.get(t.f.replace(/\d+$/,''))||'field-'+encodeURIComponent(t.field);
     if(!areas.has(id))areas.set(id,{id,name:t.field,intro:''});
-    owners.set(t.f,id);
+    owners.set(t.family||t.f,id);
   }
   const field=$('atlas-field'), index=$('atlas-index'), gallery=$('gallery'), table=$('atlasTable');
   const used=new Set(owners.values());
@@ -79,7 +80,7 @@ function mountCatalogue(){
     const count=families(rows);
     return count+(count===1?' family · ':' families · ')+rows.length+(rows.length===1?' instance':' instances');
   }
-  const coverage=new Set(challenge.map(t=>owners.get(t.f)));
+  const coverage=new Set(challenge.map(t=>owners.get(t.family||t.f)));
   for(const [n,text] of [[challenge.length,'Scored challenges'],[families(challenge),'Problem families'],[coverage.size,'Subject areas']]){
     const div=node('div','',$('stats'));node('dt',n,div);node('dd',text,div);
   }
@@ -161,7 +162,7 @@ function mountCatalogue(){
   function render(){
     const term=$('search').value.trim().toLowerCase();
     const inGroup=(t,g)=>g==='All'||(g==='Core'?coreIds.has(t.id):g===t.group);const filtered=tasks.filter(t=>{
-      const area=areas.get(owners.get(t.f));
+      const area=areas.get(owners.get(t.family||t.f));
       return (!field.value||area.id===field.value)&&[t.id,t.title,title(t),t.field,area.name,t.group].join(' ').toLowerCase().includes(term);
     });
     for(const b of $('tabs').children){
@@ -181,9 +182,9 @@ function mountCatalogue(){
     browse.hidden=index.hidden=!rows.length;
     for(const a of areas.values()){
       const groups=new Map();
-      for(const t of rows.filter(t=>owners.get(t.f)===a.id).sort((x,y)=>x.f.localeCompare(y.f)||phase.indexOf(x.group)-phase.indexOf(y.group))){
-        if(!groups.has(t.f))groups.set(t.f,[]);
-        groups.get(t.f).push(t);
+      for(const t of rows.filter(t=>owners.get(t.family||t.f)===a.id).sort((x,y)=>x.f.localeCompare(y.f)||phase.indexOf(x.group)-phase.indexOf(y.group))){
+        if(!groups.has(t.family||t.f))groups.set(t.family||t.f,[]);
+        groups.get(t.family||t.f).push(t);
       }
       if(!groups.size)continue;
       const box=node('div','',cards?gallery:table);
