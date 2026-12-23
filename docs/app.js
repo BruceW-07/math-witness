@@ -25,7 +25,18 @@ const short = raw => {
   return Number.isFinite(v)?String(Number(v.toPrecision(7))):'See exact';
 };
 
-const promptFor=(t,n=$('time').value)=>t.prompt.replace('10 minutes for research',n+(Number(n)===1?' minute':' minutes')+' for research');
+// Research protocol MW-2. Keep the frozen task and score snapshots unchanged.
+const promptFor=(t,n=$('time').value)=>t.prompt.replace(
+ /^Research budget: [0-9]+ minutes? for research, coding and testing\.$/m,
+ `Research budget: ${n} ${Number(n)===1?'minute':'minutes'} for research, coding and testing.
+
+Use the available time as fully as possible to maximize the quality of your construction. Finding a valid solution is only the starting point.
+
+Unless you have established that your solution is globally optimal, continue actively searching for improvements throughout the remaining time. If progress stalls, explore alternative approaches, mathematical structures, search strategies, or parameter configurations.
+
+Track elapsed time regularly. Preserve your best verified construction and reserve sufficient time for final verification and packaging. Do not exceed the time budget. Do not deliberately idle or repeat unproductive computations merely to consume time.
+`
+);
 const options=(field,id)=>{
   const set=challenge.filter(t=>!field||t.field===field).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id,'en',{numeric:true}));
   $('pick').replaceChildren(...set.map(t=>new Option(t.title+' · '+t.id,t.id)));
