@@ -63,7 +63,7 @@ function mountCatalogue(){
     areas.set(id,{id,name,intro});
     for(const code of [id,...others])byCode.set(code,id);
   }
-  for(const t of tasks){
+  for(const t of challenge){
     if(owners.has(t.family||t.f))continue;
     const id=byCode.get(t.f)||byCode.get(t.f.replace(/\d+$/,''))||'field-'+encodeURIComponent(t.field);
     if(!areas.has(id))areas.set(id,{id,name:t.field,intro:''});
@@ -74,7 +74,6 @@ function mountCatalogue(){
   for(const a of areas.values())if(used.has(a.id))field.add(new Option(a.name,a.id));
   const browse=$('browse-areas');
   browse.onclick=()=>browse.setAttribute('aria-expanded',browse.getAttribute('aria-expanded')!=='true');
-  const expanded=new Set(), phase=['Challenge','Control','Archive'];
   const title=t=>familyTitles[t.f]||t.title;
   function summary(rows){
     const count=families(rows);
@@ -84,14 +83,8 @@ function mountCatalogue(){
   for(const [n,text] of [[challenge.length,'Scored challenges'],[families(challenge),'Problem families'],[coverage.size,'Subject areas']]){
     const div=node('div','',$('stats'));node('dt',n,div);node('dd',text,div);
   }
-  let group='Challenge',cards=true;
-  for(const g of ['Challenge','Core','Control','Archive','All']){
-    const b=node('button',g,$('tabs'));b.dataset.group=g;
-    node('span','',b);
-    b.onclick=()=>{group=g;render()};
-  }
-
-  function showCards(box,a,groups,limit){
+  let cards=true;
+  function showCards(box,a,groups){
     const side=node('div','',box);side.className='r-side';
     node('h3',a.name,side);
     if(a.intro)node('p',a.intro,side).className='r-intro';
@@ -99,33 +92,15 @@ function mountCatalogue(){
     node('b',groups.size,counts);
     const total=[...groups.values()].flat().length;
     counts.append(groups.size===1?' family · ':' families · ',total+(total===1?' instance':' instances'));
-    const demo=[...groups.values()].flat().find(t=>['DG01-47','AC12-24','OR04-335','GO03-29','PK22-55','PK24-106'].includes(t.id));
+    const demo=[...groups.values()].flat().find(t=>['DG01-47','YA09-40','OR04-335','GO03-29','PK22-55'].includes(t.id));
     if(demo){
       const play=node('button','▶  '+demo.id+' · Watch search',side);
       play.className='watch-search';play.dataset.demo=demo.id;
     }
     const grid=node('ul','',box);grid.className='r-stars';grid.id='stars-'+a.id;
-    const draw=(all)=>{
-      viewer.clear(grid);
-      for(const list of [...groups.values()].slice(0,all?groups.size:8)){
-        const t=list[0], star=node('li','',grid);star.className='star';
-        viewer.card(star,t,null,null,title(t));
-      }
-    };
-    draw(!limit||expanded.has(a.id));
-    if(limit&&groups.size>8){
-      const more=node('button','',box);more.className='r-more';more.setAttribute('aria-controls',grid.id);
-      const label=()=>{
-        more.textContent=expanded.has(a.id)?'Show fewer':'Show '+(groups.size-8)+' more';
-        more.setAttribute('aria-expanded',expanded.has(a.id));
-      };
-      label();
-      more.onclick=()=>{
-        const all=!expanded.has(a.id);
-        if(all)expanded.add(a.id);else expanded.delete(a.id);
-        draw(all);label();
-        if(!all)box.scrollIntoView({block:'start'});
-      };
+    for(const list of groups.values()){
+      const t=list[0],star=node('li','',grid);star.className='star';
+      viewer.card(star,t,null,null,title(t));
     }
   }
 
@@ -149,7 +124,7 @@ function mountCatalogue(){
         select.onchange=()=>{t=lookup(select.value);update()};
       }else instance.textContent=t.id;
       function update(){
-        meta.textContent=(coreIds.has(t.id)?'Core':t.group)+' · '+t.dir;
+        meta.textContent=t.dir==='max'?'Maximize':'Minimize';
         while(row.cells.length>2)row.deleteCell(-1);
         for(const v of [t.grade,short(t.l),t.grade==='C'?'—':short(t.s),short(t.w),t.t?short(t.t):(t.id.startsWith('AC18')?'Symbolic':'Finite only'),t.room,short(t.x),t.points])node('td',v,row);
         if(t.group==='Challenge'&&t.result==='Above')referenceMark(row.cells[8]);
@@ -161,28 +136,21 @@ function mountCatalogue(){
   }
   function render(){
     const term=$('search').value.trim().toLowerCase();
-    const inGroup=(t,g)=>g==='All'||(g==='Core'?coreIds.has(t.id):g===t.group);const filtered=tasks.filter(t=>{
+    const rows=challenge.filter(t=>{
       const area=areas.get(owners.get(t.family||t.f));
-      return (!field.value||area.id===field.value)&&[t.id,t.title,title(t),t.field,area.name,t.group].join(' ').toLowerCase().includes(term);
-    });
-    for(const b of $('tabs').children){
-      const g=b.dataset.group;
-      b.setAttribute('aria-pressed',g===group);
-      b.lastChild.textContent=g==='All'?filtered.length:filtered.filter(t=>inGroup(t,g)).length;
-    }
-    const rows=filtered.filter(t=>inGroup(t,group)).sort((a,b)=>Number(coreIds.has(b.id))-Number(coreIds.has(a.id)));
-    $('note').textContent=notes[group];
+      return (!field.value||area.id===field.value)&&[t.id,t.title,title(t),t.field,area.name].join(' ').toLowerCase().includes(term);
+    }).sort((a,b)=>Number(coreIds.has(b.id))-Number(coreIds.has(a.id)));
     viewer.clear(gallery);table.replaceChildren();index.replaceChildren();
     gallery.hidden=!cards;table.hidden=cards;
     if(!cards)standings.catalog().catch(standings.catalogError);
     $('cards-mode').hidden=cards;$('table-mode').hidden=!cards;
     $('totals').textContent=summary(rows);
-    $('range').textContent=rows.length?'':'No matches. Try another area, group or search.';
+    $('range').textContent=rows.length?'':'No matches. Try another area or search term.';
     $('range').hidden=!!rows.length;
     browse.hidden=index.hidden=!rows.length;
     for(const a of areas.values()){
       const groups=new Map();
-      for(const t of rows.filter(t=>owners.get(t.family||t.f)===a.id).sort((x,y)=>x.f.localeCompare(y.f)||phase.indexOf(x.group)-phase.indexOf(y.group))){
+      for(const t of rows.filter(t=>owners.get(t.family||t.f)===a.id).sort((x,y)=>x.f.localeCompare(y.f))){
         if(!groups.has(t.family||t.f))groups.set(t.family||t.f,[]);
         groups.get(t.family||t.f).push(t);
       }
@@ -191,7 +159,7 @@ function mountCatalogue(){
       box.className=cards?'region':'table-region';box.id='r-'+a.id;
       const link=node('a',a.name,index);link.href='#'+box.id;
       node('small',groups.size,link);
-      if(cards)showCards(box,a,groups,!term&&!field.value&&group==='All');
+      if(cards)showCards(box,a,groups);
       else showTable(box,a,groups);
     }
   }

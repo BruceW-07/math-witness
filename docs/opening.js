@@ -3,22 +3,23 @@
 const box=document.querySelector('.showcase'), gold='#ffd47b', ice='#e9f7ff', tau=Math.PI*2;
 const slides={
  'PK22-55':{name:'Circles in a circle',goal:'Grow 55 equal circles inside a unit circle without overlapping.',metric:'Circle radius ↑',source:'Guided packing',digits:5,animate:true,paint:circles,note:'Disk radius derived from the verified separation of centers.'},
- 'PK24-106':{name:'Squares in a square',goal:'Turn and slide 106 unit squares to shrink the enclosing square.',metric:'Outer side ↓',source:'Guided packing',digits:4,paint:squares,note:'Guided by the Couzo–Daniel reference layout.'},
+ 'YA09-40':{name:'Squares in a square',goal:'Turn and slide 40 unit squares to shrink the enclosing square.',metric:'Outer side ↓',source:'Guided packing',digits:4,paint:squares,note:'Guided by the verified 40-square reference layout.'},
  'OR04-335':{name:'Depot routing',goal:'Reorder 335 deliveries to shorten the total distance. Gold marks new links.',metric:'Route length ↓',source:'Sol search',paint:(c,f,t,prev,s)=>route(c,f,prev,s.pts)},
  'GO03-29':{name:'Peaceable queens',goal:'Place equal armies on a 29 × 29 board. Opposing queens must never attack.',metric:'Queens per side ↑',source:'Sol search',paint:(c,f,t,prev)=>queens(c,f,prev)},
  'EN02-16':{name:'Wind farm',goal:'Move 16 turbines to reduce wake losses and increase annual output.',metric:'Energy in MWh ↑',source:'Sol search',digits:1,animate:true,paint:(c,f,t,prev)=>farm(c,f,prev,t),provisional:true,note:'Provisional research reference. Academic record unconfirmed.'}
 };
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const formats=searches.map(s=>{
+const rotation=searches.filter(s=>slides[s.id]&&lookup(s.id)?.group==='Challenge');
+const formats=rotation.map(s=>{
  const digits=slides[s.id].digits||0;
  return new Intl.NumberFormat('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 });
 const fmt=(v,i)=>formats[i].format(v);
 const stamp=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
-const guided=s=>s.id==='PK22-55'||s.id==='PK24-106';
-const fill=(s,f)=>s.id==='PK22-55'?55*f.x*f.x:106/(f.x*f.x);
+const guided=s=>s.id==='PK22-55'||s.id==='YA09-40';
+const fill=(s,f)=>s.id==='PK22-55'?55*f.x*f.x:f.p.length/(f.x*f.x);
 const percent=x=>(100*x).toFixed(1)+'%';
-const series=searches.map(s=>{
+const series=rotation.map(s=>{
  const f=s.frames;
  if(guided(s))return f.map(({tick})=>tick/f.at(-1).tick);
  return f.map(({x},k)=>.77*k/(f.length-1)+.23*(x-f[0].x)/(f.at(-1).x-f[0].x));
@@ -214,13 +215,13 @@ live.append(label,measurement);
 $('anchor').parentNode.before(live);
 let before='',previous=-1;
 function render(i,k,t){
- const s=searches[i],f=s.frames[k],prev=s.frames[Math.max(0,k-1)];
+ const s=rotation[i],f=s.frames[k],prev=s.frames[Math.max(0,k-1)];
  const slide=slides[s.id],pack=guided(s);
  if(i!==previous){
    const {name,goal,metric,source}=slide;
    box.classList.toggle('packing',pack);
    box.setAttribute('aria-label',pack?name+'. A random start guided towards the reference layout.':'Verified search milestones. '+name);
-   stamp('sourceName',s.id+'  ·  '+source+(lookup(s.id).group==='Control'?' · Control':''));stamp('example',name);
+   stamp('sourceName',s.id+'  ·  '+source);stamp('example',name);
    $('example').onclick=()=>openTask(lookup(s.id),source==='Sol search'?'sol':null);
    $('example').title='Open this problem';
    stamp('exampleGoal',goal);stamp('metric',pack?'Area filled':metric);
@@ -264,14 +265,14 @@ const lead=.24,searchTime=3.05,hold=1.85,fade=.22;
 const duration=lead+searchTime+hold;
 let elapsed=0,last=null,visible=true,current=0,raf=0;
 const featured=new URLSearchParams(location.hash.slice(1)).get('show');
-if(featured)current=Math.max(0,searches.findIndex(s=>s.id===featured));
+if(featured)current=Math.max(0,rotation.findIndex(s=>s.id===featured));
 function tick(now){
  raf=0;
  if(document.hidden||!visible||document.querySelector('dialog[open]')){last=null;return}
  if(last!==null)elapsed+=Math.min(.09,(now-last)/1000);
  last=now;
  const t=reduced.matches?lead+searchTime+.1:elapsed%duration;
- const i=reduced.matches?current:(Math.floor(elapsed/duration)+current)%searches.length;
+ const i=reduced.matches?current:(Math.floor(elapsed/duration)+current)%rotation.length;
  const pct=Math.min(1,Math.max(0,(t-lead)/searchTime));
  const k=series[i].findLastIndex(x=>x<=pct);
  const alpha=Math.min(1,elapsed<fade?1:t/fade,(duration-t)/fade);
@@ -281,7 +282,7 @@ function tick(now){
 }
 function wake(){if(!raf)raf=requestAnimationFrame(tick)}
 $('pick').addEventListener('change',()=>{
- const i=searches.findIndex(s=>s.id===$('pick').value);
+ const i=rotation.findIndex(s=>s.id===$('pick').value);
  if(i<0)return;
  current=i;elapsed=0;last=null;wake();
 });

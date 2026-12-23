@@ -9,6 +9,8 @@ from board import enc, validated_atlas, emit
 from core import SITE, sha
 import hosted
 from public_views import project
+from rendered_result import enrich
+from projections import PROJECTIONS
 
 
 class BrowserViews(unittest.TestCase):
@@ -49,7 +51,15 @@ class BrowserViews(unittest.TestCase):
             frames = [self.asset(f.pop('asset')) for f in row['frames']]
             self.assertEqual(row['frames'], task['frames'], key)
             self.assertEqual(frames, source['frames'], key)
-            if 'instance' in source:
+            if task.get('objectOnly'):
+                # Standalone frames carry the projection instead of a second instance download.
+                self.assertIsNone(row['instance'], key)
+                self.assertIn(key, PROJECTIONS)
+                for frame in frames:
+                    rebuilt = dict(raw=frame['raw'], value=frame['value'])
+                    enrich(key, rebuilt)
+                    self.assertEqual(frame.get('drawing'), rebuilt.get('drawing'), key)
+            elif 'instance' in source:
                 self.assertEqual(self.asset(row['instance']), source['instance'])
 
     def test_wrong_snapshot_never_published(self):

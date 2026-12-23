@@ -2,7 +2,7 @@
 (()=>{
 const gold='#ffd47b',ice='#e9f7ff',tau=Math.PI*2,lead=.24,searchTime=3.05;
 // Same verified trace geometry and coordinate transforms as the landing page.
-const fill=(s,f)=>s.id==='PK22-55'?55*f.x*f.x:106/(f.x*f.x);
+const fill=(s,f)=>s.id==='PK22-55'?55*f.x*f.x:f.p.length/(f.x*f.x);
 function canvas(el,size){
  const r=el.getBoundingClientRect(),dpi=Math.min(devicePixelRatio,2.5);
  if(!r.width||!r.height)return;
@@ -181,7 +181,7 @@ const examples={
  'GO03-29':['Peaceable queens','Sol 6.2 · Recorded search','Queens per side ↑','Place more queens of each color while keeping opposing queens out of each other’s lines of attack.','Gold rings mark newly occupied squares.',queens],
  'OR04-335':['Delivery routes','Sol 6.2 · Recorded search','Route length ↓','Reorder stops to cut the total distance while keeping each truck within capacity.','Gold marks new road links.',(c,f,p,s)=>route(c,f,p,s.pts)],
  'PK22-55':['Circles in a circle','Reference-guided demo','Circle radius ↑','Grow 55 equal circles as their centers rearrange inside the unit circle.','The outer ring tracks the occupied area.',(c,f,p,s)=>circles(c,f,0,p,s)],
- 'PK24-106':['Squares in a square','Reference-guided demo','Outer side ↓','Rotate and slide 106 unit squares to shrink their enclosing square.','The dashed outline shows the original enclosure.',(c,f,p,s)=>squares(c,f,0,p,s)]
+ 'YA09-40':['Squares in a square','Reference-guided demo','Outer side ↓','Rotate and slide 40 unit squares to shrink their enclosing square.','The dashed outline shows the original enclosure.',(c,f,p,s)=>squares(c,f,0,p,s)]
 };
 // Local, deterministic teaching examples. These never enter the standings.
 function localSearch(id){
@@ -189,25 +189,7 @@ function localSearch(id){
  let seed=502;
  const random=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)*n);
  const save=(object,x,tries)=>frames.push({object,x,tries});
- if(id==='AC12-24'){
-  const a=Array.from({length:24},(_,i)=>i+1);
-  function cost(){
-   const sums=new Set(),products=new Set();
-   for(let i=0;i<a.length;i++)for(let j=0;j<=i;j++){
-    sums.add(a[i]+a[j]);products.add(a[i]*a[j]);
-   }
-   return Math.max(sums.size,products.size);
-  }
-  save({elements:a.slice()},cost(),0);
-  for(let k=1;k<=1200;k++){
-   const i=random(a.length),v=1+random(80),old=a[i];
-   if(a.includes(v))continue;
-   a[i]=v;
-   const score=cost();
-   if(score<frames.at(-1).x)save({elements:a.slice()},score,k);
-   else a[i]=old;
-  }
- }else if(id==='AC15-29'){
+ if(id==='AC15-29'){
   // Greedy distinct differences with a decreasing, randomized look-ahead.
   for(let k=0;k<=60;k++){
    const marks=[0],used=new Set();
@@ -259,7 +241,6 @@ function localPaint(c,f,prev,s){
 const extra={
  'DG03-29':['No four coplanar','Points ↑','Try a lattice point. Accept it only when every new tetrahedron has nonzero volume.','Highlighted edges connect four selected points.'],
  'DG11-32':['No isosceles triples','Points ↑','Test a grid point against every existing pair. Reject it if any two sides have equal length.','Rings mark distinct distances from one selected point.'],
- 'AC12-24':['Sum and product sets','Larger set size ↓','Swap one integer at a time. Keep the change if it reduces the larger of the two set sizes.','Each bar counts pairs with the same sum above or product below.'],
  'AC15-29':['Golomb rulers','Length ↓','Build rulers with distinct pairwise distances. Try different gaps and keep each shorter complete ruler.','Each step shows all 29 marks on a feasible ruler.']
 };
 for(const [id,[title,metric,method,key]] of Object.entries(extra)){
@@ -296,7 +277,7 @@ window.searchTools={attach(scene){
  button.textContent='Compare constructions';
  button.onclick=()=>{panel.showModal();compare(scene)};
  bar.replaceChildren(button);
- if(examples[scene.task.id]){
+ if(scene.task.group==='Challenge'&&examples[scene.task.id]){
   const demo=document.createElement('button');
   demo.className='watch-search';demo.dataset.demo=scene.task.id;
   demo.textContent='▶ Watch search';
@@ -315,7 +296,7 @@ panel.innerHTML=`<div class="lab-top"><span></span><select aria-label="Choose a 
 <div class="lab-key"></div></div></div>`;
 document.body.append(panel);
 const get=q=>panel.querySelector(q),menu=get('select'),slider=get('input'),play=get('[data-play]');
-for(const [id,[name]] of Object.entries(examples))menu.add(new Option(id+' · '+name,id));
+for(const [id,[name]] of Object.entries(examples))if(lookup(id)?.group==='Challenge')menu.add(new Option(id+' · '+name,id));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let trace,info,index=0,timer,live;
 function draw(){

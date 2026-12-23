@@ -4,14 +4,9 @@ const tasks = atlas.tasks.map(t=>({...t,original:t.original,group:selection[t.id
 const families = group => new Set(group.map(t => t.family||t.f)).size;
 const challenge = tasks.filter(t => t.group === 'Challenge');
 const lookup = id => tasks.find(t => t.id === id);
-const notes = { Core:'A curated subset of the main challenges. These scores count once.',
-  Challenge:'The main board includes the core set. Sizes are averaged within each family, and all families receive equal weight.',
-  Control:'Comparison cases for transfer, precision and near-optimal constructions. These scores are excluded from the overall score.',
-  Archive:'Historical instances, including pending reviews. Use Table to see every size. No archived score affects the leaderboard.',
-  Research:'Feasible constructions with grade C evidence. The academic reference remains open.',
-  Review:'Evidence, difficulty, numeric bounds or program replay need another check. Results here are provisional.',
-  All:'All historical results are preserved. Only Challenge contributes to the overall score.'
-};
+const featuredTasks=['PK22-55','YA09-40','GO03-29','DG01-47','EG26-20','DX30-11','OR04-335','AC15-29','YC05-10','CN02-18']
+ .map(lookup).filter(t=>t?.group==='Challenge');
+const tourTasks=featuredTasks.length?featuredTasks:challenge;
 let selected, active, timer;
 const node=(tag,text,parent)=>{
   const el=document.createElement(tag);
@@ -32,12 +27,12 @@ const short = raw => {
 
 const promptFor=(t,n=$('time').value)=>t.prompt.replace('10 minutes for research',n+(Number(n)===1?' minute':' minutes')+' for research');
 const options=(field,id)=>{
-  const set=tasks.filter(t=>!field||t.field===field).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id,'en',{numeric:true}));
+  const set=challenge.filter(t=>!field||t.field===field).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id,'en',{numeric:true}));
   $('pick').replaceChildren(...set.map(t=>new Option(t.title+' · '+t.id,t.id)));
-  selected=set.find(t=>t.id===id)||set.find(t=>t.group==='Challenge')||set[0];
+  selected=set.find(t=>t.id===id)||set[0];
   $('pick').value=selected.id;
 };
-$('field').append(new Option('All fields',''),...[...new Set(tasks.map(t=>t.field))].sort().map(f=>new Option(f,f)));
+$('field').append(new Option('All fields',''),...[...new Set(challenge.map(t=>t.field))].sort().map(f=>new Option(f,f)));
 $('field').onchange=()=>options($('field').value);
 $('pick').onchange=()=>{selected=lookup($('pick').value)};
 options('','PK22-55');
@@ -48,7 +43,7 @@ function openTask(t,key=null){
   const eligible=t.group==='Challenge';
   $('dCopy').closest('.actions').hidden=!eligible;
   $('prompt').parentNode.hidden=!eligible;
-  $('meta').textContent=[t.id,coreIds.has(t.id)?'Core challenge':t.group,t.field,t.n].join(' · ');
+  $('meta').textContent=[t.id,eligible?'':'Archived',t.field,t.n].filter(Boolean).join(' · ');
   $('name').textContent=t.title;
   $('brief').textContent=({ 'DS03-8':'Use as few test rows as possible. Each of the 70 groups of four columns must show all 81 patterns.', 'DS03-12':'Cover all 81 patterns in each of the 495 groups of four columns with as few test rows as possible.' })[t.id]||t.goal||shortGoals[t.f];
   renderDefinition($('statement'),t.prompt.split('\n\n').slice(1).join('\n\n').split('Indices start at zero.')[0].split('Research budget:')[0].trim());
@@ -84,7 +79,7 @@ function route(){
   const q=new URLSearchParams(location.hash.slice(1));
   if(q.has('profiles'))return profile(q.get('profiles'));
   const t=lookup(q.get('task'));
-  if(t){options('',t.id);$('field').value='';openTask(t,q.get('entry'))}
+  if(t&&(t.group==='Challenge'||(t.historyRevision&&q.get('entry')))){options('',t.id);$('field').value='';openTask(t,q.get('entry'))}
 }
 window.addEventListener('hashchange',route);
 async function copyTask(t,n=$('time').value){
@@ -124,12 +119,12 @@ function models(view){
  }else if(view==='family'){
   $('boardNote').textContent='Select a family to inspect each size and jump to a result.';
   rows.replaceChildren();const select=node('select','',rows);select.setAttribute('aria-label','Model results by family');
-  for(const f of [...new Set(tasks.map(t=>t.family||t.f))].sort())select.add(new Option(f+' · '+tasks.find(t=>(t.family||t.f)===f).title,f));
-  const div=node('div','',rows);select.value='DS03';
-  select.onchange=()=>lineTable(div,['Instance','Track','Search Base','Reference','Sol · 10 min','Points'],tasks.filter(t=>(t.family||t.f)===select.value).map(t=>{
+  for(const f of [...new Set(challenge.map(t=>t.family||t.f))].sort())select.add(new Option(f+' · '+challenge.find(t=>(t.family||t.f)===f).title,f));
+  const div=node('div','',rows);if(challenge.some(t=>t.f==='DS03'))select.value='DS03';
+  select.onchange=()=>lineTable(div,['Instance','Search Base','Reference','Sol · 10 min','Points'],challenge.filter(t=>(t.family||t.f)===select.value).map(t=>{
    const points=node('span',t.points,document.createDocumentFragment());
    if(t.group==='Challenge'&&t.result==='Above')referenceMark(points);
-   return [jump(t,null,t.id),coreIds.has(t.id)?'Core':t.group,jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',points];
+   return [jump(t,null,t.id),jump(t,'base',short(t.l)),jump(t,'ref',short(t.s)),t.x?jump(t,'sol',short(t.x)):'Review',points];
   }));
   select.onchange();
  }
@@ -317,9 +312,9 @@ $('people').onclose=()=>{if(!$('people').open&&location.hash.startsWith('#profil
 let tourIndex=0,touring=false;
 function tour(step){
  touring=true;
- tourIndex=(tourIndex+step+atlas.gallery.length)%atlas.gallery.length;
- $('tourcount').textContent=(tourIndex+1)+' / '+atlas.gallery.length;
- openTask(lookup(atlas.gallery[tourIndex].scenes[0].id));
+ tourIndex=(tourIndex+step+tourTasks.length)%tourTasks.length;
+ $('tourcount').textContent=(tourIndex+1)+' / '+tourTasks.length;
+ openTask(tourTasks[tourIndex]);
 }
 $('tour').onclick=()=>{tourIndex=0;tour(0)};
 $('previous-task').onclick=()=>tour(-1);$('next-task').onclick=()=>tour(1);

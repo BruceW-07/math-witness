@@ -190,13 +190,26 @@ def receipt(r, result, recover=True):
             ')\n\nSubmission `'+r['head']+'`\n\n'+tag)
     comment = prev or api(path,dict(body=body))
     status(r,'failure' if 'error' in result else 'success',title,comment['html_url'])
+    return 'error' not in result
 
 
 def flush(state, recover=True):
     # Save before delivery. Repeating this phase must never add a second score.
     for key,(row,result) in list(state['receipts'].items()):
-        receipt(row,result,recover)
+        if receipt(row,result,recover) is True:
+            state.setdefault('closing', {})[key] = row
         del state['receipts'][key]
+
+
+def close_published(state, wait=0):
+    # Queue and delivery are already durable. A site outage must never undo either.
+    if not state.get('closing'):
+        return
+    try:
+        from finish import candidates, finish
+        finish(candidates(state), wait=wait)
+    except Exception as exc:
+        print('::warning::Closure deferred until next scan: '+type(exc).__name__)
 
 
 def refresh_site():
@@ -287,6 +300,9 @@ def scan():
             break
         page += 1
     state['waiting'] = {k:r for k,r in state['waiting'].items() if k in live}
+    # A closed PR or a replaced head can no longer consume a closure ticket.
+    if 'closing' in state:
+        state['closing'] = {k:r for k,r in state['closing'].items() if k in live}
     batch = fair(candidates,state.get('cursor'))
     if batch:
         state['cursor']=batch[-1]['uid']
@@ -297,6 +313,7 @@ def scan():
     output('batch',batch)
     if not batch:
         refresh_site()
+        close_published(state)
 
 
 def frame(row, result):
@@ -445,6 +462,8 @@ def publish():
     save(state,prior)
     print('Published',len(entries),'verified results')
     refresh_site()
+    # Prioritize queued programs. If Pages is still deploying, idle scans retry.
+    close_published(state, wait=0 if state['waiting'] else 240)
 
 
 if __name__=='__main__':

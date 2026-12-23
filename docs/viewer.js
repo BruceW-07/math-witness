@@ -111,9 +111,9 @@ const viewer=(()=>{
    b.dataset.family=t.f;
    const label=node('span','',b);label.className='s-label';
    node('b',t.f,label);label.append(familyTitle);
-   node('span',[coreIds.has(t.id)?'Core':t.group,t.n,...t.id.split('-').slice(2)].join(' · '),b).className='s-status';
+   node('span',[t.n,...t.id.split('-').slice(2)].join(' · '),b).className='s-status';
   }else{
-   node('small',t.id+'  ·  '+(t.control?'Control · ':'')+t.field,b);node('strong',t.title,b);
+   node('small',t.id+'  ·  '+(t.group==='Challenge'?'':'Archived · ')+t.field,b);node('strong',t.title,b);
   }
   node('span','Loading construction…',b).className='s-meta';
   b.entry=entry;b.rank=rank;
@@ -179,8 +179,8 @@ const viewer=(()=>{
   for(const id of ['entries','legend','choices','origin','researchResult'])$(id).replaceChildren();
   $('json').removeAttribute('href');$('playback').hidden=true;
   $('sizes').replaceChildren();
-  for(const sibling of tasks.filter(u=>(u.family||u.f)===(t.family||t.f))){
-   const b=action(sibling.id+(coreIds.has(sibling.id)?' · Core':sibling.group==='Challenge'?' · Challenge':''),()=>openTask(sibling));b.setAttribute('aria-pressed',sibling.id===t.id);$('sizes').append(b);
+  for(const sibling of challenge.filter(u=>t.group==='Challenge'&&(u.family||u.f)===(t.family||t.f))){
+   const b=action(sibling.id,()=>openTask(sibling));b.setAttribute('aria-pressed',sibling.id===t.id);$('sizes').append(b);
   }
   $('sizes').hidden=$('sizes').childElementCount<2;
   let scene;

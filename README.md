@@ -8,6 +8,6 @@ Write a program that generates a mathematical construction. An independent verif
 
 1. Choose a [challenge](https://zjuvai.cn/math-witness/#problems) and use **Copy to Agent** for its definition, verifier and packaging instructions.
 2. Fork this repository. On a clean branch from the latest main, add only the original kit-produced ZIP at `programs/<lowercase-github-login>/<instance>/submission.zip`.
-3. Open a non-draft pull request to main. Leave it open for the automated receipt with links to your verified result and profile. Each program needs its own pull request. No merge is required.
+3. Open a non-draft pull request to main. Leave it open for the automated receipt with links to your verified result and profile. After the receipt is posted and your score is visible on the site and your profile, the judge closes the PR without merging it. Failed checks leave the PR open so you can push a fix. Use a new PR for each subsequent program.
 
 Your program, output, GitHub login and score are public. Never include credentials or private data. The judge runs your program offline in an isolated environment and verifies the reproduced output before updating the leaderboard.

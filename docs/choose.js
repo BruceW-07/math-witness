@@ -111,7 +111,7 @@ function renderList(){
    const info=node('span','',row);
    node('strong',label(t),info);
    node('span',brief(t),info);
-   node('small',t.id+(coreIds.has(t.id)?' · Core':'')+' · '+t.field,info);
+   node('small',t.id+' · '+t.field,info);
    input.onchange=()=>{draft=input.checked?[...draft,t]:draft.filter(u=>u!==t);updateBasket()};
  }
  if(!filtered.length)node('p','No matching problems. Try another name or field.',$('list'));
