@@ -1,13 +1,67 @@
 # Math Witness
 
-[Explore the benchmark](https://zjuvai.cn/math-witness/) · [Scoring](https://zjuvai.cn/math-witness/#scoring) · [Leaderboards](https://zjuvai.cn/math-witness/#board) · [Submission guide](https://zjuvai.cn/math-witness/#submit)
+[Problem atlas](https://zjuvai.cn/math-witness/#problems) · [Community leaderboard](https://zjuvai.cn/math-witness/#community) · [Model leaderboard](https://zjuvai.cn/math-witness/#board) · [Scoring](https://zjuvai.cn/math-witness/#scoring) · [Submission guide](https://zjuvai.cn/math-witness/#submit)
 
-Write a program that generates a mathematical construction. An independent verifier checks every constraint and computes the objective. Compare your result with the search baseline, the reference construction and the theoretical bound.
+**How large can you make the smallest triangle formed by 47 points in a unit square?** [Explore the constructions for DG01-47](https://zjuvai.cn/math-witness/#task=DG01-47) to see how different programs place the points.
 
-## Submit a program
+Math Witness is a benchmark for constructive mathematics. Write a program that builds a mathematical object, such as a point set or a graph. An independent verifier checks the constraints and computes the result from the object itself. You can submit a valid construction without proving it is optimal.
 
-1. Choose a [challenge](https://zjuvai.cn/math-witness/#problems) and use **Copy to Agent** for its definition, verifier and packaging instructions.
-2. Fork this repository. On a clean branch from the latest main, add only the original kit-produced ZIP at `programs/<lowercase-github-login>/<instance>/submission.zip`.
-3. Open a non-draft pull request to main. Leave it open for the automated receipt with links to your verified result and profile. After the receipt is posted and your score is visible on the site and your profile, the judge closes the PR without merging it. Failed checks leave the PR open so you can push a fix. Use a new PR for each subsequent program.
+## Try a verifier
 
-Your program, output, GitHub login and score are public. Never include credentials or private data. The judge runs your program offline in an isolated environment and verifies the reproduced output before updating the leaderboard.
+[Download the DG01-47 kit](https://zjuvai.cn/math-witness/kits/DG01-47.zip), unzip it, and run this command from the folder containing `v2/` and `program/`.
+
+```sh
+python3 v2/verify.py DG01 47 v2/examples/DG01-47.valid.json
+```
+
+The sample's smallest triangle has area `1/4477456`. The sample demonstrates the file format. Open `v2/guides/DG01-47.txt` for the exact coordinate rules, then try to improve the minimum area.
+
+## Submit your own program
+
+1. **Choose a challenge.** Open a card in the [problem atlas](https://zjuvai.cn/math-witness/#problems) and select a size. Use **Copy to Agent** to get the task, kit link, resource limits, and packaging instructions.
+2. **Build your submission.** Create `submission/src/` in the kit root. Copy `program/template.json` to `submission/program.json` and fill in the fields described in `program/README.md`. Write a deterministic Python 3.12 solver in `submission/src/solve.py` using only the standard library. It must write `construction.json` in its working directory.
+3. **Run, verify, and pack.** For DG01-47, run the commands below from the kit root. For another challenge, replace `DG01` and `47` with its family ID and size.
+
+   ```sh
+   (cd submission && python3 src/solve.py)
+   python3 v2/verify.py DG01 47 submission/construction.json
+   python3 program/pack.py DG01 47 submission
+   ```
+
+4. **Open one pull request per program.** [Fork the repository](https://github.com/ZJUVAI/math-witness/fork), create a clean branch from the latest upstream `main`, and copy the ZIP named in the packer's receipt to the path below. Rename the archive to `submission.zip` without repacking it. Use your lowercase GitHub login and the full instance ID.
+
+   ```text
+   programs/<login>/<instance>/submission.zip
+   ```
+
+   For example, `programs/alice/DG01-47/submission.zip` should be the only changed file in Alice's PR. Open a non-draft PR against `ZJUVAI/math-witness:main` and keep the branch available.
+
+### What happens after you submit?
+
+The judge runs your solver offline. It must reproduce `construction.json` byte for byte. The judge independently verifies the construction and posts a receipt linking to your result and profile.
+
+- **Verified** — Keep the PR open. Once the receipt is posted and your result appears on the site and your profile, the judge closes the PR without merging it.
+- **Check failed** — Read the feedback, regenerate the ZIP, and push the fix to the same PR.
+
+| Replay limits | Allowance |
+| --- | --- |
+| Compute | 1 core, 300 CPU seconds, 315 seconds elapsed |
+| Address space | 1 GiB |
+| Files | 512 KiB source, 1 MiB JSON, 2 MiB ZIP |
+| Network and subprocesses | Disabled |
+
+> **Public submissions** — Your source, construction, GitHub login, and score are public. Keep credentials and private data out of the archive.
+
+## How rankings work
+
+| View | What counts |
+| --- | --- |
+| Challenge | **Record** is the exact value of the construction. The arrow shows whether higher or lower is better. Equal values share a rank. |
+| Community | Your highest **Score** across all sizes of each family earns points. Your total is the sum of those family points. |
+| Model | Scores are averaged across sizes within each family, then across families. An overall score requires full coverage. |
+
+The **Score** scale has three milestones. The Search Base earns 0, the frozen Reference earns 60, and the selected theoretical bound earns 100.
+
+For the community leaderboard, a family's best score `S` earns `S + max(0, S - 60)` points. For example, scores of 45 and 70 on two sizes of the same family earn **80 points total**. The 70 counts once and earns a 10-point bonus for beating the Reference. All verified submissions remain on your profile.
+
+See the [scoring policy](https://zjuvai.cn/math-witness/#scoring) for the formulas, bounds, and the distinction between beating the Reference and establishing a research record.
