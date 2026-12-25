@@ -1,4 +1,12 @@
 'use strict';
+const $ = id => document.getElementById(id);
+const node=(tag,text,parent)=>{
+  const el=document.createElement(tag);
+  el.textContent=text;
+  parent.append(el);
+  return el;
+};
+
 // A tie receives the same medal everywhere, regardless of row order.
 function rankBadge(place, prefix=''){
  const badge=document.createElement('span');

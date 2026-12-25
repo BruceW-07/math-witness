@@ -16,9 +16,10 @@ function commands(t,scene,row,seconds){
   get(o,k){return k in o?o[k]:(...args)=>history.push(k,...args)},
   set(o,k,v){o[k]=v;history.push(k,v);return true}
  });
- const object=JSON.parse(row.raw);
- if(row.links)object.links=row.links;
- const title=window.drawWitness(ctx,{x:0,y:0,w:192,h:150},{...t,instance:scene.instance},object,seconds);
+ // Match viewer.draw for tasks that project large inputs into drawing data.
+ const object=row.drawing??JSON.parse(row.raw);
+ const drawing=row.links?{...object,links:row.links}:object;
+ const title=window.drawWitness(ctx,{x:0,y:0,w:192,h:150},{...t,instance:scene.instance},drawing,seconds);
  return [title,history];
 }
 let frames=0,compared=0;

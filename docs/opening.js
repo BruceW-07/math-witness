@@ -3,27 +3,30 @@
 const box=document.querySelector('.showcase'), gold='#ffd47b', ice='#e9f7ff', tau=Math.PI*2;
 const slides={
  'PK22-55':{name:'Circles in a circle',goal:'Grow 55 equal circles inside a unit circle without overlapping.',metric:'Circle radius ↑',source:'Guided packing',digits:5,animate:true,paint:circles,note:'Disk radius derived from the verified separation of centers.'},
- 'YA09-40':{name:'Squares in a square',goal:'Turn and slide 40 unit squares to shrink the enclosing square.',metric:'Outer side ↓',source:'Guided packing',digits:4,paint:squares,note:'Guided by the verified 40-square reference layout.'},
+ 'PK24-106':{name:'Squares in a square',goal:'Turn and slide 106 unit squares to shrink the enclosing square.',metric:'Outer side ↓',source:'Guided packing',digits:4,paint:squares,note:'Guided by the Couzo–Daniel reference layout.'},
  'OR04-335':{name:'Depot routing',goal:'Reorder 335 deliveries to shorten the total distance. Gold marks new links.',metric:'Route length ↓',source:'Sol search',paint:(c,f,t,prev,s)=>route(c,f,prev,s.pts)},
  'GO03-29':{name:'Peaceable queens',goal:'Place equal armies on a 29 × 29 board. Opposing queens must never attack.',metric:'Queens per side ↑',source:'Sol search',paint:(c,f,t,prev)=>queens(c,f,prev)},
  'EN02-16':{name:'Wind farm',goal:'Move 16 turbines to reduce wake losses and increase annual output.',metric:'Energy in MWh ↑',source:'Sol search',digits:1,animate:true,paint:(c,f,t,prev)=>farm(c,f,prev,t),provisional:true,note:'Provisional research reference. Academic record unconfirmed.'}
 };
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const rotation=searches.filter(s=>slides[s.id]&&lookup(s.id)?.group==='Challenge');
+// The cover is a showcase. PK24-106 is a display-only control, while
+// YA09-40 remains available in the scored atlas and its replay menu.
+const rotation=searchReplays.previews.filter(s=>slides[s.id]);
 const formats=rotation.map(s=>{
  const digits=slides[s.id].digits||0;
  return new Intl.NumberFormat('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 });
 const fmt=(v,i)=>formats[i].format(v);
 const stamp=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
-const guided=s=>s.id==='PK22-55'||s.id==='YA09-40';
+const guided=s=>s.id==='PK22-55'||s.id==='PK24-106';
 const fill=(s,f)=>s.id==='PK22-55'?55*f.x*f.x:f.p.length/(f.x*f.x);
 const percent=x=>(100*x).toFixed(1)+'%';
-const series=rotation.map(s=>{
+function progress(s){
  const f=s.frames;
  if(guided(s))return f.map(({tick})=>tick/f.at(-1).tick);
  return f.map(({x},k)=>.77*k/(f.length-1)+.23*(x-f[0].x)/(f.at(-1).x-f[0].x));
-});
+}
+const series=rotation.map(progress);
 function canvas(el,size){
  const r=el.getBoundingClientRect(),dpi=Math.min(devicePixelRatio,2.5);
  if(!r.width||!r.height)return;
@@ -221,8 +224,11 @@ function render(i,k,t){
    const {name,goal,metric,source}=slide;
    box.classList.toggle('packing',pack);
    box.setAttribute('aria-label',pack?name+'. A random start guided towards the reference layout.':'Verified search milestones. '+name);
-   stamp('sourceName',s.id+'  ·  '+source);stamp('example',name);
-   $('example').onclick=()=>openTask(lookup(s.id),source==='Sol search'?'sol':null);
+   stamp('sourceName',s.id+'  ·  '+(s.id==='PK24-106'?'Control':source));stamp('example',name);
+   $('example').onclick=()=>{
+    if(typeof openTask==='function')openTask(lookup(s.id),source==='Sol search'?'sol':null);
+    else location.hash='task='+s.id+(source==='Sol search'?'&entry=sol':'');
+   };
    $('example').title='Open this problem';
    stamp('exampleGoal',goal);stamp('metric',pack?'Area filled':metric);
    if(pack){
@@ -247,7 +253,8 @@ function render(i,k,t){
     stamp('change',k?(density/fill(s,s.frames[0])).toFixed(2)+'× start':'');
    }else{
     stamp('best',fmt(f.x,i));$('best').title=String(f.x);
-    stamp('step',k?'Step '+k+' / '+(s.frames.length-1):'Initial construction');
+    const steps=s.steps??(s.frames.length-1);
+    stamp('step',k?'Step '+(s.steps??k)+' / '+steps:'Initial construction');
     const d=f.x-s.frames[0].x;
     stamp('change',k?(d>0?'+':'−')+fmt(Math.abs(d),i)+' vs start':'');
    }
@@ -263,9 +270,21 @@ function render(i,k,t){
 }
 const lead=.24,searchTime=3.05,hold=1.85,fade=.22;
 const duration=lead+searchTime+hold;
-let elapsed=0,last=null,visible=true,current=0,raf=0;
+let elapsed=0,last=null,visible=false,current=0,raf=0;
 const featured=new URLSearchParams(location.hash.slice(1)).get('show');
 if(featured)current=Math.max(0,rotation.findIndex(s=>s.id===featured));
+const loading=new Set(),failed=new Set();
+function request(i){
+ const item=rotation[i];
+ if(!item.rev||loading.has(i)||failed.has(i))return;
+ loading.add(i);
+ searchReplays.load(item.id).then(trace=>{
+  rotation[i]=trace;series[i]=progress(trace);before='';last=null;wake();
+ },()=>{failed.add(i);wake()}).finally(()=>loading.delete(i));
+}
+window.addEventListener('online',()=>{failed.clear();wake()});
+// The 106-piece sequence needs a longer head start on slow connections.
+function squaresNext(i){return rotation[(i+1)%rotation.length].id==='PK24-106'}
 function tick(now){
  raf=0;
  if(document.hidden||!visible||document.querySelector('dialog[open]')){last=null;return}
@@ -273,8 +292,12 @@ function tick(now){
  last=now;
  const t=reduced.matches?lead+searchTime+.1:elapsed%duration;
  const i=reduced.matches?current:(Math.floor(elapsed/duration)+current)%rotation.length;
+ if(rotation[i].rev&&!reduced.matches&&!failed.has(i)){
+  box.style.opacity='1';render(i,0,lead);last=null;request(i);return;
+ }
+ if(!reduced.matches&&t>(squaresNext(i)?1:lead+searchTime))request((i+1)%rotation.length);
  const pct=Math.min(1,Math.max(0,(t-lead)/searchTime));
- const k=series[i].findLastIndex(x=>x<=pct);
+ const k=rotation[i].rev&&!reduced.matches?0:series[i].findLastIndex(x=>x<=pct);
  const alpha=Math.min(1,elapsed<fade?1:t/fade,(duration-t)/fade);
  if(box.style.opacity!==String(alpha))box.style.opacity=String(alpha);
  render(i,Math.max(k,0),t);

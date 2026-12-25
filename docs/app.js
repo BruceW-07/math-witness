@@ -1,5 +1,4 @@
 'use strict';
-const $ = id => document.getElementById(id);
 const tasks = atlas.tasks.map(t=>({...t,original:t.original,group:selection[t.id]}));
 const families = group => new Set(group.map(t => t.family||t.f)).size;
 const challenge = tasks.filter(t => t.group === 'Challenge');
@@ -8,12 +7,6 @@ const featuredTasks=['PK22-55','YA09-40','GO03-29','DG01-47','EG26-20','DX30-11'
  .map(lookup).filter(t=>t?.group==='Challenge');
 const tourTasks=featuredTasks.length?featuredTasks:challenge;
 let selected, active, timer;
-const node=(tag,text,parent)=>{
-  const el=document.createElement(tag);
-  el.textContent=text;
-  parent.append(el);
-  return el;
-};
 const short = raw => {
   if(!raw) return '—';
   const [n,d='1']=raw.split('/');
@@ -90,7 +83,7 @@ function route(){
   const q=new URLSearchParams(location.hash.slice(1));
   if(q.has('profiles'))return profile(q.get('profiles'));
   const t=lookup(q.get('task'));
-  if(t&&(t.group==='Challenge'||(t.historyRevision&&q.get('entry')))){options('',t.id);$('field').value='';openTask(t,q.get('entry'))}
+  if(t&&(t.group==='Challenge'||t.id==='PK24-106'||(t.historyRevision&&q.get('entry')))){options('',t.id);$('field').value='';openTask(t,q.get('entry'))}
 }
 window.addEventListener('hashchange',route);
 async function copyTask(t,n=$('time').value){
@@ -142,27 +135,7 @@ function models(view){
 }
 for(const b of $('board-tabs').children)b.onclick=()=>models(b.dataset.view);
 models('overall');
-const communityRule='Your highest challenge score in each family counts once. Each point above 60 counts twice.';
-function userTable(holder,users){
- const rows=lineTable(holder,['Contributor','Rank','Points','Families','Matched','Above Reference','Verified'],users.map(u=>{
-  const name=document.createElement('a');name.textContent=u.name+' ↗';name.href='#profiles='+u.id;
-  name.onclick=e=>{e.preventDefault();profile(u.id)};
-  return [name,u.rank?rankBadge(u.rank):'—',u.points,u.families,u.matched,u.breakthroughs,u.verified];
- }));
- rows.closest('table').className='community-table';
- users.forEach((u,i)=>{
-  rows.children[i].dataset.summary=[
-   u.families+(u.families===1?' family':' families'),u.matched+' matched',
-   u.breakthroughs+' above reference',u.verified+' verified'
-  ].join(' · ');
- });
-}
-function community(ready=false){
- $('communityNote').textContent=atlas.users.length?communityRule:ready?'No verified community submissions yet.':'Loading verified results…';
- userTable($('users'),atlas.users);
-}
-community();
-if(window.standings)standings.start();
+if(window.standings)standings.attach(atlas);
 else $('communityNote').textContent='Standings unavailable. Reload this page to retry.';
 function profileElement(tag,parent,cls,text=''){
  const el=node(tag,text,parent);

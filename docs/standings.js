@@ -1,7 +1,27 @@
 'use strict';
 // Only the small, server-ranked summary is required to render Community.
 // Every other resource is immutable and identified by its exact content.
+const communityRule='Your highest challenge score in each family counts once. Each point above 60 counts twice.';
+function userTable(holder,users){
+ const rows=viewer.lineTable(holder,['Contributor','Rank','Points','Families','Matched','Above Reference','Verified'],users.map(u=>{
+  const name=document.createElement('a');name.textContent=u.name+' ↗';name.href='#profiles='+u.id;
+  name.onclick=e=>{if(typeof profile==='function'){e.preventDefault();profile(u.id)}};
+  return [name,u.rank?rankBadge(u.rank):'—',u.points,u.families,u.matched,u.breakthroughs,u.verified];
+ }));
+ rows.closest('table').className='community-table';
+ users.forEach((u,i)=>{
+  rows.children[i].dataset.summary=[
+   u.families+(u.families===1?' family':' families'),u.matched+' matched',
+   u.breakthroughs+' above reference',u.verified+' verified'
+  ].join(' · ');
+ });
+}
+function community(ready=false,users=atlas.users){
+ $('communityNote').textContent=users.length?communityRule:ready?'No verified community submissions yet.':'Loading verified results…';
+ userTable($('users'),users);
+}
 window.standings=(()=>{
+ let model;
  const mirror='https://raw.githubusercontent.com/ZJUVAI/math-witness/main/docs/';
  const hash=/^[0-9a-f]{64}$/;
  const base=document.querySelector('meta[name="atlas-base"]').content;
@@ -68,11 +88,11 @@ window.standings=(()=>{
   }
   const previous=generation;
   generation=data;
-  atlas.users=data.users;
-  community(true);
+  if(model)model.users=data.users;
+  community(true,data.users);
   document.documentElement.dataset.standingsRevision=data.revision;
   document.documentElement.dataset.synced='true';
-  refreshProfile();
+  if(model)refreshProfile();
   if(previous&&usingCatalog)catalog().catch(catalogError);
  }
  function catalogError(error){
@@ -96,7 +116,7 @@ window.standings=(()=>{
   checking=Promise.all(sources).then(ok=>{
    if(!ok.some(Boolean)){
     retry($('communityNote'),generation?'Showing the last verified standings.':'Standings unavailable.',refresh);
-   }else if($('communityNote').querySelector('button'))community(true);
+   }else if($('communityNote').querySelector('button'))community(true,generation.users);
   }).finally(()=>{checking=null});
   return checking;
  }
@@ -140,5 +160,13 @@ window.standings=(()=>{
     throw Error('Profile revision mismatch');
   return result.history;
  }
- return {start,refresh,catalog,catalogError,asset,historyFor,retry};
+ function attach(atlas){
+  model=atlas;
+  if(generation)model.users=generation.users;
+ }
+ return {attach,start,refresh,catalog,catalogError,asset,historyFor,retry};
 })();
+
+community(false,[]);
+standings.start();
+if(location.hash==='#community')$('community').scrollIntoView({behavior:'instant'});

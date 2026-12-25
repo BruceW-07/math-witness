@@ -333,6 +333,7 @@ function draw(){
  dot(ctx,...pts[index],4,gold);
 }
 function stop(){
+ if(!trace)return;
  clearTimeout(timer);timer=null;
  play.textContent=index===trace.frames.length-1?'Replay':'Play';
 }
@@ -348,12 +349,32 @@ function run(){
  }
  timer=setTimeout(advance,lead*1000+Math.min(2200,4*searchTime*1000/(trace.frames.length-1)));
 }
-function select(id){
+let selectionId=0;
+async function select(id){
+ const token=++selectionId;
+ if(trace)stop();
+ trace=null;
  menu.hidden=false;get('.lab-top span').textContent='';menu.value=id;info=examples[id];
- trace=id==='DG01-47'?(live??=triangles()):extra[id]?localSearch(id):searches.find(s=>s.id===id);
+ if(id==='DG01-47')trace=live??=triangles();
+ else if(extra[id])trace=localSearch(id);
+ else{
+  get('.lab-body').style.display='none';
+  get('.lab-top span').textContent='Loading…';
+  try{
+   const data=await searchReplays.load(id);
+   if(token!==selectionId||!panel.open)return;
+   trace=data;
+  }catch{
+   if(token===selectionId)get('.lab-top span').textContent='Unavailable. Reopen to retry.';
+   return;
+  }
+ }
  prepare();
 }
 function prepare(){
+ selectionId++;
+ get('.lab-body').style.display='';
+ if(!trace.comparison)get('.lab-top span').textContent='';
  slider.max=trace.frames.length-1;
  get('small').textContent=info[1];get('h2').textContent=info[0];get('p').textContent=info[3];
  get('.lab-value span').textContent=info[2];get('.lab-key').textContent=info[4];
@@ -364,10 +385,10 @@ document.addEventListener('click',e=>{
  if(launch){panel.showModal();select(launch.dataset.demo)}
 });
 menu.onchange=()=>select(menu.value);
-slider.oninput=()=>{index=+slider.value;stop();draw()};
-play.onclick=()=>timer?stop():run();
+slider.oninput=()=>{if(!trace)return;index=+slider.value;stop();draw()};
+play.onclick=()=>{if(trace)timer?stop():run()};
 get('[data-close]').onclick=()=>panel.close();
-panel.onclose=()=>{if(!panel.open&&trace){stop();trace=null;info=null}};
+panel.onclose=()=>{if(!panel.open)selectionId++;if(!panel.open&&trace){stop();trace=null;info=null}};
 reduced.onchange=()=>{if(panel.open)stop()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&panel.open)stop()});
 new ResizeObserver(()=>{if(panel.open&&trace)draw()}).observe(get('.lab-view'));
