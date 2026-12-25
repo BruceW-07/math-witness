@@ -31,17 +31,18 @@ def extract(data, p):
         instance = z.read('v2/instance.json') if 'v2/instance.json' in z.namelist() else b''
     return src,instance
 
-def run(p):
+def run(p, data=None):
     require(re.fullmatch('[0-9a-f]{40}',p['blob']))
     require(re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+',p['repo']))
     require(re.fullmatch(r'[0-9a-f]{40}',p['head']))
     require(re.fullmatch(r'(?:programs|v2-submissions)/[a-z0-9-]+/[A-Z0-9]{3,4}-[0-9]+/submission[.]zip',p['path']))
-    url='https://raw.githubusercontent.com/'+p['repo']+'/'+p['head']+'/'+p['path']
-    class FixedHost(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self,*args):return None
-    client=urllib.request.build_opener(FixedHost)
-    with client.open(url,timeout=35) as stream:
-        src,instance=extract(stream.read(2*M+1),p)
+    if data is None:  # Archived dispatch supplies metadata only.
+        url='https://raw.githubusercontent.com/'+p['repo']+'/'+p['head']+'/'+p['path']
+        class FixedHost(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*args):return None
+        with urllib.request.build_opener(FixedHost).open(url,timeout=35) as stream:
+            data=stream.read(2*M+1)
+    src,instance=extract(data,p)
     subprocess.run(['docker','pull',IMAGE],check=True,timeout=90)
     with tempfile.TemporaryDirectory() as d:
         root=Path(d)
@@ -84,7 +85,7 @@ runpy.run_path('src/solve.py',run_name='__main__')
             subprocess.run(['docker','wait','mw-replay'],check=True,timeout=315)
         except subprocess.TimeoutExpired:
             subprocess.run(['docker','kill','mw-replay'],timeout=15,check=False)
-            raise
+            raise ValueError('Program exceeded replay time limit') from None
         state=json.loads(subprocess.check_output(['docker','inspect','--format','{{json .State}}','mw-replay']))
         print('Container result',state['ExitCode'],'OOM',state['OOMKilled'])
         require(state['Status']=='exited' and state['ExitCode']==0 and not state['OOMKilled'])

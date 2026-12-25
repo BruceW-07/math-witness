@@ -15,7 +15,7 @@ import zipfile
 import io
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bench import output, points, download, FixedHost
+from bench import Unavailable, output, points, download, FixedHost
 from core import SITE, sha, tasks
 from board import enc, check, emit, validated_atlas
 from rendered_result import enrich
@@ -30,7 +30,9 @@ FILE = 'contents/queue.json'
 CONTEXT = 'Math Witness / Program replay'
 RUN = os.getenv('GITHUB_RUN_ID', '')
 LINK = WEB + '/actions/runs/' + RUN
+MAX_ROUNDS = 3
 MESSAGES = {
+    'infrastructure': 'The judge could not complete the test after three rounds. Automatic retries are paused. No submission fault was established. Please leave the PR open for maintainer review.',
     'format': 'Open a clean branch and add exactly one new submission.zip under programs/<lowercase-login>/<challenge-id>/.',
     'duplicate': 'This package is already scored for your account.',
     'replay': 'Program replay failed. Check the kit, runtime limits and byte-for-byte JSON output, then push a new commit.',
@@ -169,7 +171,8 @@ def receipt(r, result, recover=True):
     comments = api(path+'?per_page=100') if recover else []
     prev = next((c for c in comments if c['user']['id']==41898282 and tag in (c['body'] or '')),None)
     if 'error' in result:
-        title = 'Program test did not pass'
+        title = ('Judge unavailable · retries paused' if result['error']=='infrastructure'
+                 else 'Program test did not pass')
         text = MESSAGES[result['error']]+'\n\n[Submission guide]('+URL+'#submit)'
     else:
         key = r['task']
@@ -189,7 +192,10 @@ def receipt(r, result, recover=True):
     body = ('### Math Witness · '+title+'\n\n'+text+'\n\n[Hosted test]('+result.get('run',LINK)+
             ')\n\nSubmission `'+r['head']+'`\n\n'+tag)
     comment = prev or api(path,dict(body=body))
-    status(r,'failure' if 'error' in result else 'success',title,comment['html_url'])
+    outcome = 'failure' if 'error' in result else 'success'
+    if result.get('error') == 'infrastructure':
+        outcome = 'error'
+    status(r,outcome,title,comment['html_url'])
     return 'error' not in result
 
 
@@ -439,14 +445,27 @@ def publish():
     check(state['active']==dict(run=RUN,batch=batch))
     results = json.loads(os.environ['RESULTS'])
     entries = []
+    deferred = []
     view = snapshot(batch)
     for r in batch:
         key = r['key']
         result = results[key]
-        if result is None or not current(r,view):
+        if not current(r,view):
             continue
+        if result is not None and 'error' not in result:
+            try:
+                f = frame(r,result)
+            except Unavailable:
+                result = None
+        if result is None:
+            # Persist the retry budget per immutable PR head, never per author.
+            count = r.get('infra_failures', 0) + 1
+            if count < MAX_ROUNDS:
+                state['waiting'][key] = dict(r, infra_failures=count)
+                deferred.append((r,count))
+                continue
+            result = {'error':'infrastructure'}
         if 'error' not in result:
-            f = frame(r,result)
             result['entry']=f['key']
             entries.append((r,f))
             state['scored'][str(r['uid'])+'-'+r['blob']]=f['key']
@@ -460,6 +479,11 @@ def publish():
     prior = save(state,prior)
     flush(state, recover=False)
     save(state,prior)
+    for r,count in deferred:
+        try:
+            status(r,'pending',f'Judge unavailable. Queued for automatic retry {count}/{MAX_ROUNDS-1}. No changes needed.')
+        except OSError:
+            print('::warning::Retry queued but status update failed', r['pr'])
     print('Published',len(entries),'verified results')
     refresh_site()
     # Prioritize queued programs. If Pages is still deploying, idle scans retry.
